@@ -122,26 +122,7 @@ func run(argv []string, stdout, stderr *os.File) error {
 		fs.Float64Var(&cfg.SoakQPS, "qps", 5.0,
 			"global request-per-second cap (rate-limited via golang.org/x/time/rate)")
 	case "ramp":
-		fs.StringVar(&rcfg.Entity, "entity", "net", "entity type for the ramp (net|org)")
-		fs.IntVar(&rcfg.Start, "start", 1, "initial concurrency level (baseline)")
-		fs.Float64Var(&rcfg.Growth, "growth", 1.5,
-			"per-step concurrency multiplier (next = ceil(prev * growth))")
-		fs.DurationVar(&rcfg.StepDuration, "step-duration", 2*time.Second,
-			"wall-clock time at each ramp step")
-		fs.DurationVar(&rcfg.HoldDuration, "hold-duration", 10*time.Second,
-			"wall-clock time held at the inflection step for stable p99")
-		fs.IntVar(&rcfg.MaxConcurrency, "max-concurrency", 256,
-			"upper bound on per-step concurrency")
-		fs.Float64Var(&rcfg.P95Multiplier, "p95-multiplier", 2.0,
-			"inflection trigger: p95 > baseline.p95 * this multiplier")
-		fs.DurationVar(&rcfg.P99Absolute, "p99-absolute", 1*time.Second,
-			"inflection trigger: p99 > this absolute duration")
-		fs.Float64Var(&rcfg.ErrorRateThreshold, "error-rate-threshold", 0.01,
-			"inflection trigger: error fraction > this value (0.01 = 1%)")
-		fs.StringVar(&surfacesCSV, "surfaces", "",
-			"comma-separated surface order (default: pdbcompat,entrest,graphql,connectrpc,webui)")
-		fs.IntVar(&rcfg.PrefetchCount, "prefetch-count", 20,
-			"number of IDs to prefetch for round-robin selection")
+		registerRampFlags(fs, &rcfg, &surfacesCSV)
 	}
 
 	fs.Usage = func() {
@@ -212,6 +193,29 @@ func run(argv []string, stdout, stderr *os.File) error {
 
 	rep.Print(stdout, mode)
 	return err
+}
+
+func registerRampFlags(fs *flag.FlagSet, rcfg *RampConfig, surfacesCSV *string) {
+	fs.StringVar(&rcfg.Entity, "entity", "net", "entity type for the ramp (net|org)")
+	fs.IntVar(&rcfg.Start, "start", 1, "initial concurrency level (baseline)")
+	fs.Float64Var(&rcfg.Growth, "growth", 1.5,
+		"per-step concurrency multiplier (next = ceil(prev * growth))")
+	fs.DurationVar(&rcfg.StepDuration, "step-duration", 2*time.Second,
+		"wall-clock time at each ramp step")
+	fs.DurationVar(&rcfg.HoldDuration, "hold-duration", 10*time.Second,
+		"wall-clock time held at the inflection step for stable p99")
+	fs.IntVar(&rcfg.MaxConcurrency, "max-concurrency", 256,
+		"upper bound on per-step concurrency")
+	fs.Float64Var(&rcfg.P95Multiplier, "p95-multiplier", 2.0,
+		"inflection trigger: p95 > baseline.p95 * this multiplier")
+	fs.DurationVar(&rcfg.P99Absolute, "p99-absolute", 1*time.Second,
+		"inflection trigger: p99 > this absolute duration")
+	fs.Float64Var(&rcfg.ErrorRateThreshold, "error-rate-threshold", 0.01,
+		"inflection trigger: error fraction > this value (0.01 = 1%)")
+	fs.StringVar(surfacesCSV, "surfaces", "",
+		"comma-separated surface order (default: pdbcompat,entrest,graphql,connectrpc,webui)")
+	fs.IntVar(&rcfg.PrefetchCount, "prefetch-count", 20,
+		"number of IDs to prefetch for round-robin selection")
 }
 
 // rejectUpstreamBase returns an error if base resolves to the upstream
