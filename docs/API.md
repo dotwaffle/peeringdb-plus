@@ -1196,6 +1196,7 @@ The same rule applies to count seeds, `whereis` and `capacity` (2.84.0 `serializ
 The key forms follow `get_relation_filters`:
 
 - `<rel>=V` compares the id of the related row, and `<rel>__<op>=V` compares that id with the operator.
+
 - `<rel>__<field>=V` filters a field of the related row, and `<rel>__<field>__<op>=V` adds an operator.
   A field that ends in `_id` names a FK of that row (`ix?ixfac__fac_id=`).
   A field that the related model does not have returns `400` (`Invalid query`), as upstream (`rest.py:499-500`).
@@ -1208,8 +1209,11 @@ The key forms follow `get_relation_filters`:
   `isnull` as the field returns `400`.
   `in` as the field compares the id with each character of the value, as Django `RelatedIn` does (`related_lookups.py:48-68`): `fac?net__in__x=34` keeps the facilities of the networks 3 and 4, a comma in the value returns `400`, and an empty value matches no row.
   A model field that the mirror does not store, for example `fac?net__version=`, is ignored (see § Known Divergences).
+
 - `<rel>__<field>__<other>=V` drops the third segment: `net?netfac__fac__name=X` compares the facility id with `X`, which returns `400` for a non-numeric `X`.
+
 - A key with four or more segments is ignored.
+
 - `netixlan?name=V` compares the exchange name, not the stored `name` of the netixlan (`serializers.py:3166-3167`).
   `name` with an operator that `get_relation_filters` parses also compares the exchange name.
   With another suffix, `get_relation_filters` keeps the key (`serializers.py:641-654`), and `related_to_name` applies the suffix as a Django lookup to the name of the ixlan: `netixlan?name__iexact=V` compares the ixlan name, not the exchange name.
@@ -1228,14 +1232,18 @@ The key forms follow `get_relation_filters`:
   An operator as the third segment returns `400` (`Invalid query`), and so does a name that is not a lookup.
   `isnull` returns `400`.
   `regex`, `iregex` and a `range` value of another length return `400` (see § Known Divergences).
+
 - `fac?org_name=V` is a substring match on the name of the organization (`serializers.py:2115-2117`), not an exact match on the stored `org_name` of the facility.
   It accepts only an operator that `get_relation_filters` parses after the key.
   Upstream ignores `fac?org_name__iexact=`, `__icontains=` and `__istartswith=`, and so does pdbcompat.
+
 - The `netfac` and `ixfac` keys `name`, `country` and `city` filter the field of the same name on the facility (`serializers.py:3417-3424`).
   One or two segments after the key name have no effect, but an operator at the end applies.
   `city` and `country` are exact matches: the substring rewrite of the location keys applies only to model fields (`rest.py:583-595`).
+
 - `org?asn=V` and `carrier?carrierfac_set__facility_id=V` accept no operator.
   Upstream ignores `org?asn__in=` and the operator forms of the carrier key, and so does pdbcompat.
+
 - If a request gives one key in two or more forms, for example `ix?net=1&net__in=2`, pdbcompat applies all of them.
   Upstream uses only one form (see § Known Divergences).
 

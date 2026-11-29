@@ -10,7 +10,7 @@ See [Configuration](CONFIGURATION.md) for environment settings and [Deployment](
 
 | Requirement | Version | Why |
 |-------------|---------|-----|
-| mise | `2026.10.22` or newer | Installs the exact project toolchain from `mise.lock` and runs contributor tasks. |
+| mise | `2026.11.1` or newer | Installs the exact project toolchain from `mise.lock` and runs contributor tasks. |
 | Git | any recent | Cloning the repo. |
 | Docker (optional) | any recent | Only if you want to run the container image instead of a local binary. |
 | `grpcurl` (optional) | any recent | Only needed to poke the ConnectRPC/gRPC endpoints manually. |

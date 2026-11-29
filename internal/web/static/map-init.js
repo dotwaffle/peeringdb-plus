@@ -6,14 +6,6 @@
 // them on DOMContentLoaded. Replaces the former inline templ script
 // components so the CSP can drop 'unsafe-inline' from script-src.
 
-// Leaflet's CircleMarker has no setOpacity, which markercluster calls
-// during cluster animations; map both opacities onto setStyle.
-L.CircleMarker.include({
-	setOpacity: function (opacity) {
-		this.setStyle({ opacity: opacity, fillOpacity: opacity });
-	}
-});
-
 (function () {
 	var urlMeta = document.querySelector('meta[name="pdbplus-map-tile-url"]');
 	var attributionMeta = document.querySelector('meta[name="pdbplus-map-tile-attribution"]');
