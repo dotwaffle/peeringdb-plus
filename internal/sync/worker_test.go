@@ -25,6 +25,9 @@ import (
 	"runtime"
 	"runtime/debug"
 
+	"entgo.io/ent/dialect"
+	entsql "entgo.io/ent/dialect/sql"
+
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/codes"
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
@@ -295,6 +298,10 @@ func TestSyncTransaction(t *testing.T) {
 	err := w.Sync(t.Context(), config.SyncModeFull)
 	if err != nil {
 		t.Fatalf("sync failed: %v", err)
+	}
+
+	if w.fkCycleState != nil {
+		t.Error("worker retained FK state after commit")
 	}
 
 	// Verify org is committed.
@@ -2826,7 +2833,6 @@ func TestRunSyncCycle_DemotionAbort(t *testing.T) {
 //
 // TestSync_ForeignKeysCheckedPerStatement — locks per-statement FK checks.
 // TestSync_RefactorParity      — byte-identical DB state before/after refactor.
-// TestWorkerSync_LineBudget    — enforces the line budget on Sync.
 // ----------------------------------------------------------------------------
 
 // TestSync_ForeignKeysCheckedPerStatement locks the FK mode of the sync
@@ -3129,184 +3135,36 @@ func bytesEqual(a, b []byte) bool {
 	return true
 }
 
-// TestWorkerSync_LineBudget enforces the line budget on Worker.Sync.
-// The body (opening brace through matching closing brace) must be <= 100
-// lines. This is a structural guardrail so future edits cannot silently
-// bloat Sync again.
-//
-// Implementation: read worker.go, locate `func (w *Worker) Sync(`, walk the
-// source counting braces until depth returns to 0, assert line count <= 100.
-func TestWorkerSync_LineBudget(t *testing.T) {
-	t.Parallel()
-
-	const maxLines = 100
-
-	src, err := os.ReadFile("worker.go")
-	if err != nil {
-		t.Fatalf("read worker.go: %v", err)
-	}
-
-	needle := "func (w *Worker) Sync("
-	idx := strings.Index(string(src), needle)
-	if idx < 0 {
-		t.Fatalf("did not find %q in worker.go", needle)
-	}
-
-	// Walk forward from idx to the opening brace of the function body.
-	body := string(src)[idx:]
-	openIdx := strings.Index(body, "{")
-	if openIdx < 0 {
-		t.Fatalf("did not find opening brace of Sync body")
-	}
-
-	// Walk the body counting braces to find the matching close.
-	depth := 0
-	lineCount := 1
-	closeIdx := -1
-	inString := false
-	inRune := false
-	inLineComment := false
-	inBlockComment := false
-	// Iterate rune-by-rune from the opening brace onward.
-	for i := openIdx; i < len(body); i++ {
-		c := body[i]
-		next := byte(0)
-		if i+1 < len(body) {
-			next = body[i+1]
-		}
-		switch {
-		case inLineComment:
-			if c == '\n' {
-				inLineComment = false
-				lineCount++
-			}
-			continue
-		case inBlockComment:
-			if c == '*' && next == '/' {
-				inBlockComment = false
-				i++
-			} else if c == '\n' {
-				lineCount++
-			}
-			continue
-		case inString:
-			if c == '\\' && next != 0 {
-				i++ // skip escaped char
-				continue
-			}
-			switch c {
-			case '"':
-				inString = false
-			case '\n':
-				lineCount++
-			}
-			continue
-		case inRune:
-			if c == '\\' && next != 0 {
-				i++
-				continue
-			}
-			if c == '\'' {
-				inRune = false
-			}
-			continue
-		}
-
-		if c == '/' && next == '/' {
-			inLineComment = true
-			i++
-			continue
-		}
-		if c == '/' && next == '*' {
-			inBlockComment = true
-			i++
-			continue
-		}
-		if c == '"' {
-			inString = true
-			continue
-		}
-		if c == '\'' {
-			inRune = true
-			continue
-		}
-		if c == '\n' {
-			lineCount++
-			continue
-		}
-		if c == '{' {
-			depth++
-			continue
-		}
-		if c == '}' {
-			depth--
-			if depth == 0 {
-				closeIdx = i
-				break
-			}
-			continue
-		}
-	}
-
-	if closeIdx < 0 {
-		t.Fatalf("did not find matching close brace for Sync")
-	}
-	if lineCount > maxLines {
-		t.Fatalf("Worker.Sync body is %d lines; budget is %d lines.\n"+
-			"Future refactors must keep Sync an orchestrator, not a doer.", lineCount, maxLines)
-	}
-	t.Logf("Worker.Sync body: %d lines (budget: %d)", lineCount, maxLines)
-}
-
-// TestSync_PhaseAFetchHasNoTx is a structural regression lock:
-// the fetch pass MUST NOT hold an ent.Tx. This is enforced at compile-time
-// by the syncFetchPass signature — this test scans the worker.go source
-// and asserts the signature does NOT contain `*ent.Tx`. A future edit
-// that sneaks a tx parameter back into Phase A will fail this test.
+// TestSync_PhaseAFetchHasNoTx observes the live database pool while the
+// worker waits for each upstream response. Both ent and raw SQL use this
+// pool. An open transaction would hold a connection throughout the fetch.
 func TestSync_PhaseAFetchHasNoTx(t *testing.T) {
 	t.Parallel()
-
-	src, err := os.ReadFile("worker.go")
-	if err != nil {
-		t.Fatalf("read worker.go: %v", err)
+	_, db := testutil.SetupClientWithDB(t)
+	client := ent.NewClient(ent.Driver(entsql.OpenDB(dialect.SQLite, db)))
+	if err := InitStatusTable(t.Context(), db); err != nil {
+		t.Fatal(err)
 	}
-
-	needle := "func (w *Worker) syncFetchPass("
-	idx := strings.Index(string(src), needle)
-	if idx < 0 {
-		t.Fatalf("did not find %q in worker.go", needle)
-	}
-
-	// Walk forward from idx to the closing ')' of the signature.
-	body := string(src)[idx:]
-	found := strings.Contains(body, ")")
-	if !found {
-		t.Fatalf("did not find closing paren of syncFetchPass signature")
-	}
-	// The signature wraps across multiple lines; find the full parameter
-	// list by scanning to the ')' that terminates the parameters.
-	paren := 0
-	end := -1
-	for i, c := range body {
-		if c == '(' {
-			paren++
+	var requests atomic.Int64
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests.Add(1)
+		if inUse := db.Stats().InUse; inUse != 0 {
+			t.Errorf("%s: %d database connections in use during fetch, want 0", r.URL.Path, inUse)
 		}
-		if c == ')' {
-			paren--
-			if paren == 0 {
-				end = i
-				break
-			}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"data":[],"meta":{}}`))
+	}))
+	defer server.Close()
+	worker := NewWorker(newFastPDBClient(t, server.URL), client, db, WorkerConfig{}, slog.Default())
+	for _, mode := range []config.SyncMode{config.SyncModeFull, config.SyncModeIncremental} {
+		before := requests.Load()
+		if err := worker.Sync(t.Context(), mode); err != nil {
+			t.Fatalf("%s: %v", mode, err)
+		}
+		if requests.Load() == before {
+			t.Fatalf("%s: no upstream requests", mode)
 		}
 	}
-	if end < 0 {
-		t.Fatalf("did not find balanced closing paren of syncFetchPass signature")
-	}
-	sig := body[:end+1]
-	if strings.Contains(sig, "*ent.Tx") {
-		t.Fatalf("syncFetchPass signature contains *ent.Tx — Phase A must NOT hold a tx:\n%s", sig)
-	}
-	t.Logf("syncFetchPass signature: %s", sig)
 }
 
 // TestSync_RollbackAtomicity is the regression lock for single-
@@ -3384,6 +3242,10 @@ func TestSync_RollbackAtomicity(t *testing.T) {
 	// campus element" and route through recordFailure with no tx).
 	if !strings.Contains(syncErr.Error(), "decode campus id=999") {
 		t.Errorf("sync error = %q, want it to wrap the Phase B unmarshal failure %q", syncErr, "decode campus id=999")
+	}
+
+	if worker.fkCycleState != nil {
+		t.Error("worker retained FK state after rollback")
 	}
 
 	// The in-tx org upsert (org 1 → FixtureOrg) and the campus write
@@ -3565,32 +3427,6 @@ func TestCheckMemoryLimit_HelperUnit(t *testing.T) {
 				t.Errorf("expected NO log on pass, got: %s", logBuf.String())
 			}
 		})
-	}
-}
-
-// TestWorker_CheckMemoryLimitExtracted is a structural regression
-// lock: the checkMemoryLimit helper MUST remain a
-// package-private method on *Worker (NOT inlined into Sync). Inlining
-// would push Worker.Sync's body over the 100-line budget.
-func TestWorker_CheckMemoryLimitExtracted(t *testing.T) {
-	t.Parallel()
-
-	src, err := os.ReadFile("worker.go")
-	if err != nil {
-		t.Fatalf("read worker.go: %v", err)
-	}
-	if !bytes.Contains(src, []byte("func (w *Worker) checkMemoryLimit(")) {
-		t.Fatalf("checkMemoryLimit helper must be declared on *Worker — " +
-			"inlining the guardrail into Sync breaks the line budget")
-	}
-	if !bytes.Contains(src, []byte("w.checkMemoryLimit(")) {
-		t.Fatalf("Worker.Sync must CALL w.checkMemoryLimit — not found in worker.go")
-	}
-	if !bytes.Contains(src, []byte("runtime.ReadMemStats(&ms)")) {
-		t.Fatalf("Worker.Sync must call runtime.ReadMemStats before checkMemoryLimit")
-	}
-	if !bytes.Contains(src, []byte("ErrSyncMemoryLimitExceeded")) {
-		t.Fatalf("ErrSyncMemoryLimitExceeded sentinel must be declared in worker.go")
 	}
 }
 

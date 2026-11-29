@@ -208,68 +208,8 @@ type Worker struct {
 	// that is not the primary (see StartScheduler). NewWorker sets
 	// defaultRoleCheckInterval. Tests set a short one.
 	roleCheckInterval time.Duration
-	// fkRegistry maps parent type name to the set of IDs successfully
-	// upserted during the current Phase B. Populated by recordIDs
-	// callbacks from dispatchScratchChunk as parent types land (org,
-	// fac, net, ...); consumed by fkFilter closures on downstream child
-	// types (netixlan, poc, ...) so rows referencing an orphaned parent
-	// are dropped before the upsert rather than rolled back at commit.
-	//
-	// PeeringDB's public /api/{type}?depth=0 responses occasionally
-	// contain child rows whose parent rows are suppressed server-side
-	// (deleted orgs still referenced by live nets, etc). Without this
-	// registry, the chunk's INSERT fails its foreign key check, and the
-	// sync transaction with it.
-	//
-	// Reset by resetFKState at the start of each Sync run. Single-writer
-	// because Worker.running serialises concurrent Sync calls.
-	fkRegistry map[string]map[int]struct{}
-	// fkOrphanCounts aggregates per-cycle FK-orphan observations so they
-	// can be summarised in a single end-of-cycle WARN log + metric
-	// increments. Replaces the per-row WARN log spam that blew Tempo's
-	// 7.5 MB per-trace cap (audit 2026-04-26). Reset alongside fkRegistry
-	// in resetFKState.
-	fkOrphanCounts map[fkOrphanKey]int
-	// fkBackfillTried is the per-cycle dedup cache for live FK backfills.
-	// Keyed by (parent type, parent ID) — if the
-	// same missing parent is referenced by N child rows, we issue exactly
-	// ONE backfill HTTP fetch and short-circuit the next N-1 lookups.
-	// Reset alongside fkRegistry in resetFKState.
-	fkBackfillTried map[fkBackfillKey]struct{}
-	// fkPresence is the per-cycle cache of parent IDs confirmed present in
-	// the local DB by the dbHasRecord fallback. Only positive results are
-	// stored: a parent reaching that fallback was not synced this cycle
-	// (parent-first ordering registers synced parents in fkRegistry), so
-	// its row is neither inserted nor deleted for the rest of the cycle and
-	// the existence answer is stable. When many child rows share one
-	// untouched parent (e.g. hundreds of netixlans under one org), the
-	// siblings hit this cache instead of repeating the Exist() query.
-	// Reset alongside fkRegistry in resetFKState.
-	fkPresence map[fkBackfillKey]struct{}
-	// fkMissing is the per-cycle negative cache: parent IDs whose
-	// backfill already ran this cycle and whose row is confirmed absent
-	// from the local DB. fkBackfillParent consults it before repeating
-	// the dbHasRecord Exist() query — when many child rows reference
-	// the same unrecoverable parent, the siblings short-circuit here.
-	// Safe because Phase B stages parents before children and a parent
-	// landing later in the cycle can only arrive via backfill of the
-	// same ID, which the dedup cache prevents from re-running. Reset
-	// alongside fkRegistry in resetFKState.
-	fkMissing map[fkBackfillKey]struct{}
-	// fkBackfilled holds the ids that fkBackfillBatch upserted in the
-	// current cycle, by type. writeSyncWatermarks leaves these rows out
-	// of the next watermark: upstream can have changed them after the
-	// fetch of their type, so their updated is not a safe cursor.
-	// upsertSingleRaw has no other caller, so this covers every backfill
-	// path (TestUpsertSingleRaw_SingleCaller). Reset alongside fkRegistry
-	// in resetFKState.
-	fkBackfilled map[string][]int
-	// fkBackfillRequestCount is the per-cycle counter of underlying HTTP
-	// requests issued by FK-backfill, compared against fkBackfillRequestCap.
-	// Bumped by ⌈len(idsToFetch)/peeringdb.FetchByIDsBatchSize⌉ in
-	// fkBackfillBatch BEFORE the FetchByIDs call — one unit per actual
-	// HTTP chunk on the wire, not per row.
-	fkBackfillRequestCount int
+	// Phase B owns the FK state. Sync releases it after terminal reporting.
+	*fkCycleState
 	// fkBackfillRequestCap is the per-cycle hard cap on underlying HTTP
 	// requests issued by FK backfill. Captured once in NewWorker from
 	// WorkerConfig.FKBackfillMaxRequestsPerCycle; 0 disables backfill
@@ -277,17 +217,6 @@ type Worker struct {
 	// verifyNetIxLanCandidates also reads it as its request cap, with its
 	// own count.
 	fkBackfillRequestCap int
-	// fkBackfillDeadline is the wall-clock deadline for FK-backfill HTTP
-	// activity within the current sync cycle. Set in resetFKState from
-	// fkBackfillTimeout. After the deadline, fkBackfillParent short-
-	// circuits to drop-on-miss so the rest of the sync (which is
-	// independent of backfill — bulk fetches and upserts continue) can
-	// commit; dropped rows are recovered by the next full-mode
-	// reconcile cycle, not the next incremental. v1.18.3:
-	// added because backfill HTTP calls happen inside the sync tx;
-	// without a deadline, a cascade of slow backfills could hold the tx
-	// open indefinitely and stall LiteFS replication.
-	fkBackfillDeadline time.Time
 	// fkBackfillTimeout is the per-cycle wall-clock budget for backfill
 	// HTTP activity. Captured once in NewWorker from
 	// WorkerConfig.FKBackfillTimeout; zero or negative disables the
@@ -296,8 +225,7 @@ type Worker struct {
 	// netIxLanVerifyMemo holds the upstream verdicts on netixlan cascade
 	// candidates (see verifyNetIxLanCandidates), keyed by netixlan id. An
 	// entry applies while the stored updated values of the row and of
-	// its network match. It outlives the cycle, so resetFKState does not
-	// clear it. Single writer: only code that holds the running latch
+	// its network match. It outlives the cycle. Single writer: only code that holds the running latch
 	// (Sync, cascadeNetIxLansAtStartup) touches it.
 	netIxLanVerifyMemo map[int]netIxLanVerifyEntry
 	// historyMemo holds the time at which the history sweep sent each
@@ -373,28 +301,36 @@ func (w *Worker) SetRetryBackoffs(backoffs []time.Duration) {
 	w.retryBackoffs = backoffs
 }
 
-// resetFKState clears the per-sync FK registry and orphan counters.
-// Called at the start of each Sync run so downstream fkFilter closures
-// see a clean slate — the previous run's parent IDs are irrelevant to
-// the next run's orphan detection.
+// fkCycleState belongs to one attempt, under the running latch.
+type fkCycleState struct {
+	// fkRegistry holds IDs as parent types land during replay.
+	fkRegistry     map[string]map[int]struct{}
+	fkOrphanCounts map[fkOrphanKey]int
+	// fkBackfillTried deduplicates upstream backfill requests across chunks.
+	fkBackfillTried map[fkBackfillKey]struct{}
+	// fkPresence caches positive database probes. fkMissing caches absent parents
+	// after backfill, when another child cannot recover the parent.
+	fkPresence map[fkBackfillKey]struct{}
+	fkMissing  map[fkBackfillKey]struct{}
+	// fkBackfilled excludes late parent writes from cursor advancement.
+	fkBackfilled map[string][]int
+	// fkBackfillRequestCount counts HTTP chunks against the per-attempt cap.
+	fkBackfillRequestCount int
+	fkBackfillDeadline     time.Time
+}
+
+// resetFKState starts the backfill deadline when Phase B begins.
 func (w *Worker) resetFKState() {
-	w.fkRegistry = make(map[string]map[int]struct{}, 13)
-	w.fkOrphanCounts = make(map[fkOrphanKey]int)
-	// Reset per-cycle FK-backfill dedup cache and
-	// counter alongside the rest of the FK state. The cap is captured
-	// once at NewWorker time; only the per-cycle bookkeeping resets.
-	w.fkBackfillTried = make(map[fkBackfillKey]struct{}, 64)
-	w.fkPresence = make(map[fkBackfillKey]struct{}, 64)
-	w.fkMissing = make(map[fkBackfillKey]struct{}, 64)
-	w.fkBackfilled = make(map[string][]int)
-	w.fkBackfillRequestCount = 0
-	// v1.18.3: per-cycle deadline for backfill HTTP activity. Zero
-	// timeout → zero deadline → fkBackfillParent's deadline check
-	// short-circuits to "no deadline".
+	w.fkCycleState = &fkCycleState{
+		fkRegistry:      make(map[string]map[int]struct{}, 13),
+		fkOrphanCounts:  make(map[fkOrphanKey]int),
+		fkBackfillTried: make(map[fkBackfillKey]struct{}, 64),
+		fkPresence:      make(map[fkBackfillKey]struct{}, 64),
+		fkMissing:       make(map[fkBackfillKey]struct{}, 64),
+		fkBackfilled:    make(map[string][]int),
+	}
 	if w.fkBackfillTimeout > 0 {
 		w.fkBackfillDeadline = time.Now().Add(w.fkBackfillTimeout)
-	} else {
-		w.fkBackfillDeadline = time.Time{}
 	}
 }
 
@@ -430,7 +366,7 @@ func (w *Worker) recordOrphan(ctx context.Context, key fkOrphanKey, childID, par
 // attribute is a stable []map[string]any so dashboards / alerts can
 // group on it.
 func (w *Worker) emitOrphanSummary(ctx context.Context) {
-	if len(w.fkOrphanCounts) == 0 {
+	if w.fkCycleState == nil || len(w.fkOrphanCounts) == 0 {
 		w.logger.LogAttrs(ctx, slog.LevelDebug, "fk orphans summary", slog.Int("total", 0))
 		return
 	}
@@ -620,8 +556,6 @@ func (w *Worker) syncSteps() []syncStep {
 // before opening the tx — defense-in-depth against PeeringDB data
 // growth that exceeds the benchmark baseline at runtime.
 //
-// The Sync line budget is <= 100 — enforced by TestWorkerSync_LineBudget.
-//
 // Sync is the SOLE production call site
 // for privacy.DecisionContext(ctx, privacy.Allow). The bypass is stamped
 // on ctx before any other work — before the w.running CAS, before any
@@ -738,6 +672,7 @@ func (w *Worker) Sync(ctx context.Context, mode config.SyncMode) (err error) {
 		return ErrSyncAlreadyRunning
 	}
 	defer w.running.Store(false)
+	defer func() { w.fkCycleState = nil }()
 	w.cyclePeakHeapBytes = 0 // fresh peak-heap high-water mark per cycle
 	w.resetPeakRSS(ctx)      // and a fresh VmHWM
 
@@ -830,11 +765,8 @@ func (w *Worker) recoverSyncPanic(ctx context.Context, in recoverSyncPanicInput)
 
 // syncCycle runs one sync cycle's data work: scratch fetch (Phase A), the
 // memory guardrail, then the single real transaction (Phase B) and the
-// terminal success/failure recording. Extracted from Sync so the public
-// entry point can install the panic firewall and stay within the
-// line budget (TestWorkerSync_LineBudget). statusID/start/effectiveMode are
-// threaded in so the firewall and every terminal recorder agree on the same
-// status row and timing.
+// terminal success/failure recording. The panic handler and the terminal
+// recorders use the same status row, mode, and start time.
 func (w *Worker) syncCycle(ctx context.Context, effectiveMode config.SyncMode, statusID int64, start time.Time) error {
 	// Tighten GC for the duration of the sync run: the default 100%
 	// target heap growth is too loose when upsert bursts allocate
@@ -992,16 +924,7 @@ func (w *Worker) syncCycle(ctx context.Context, effectiveMode config.SyncMode, s
 // limit is 0 (or negative), the guardrail is disabled and the function
 // returns nil immediately.
 //
-// Defense-in-depth: called from Worker.Sync
-// between the Phase A fetch return and the ent.Tx open so that the
-// abort happens BEFORE any database lock is taken. Extracted into a
-// helper so Worker.Sync's call site stays within the 100-line
-// budget (TestWorkerSync_LineBudget). DO NOT inline this into Sync —
-// the helper extraction is load-bearing for the line budget.
-//
-// The batchCount argument is diagnostic only: it does NOT influence
-// the limit decision; it is logged on breach so operators can see how
-// many types had been fetched when the abort fired.
+// The worker checks the heap after fetching and before opening the transaction.
 //
 // heapAlloc comparison: runtime.MemStats.HeapAlloc is uint64 but the
 // configured limit is int64 to match the Config struct's env var
@@ -1229,10 +1152,6 @@ func commitWithSpan(ctx context.Context, tx *ent.Tx) error {
 // cache_spill is per-tx (not via the DSN) because it's a connection-scoped
 // pragma whose effect we only want during the bulk-write tx. Setting it via
 // the DSN would apply it to read-path connections too.
-//
-// Extracted from Worker.Sync so the orchestrator body stays under the
-// line budget enforced by TestWorkerSync_LineBudget. DO NOT
-// inline this back into Sync.
 func prepareTxPragmas(ctx context.Context, tx *ent.Tx) error {
 	if _, err := tx.ExecContext(ctx, "PRAGMA cache_spill = OFF"); err != nil {
 		return fmt.Errorf("disable cache_spill: %w", err)
@@ -1240,8 +1159,7 @@ func prepareTxPragmas(ctx context.Context, tx *ent.Tx) error {
 	return nil
 }
 
-// rollbackAndRecord rolls back the tx and records the failure in one place
-// so Worker.Sync's error paths stay a one-liner each (line budget).
+// rollbackAndRecord rolls back the transaction and records the failure.
 // Logs the rollback error at ERROR level — a failing rollback inside a
 // failing sync is worth surfacing in the error stream.
 //
@@ -1263,8 +1181,7 @@ func (w *Worker) rollbackAndRecord(ctx context.Context, mode config.SyncMode, tx
 // recordSuccess runs all post-commit bookkeeping: sync-level metrics,
 // sync_status row update, first-success flag, and the OnSyncComplete
 // callback. The per-type cursors are not here: the watermarks commit in
-// the sync transaction (writeSyncWatermarks). Extracted from Sync so the
-// orchestrator body stays under the line budget.
+// the sync transaction (writeSyncWatermarks).
 func (w *Worker) recordSuccess(
 	ctx context.Context,
 	mode config.SyncMode,
@@ -1767,10 +1684,6 @@ func (w *Worker) syncUpsertPass(
 	map[string]int,
 	error,
 ) {
-	// Reset the per-sync FK orphan-filter state before the first
-	// dispatchScratchChunk call populates it. Kept here rather than in
-	// Sync so the Sync body stays within the 100-line budget
-	// enforced by TestWorkerSync_LineBudget.
 	w.resetFKState()
 	steps := w.syncSteps()
 	objectCounts := make(map[string]int, len(steps))
