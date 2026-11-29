@@ -488,26 +488,35 @@ The HTTP middleware stack is assembled by `buildMiddlewareChain` (`cmd/peeringdb
 Outermost first:
 
 1. **Recovery** (outer, `internal/middleware/recovery.go`): returns a 500 for a panic in MaxBytesBody, CORS or OTel HTTP.
+
 2. **MaxBytesBody** (`internal/middleware/maxbody.go`) — Caps non-gRPC request bodies at 1 MB (`maxRequestBodySize`).
    ConnectRPC and gRPC paths are skipped via a hardcoded prefix list to preserve streaming.
+
 3. **CORS** (`internal/middleware/cors.go`) -- Configurable via `PDBPLUS_CORS_ORIGINS` (default `*`).
+
 4. **OTel HTTP**: `otelhttp.NewMiddleware("peeringdb-plus")` creates a server span for each request and records the standard `http.server.*` metrics.
    It treats every request as a public endpoint, so each request starts a new root span.
    A `traceparent` from the client becomes a span link, so a client cannot set the trace ID or the sampling decision.
+
 5. **Recovery** (inner, `internal/middleware/recovery.go`): catches panics, logs them, and returns a 500.
    It sits inside OTel HTTP because otelhttp records the request metric only when its inner handler returns: the 500 of a recovered panic is then counted, with its route.
    A panic after the handler started the response records the status already sent.
    A panic in a middleware before the mux dispatch has no `http_route`.
+
 6. **Logging** (`internal/middleware/logging.go`): structured slog access log.
    Each line has `trace_id` and `span_id` when the span is valid.
+
 7. **PrivacyTier** (`internal/middleware/privacy_tier.go`): stamps the resolved `PDBPLUS_PUBLIC_TIER` value onto every inbound request context via `privctx.WithTier`.
    Sits between Logging and Readiness so even the Readiness 503 path carries the tier; downstream ent privacy policies and `privfield.Redact` callers consume it via `privctx.TierFrom(ctx)`.
+
 8. **Readiness**: returns 503 for all routes except `/sync`, `/healthz`, `/readyz`, `/`, `/favicon.ico`, `/static/*`, and `/grpc.health.v1.Health/*` until the first sync completes, with `Retry-After: 10` (the reload interval of the syncing page).
    Browser clients get a styled HTML syncing page; terminal clients get plain text; everything else gets JSON.
+
 9. **SecurityHeaders** (`internal/middleware/security.go`) sets these headers on every response: `Strict-Transport-Security: max-age=31536000; includeSubDomains` (365 days), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin` and `Permissions-Policy`.
    It sets `X-Frame-Options: DENY` only on browser paths: `/`, `/ui`, `/graphql`, and the paths below `/ui/` and `/graphql/`.
    `Permissions-Policy` turns off the browser features that no page uses (camera, microphone, geolocation, payment, USB and others) and allows `clipboard-write` for the same origin, because the web UI copies IP addresses.
    The entrest docs page at `/rest/v1/docs` sends its own `Permissions-Policy`, which replaces this one.
+
 10. **CSP** (`internal/middleware/csp.go`): different policies for `/ui/` and `/graphql`.
     Served as `Report-Only` by default; switched to enforcing via `PDBPLUS_CSP_ENFORCE=true`.
     The UI policy also sets `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'` and `form-action 'self'`.
@@ -517,6 +526,7 @@ Outermost first:
     It counts each report in `pdbplus.csp.reports` and logs WARN `csp violation` with the directive and the URLs without their query or fragment.
     The log is rate-limited (a burst of 5, then one line each 10 seconds), and the counter is not.
     It answers `204`, or `400`, `413` or `415` for a body that it cannot read.
+
 11. **Caching** (`internal/middleware/caching.go`) handles GET and HEAD only:
     - `/skills/*`: no change.
       The skill handlers set their own ETags.
@@ -545,10 +555,13 @@ Outermost first:
     From the primary commit, add the LiteFS replication lag.
     A client inside `max-age` does not revalidate, and a client that revalidates in the second between a commit and the ETag change keeps its old body for one more `max-age`.
     A deploy that changes the rendered output without a database write keeps the ETag until the next commit.
+
 12. **Gzip / Compression** (`internal/middleware/compression.go`): response compression.
+
 13. **RouteTag** (`cmd/peeringdb-plus/route_tag.go` `routeTagMiddleware`): Innermost wrap; injects `http.route` into the otelhttp labeler AFTER mux dispatch so `r.Pattern` is populated.
     Empty `r.Pattern` (404 traffic) is skipped to avoid `http.route=""` cardinality bloat.
     A request whose User-Agent starts with `synthetic-monitoring-agent/` (Grafana Synthetic Monitoring) also gets `user_agent.synthetic.type=test`, so the dashboard and the availability SLO can leave the probes out.
+
 14. **mux**: the `net/http` ServeMux dispatches to the specific handler.
 
 Response-writer wrappers in every middleware must implement `http.Flusher` (for gRPC streaming) and provide `Unwrap() http.ResponseWriter` for middleware-aware interface detection.
@@ -633,6 +646,7 @@ The pieces:
 1. **Request context stamping** (`internal/privctx/` — `privctx.Tier`, `privctx.WithTier`, `privctx.TierFrom`).
    A dedicated HTTP middleware (`internal/middleware/privacy_tier.go`) inspects the incoming request, reads `PDBPLUS_PUBLIC_TIER` from config, and stamps a `privctx.Tier` value on the request context.
    The middleware sits between Logging and Readiness in the chain, so every one of the six API surfaces inherits the tier via `r.Context()`.
+
 2. **Row-level — ent Privacy policy** (`entgo.io/ent/privacy`, feature `privacy` enabled in `ent/entc.go`).
    The POC entity (`ent/schema/poc.go`, with `Policy()` in sibling file `ent/schema/poc_policy.go`) has a `Policy()` method whose query rule admits a row only when its `visible` value is in `privctx.Tier.AdmittedVisibilities()` for the context tier: `Public` for the Public tier, `Public` and `Users` for the Users tier.
    No tier admits `Private`, because upstream shows it only to members of the owning organization.
@@ -648,6 +662,7 @@ The pieces:
    The REST sort fields thus come from `restSortableFields` (`ent/entc.go`), which drops each sort over an edge to a type with a privacy policy.
    `/rest/v1/networks?sort=pocs.count` returns 400, and the OpenAPI enum does not list the field.
    A new filter or sort that reads `pocs` in a subquery must apply `AdmittedVisibilities()`, or the API must not offer it.
+
 3. **Field-level — `privfield.Redact`** (`internal/privfield/`).
    `Redact[T any](ctx, visible string, value T) (out T, omit bool)` is the single source of truth for per-field redaction.
    It admits the same visibility values as the row policy (`privctx.Tier.AdmittedVisibilities()`), so the row gate and the field gate cannot disagree.
@@ -673,13 +688,16 @@ The pieces:
      For `lookup_ip`, first map the rows to a DTO.
 
    The `_visible` companion field is itself emitted to anonymous callers (matches upstream PeeringDB behaviour); only the gated value field is redacted.
+
 4. **Sync-worker bypass** (`Worker.Sync` in `internal/sync/worker.go`).
    At the start of a cycle the worker sets `privacy.DecisionContext(ctx, privacy.Allow)` on the cycle context.
    This marker skips the policy, so the sync writes the full dataset, `Users` rows included, whatever the caller tier.
    A single-call-site audit test keeps the bypass scoped to the worker.
+
 5. **Deleted POCs**.
    The sync stores a POC with `status=deleted` with empty `name`, `phone`, `email` and `url` (`peeringdb.Poc.BlankDeletedContact`), so every API serves them blank, as upstream does (2.83.0 `serializers.py:2941-2954`). pdbcompat also applies the rule when it renders.
    See [Soft-delete tombstones](#soft-delete-tombstones).
+
 6. **Observability**.
    Startup logs a `sync mode` line (`auth=authenticated|anonymous`).
    A WARN line (`public tier override active`) fires whenever `PDBPLUS_PUBLIC_TIER=users`.

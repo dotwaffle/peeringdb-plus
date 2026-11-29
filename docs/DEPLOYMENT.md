@@ -35,6 +35,7 @@ fly machines list
 ## Verify a deployment
 
 1. Check `fly status` and `fly machines list` for the expected regions and process groups.
+
 2. Check readiness and the deployed version:
 
    ```bash
@@ -43,6 +44,7 @@ fly machines list
    ```
 
 3. Check Grafana for failed syncs, replica lag, memory pressure, and HTTP errors.
+
 4. Confirm that the latest successful sync advances within the configured interval.
 
 Redact credentials and authenticated connection URLs before sharing logs.
@@ -191,6 +193,7 @@ The sync worker then fetches both `Public`- and `Users`-tier rows from PeeringDB
 1. **Obtain a PeeringDB API key.**
    Sign in at <https://www.peeringdb.com/profile> and generate a key under the "API Keys" tab.
    The key is a long-lived bearer token scoped to your PeeringDB user.
+
 2. **Set the key as a Fly secret.**
    The secret is applied to the app and triggers a rolling deploy so the sync worker picks it up on the next machine start:
 
@@ -209,6 +212,7 @@ The sync worker then fetches both `Public`- and `Users`-tier rows from PeeringDB
    The "Sync mode" row on the `/ui/about` page also shows the authentication mode.
 
    `fly secrets list --app peeringdb-plus` should also show `PDBPLUS_PEERINGDB_API_KEY` in the output (value is masked, only the digest is visible -- this is expected).
+
 4. **Operational implication.**
    `Users`-tier rows are now present in the local SQLite database.
    If the key belongs to a member of an organization, that organization's `Private` contacts are also present.
@@ -467,6 +471,7 @@ Runtime health:
 
 - `GET /healthz` is the liveness probe.
   It returns 200 while the process runs.
+
 - `GET /readyz` is the readiness probe.
   The `fly.toml` HTTP check uses it.
   It returns 503 in these conditions:

@@ -179,8 +179,10 @@ The mock server returns the fixture data on the first page (`skip=0`) and an emp
 ### Writing a new sync integration test using a fixture
 
 1. If the scenario needs a new record shape, edit the relevant JSON file in `testdata/fixtures/` (keep it matching the real PeeringDB envelope).
+
 2. Write your test in `internal/sync/integration_test.go` (or a sibling `_test.go` in `package sync_test`).
    Re-use the existing `newFixtureServer(t)` helper to get a mock API server plus `testutil.SetupClientWithDB(t)` for an isolated database.
+
 3. Build a `sync.Worker` with the mock server URL as the PeeringDB base:
 
     ```go
@@ -272,6 +274,7 @@ There is no generated fixtures package and no per-category seeder -- the upstrea
 ### Adding a parity test
 
 1. Pick the category file that matches the behavior under test, for example `ordering_test.go` for list order.
+
 2. Add a sub-test under `TestParity_<Category>`:
 
    ```go
@@ -285,6 +288,7 @@ There is no generated fixtures package and no per-category seeder -- the upstrea
 
 3. Seed the rows inline through the ent client (`c.Network.Create()...`).
    Use the helpers in `harness_helpers_test.go` to start the server and decode the response.
+
 4. For an intentional divergence from upstream, start the sub-test name with `DIVERGENCE_`.
    Then add a row that names the sub-test to [API.md § Known Divergences](API.md#known-divergences).
 

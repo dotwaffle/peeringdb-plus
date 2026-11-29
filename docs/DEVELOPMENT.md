@@ -6,7 +6,7 @@ For environment variables and runtime configuration, see [CONFIGURATION.md](CONF
 
 ## Prerequisites
 
-- **mise 2026.10.22+**.
+- **mise 2026.11.1+**.
 - Git and a local clone of this repository.
 - A C compiler, for example gcc or clang.
   The race detector needs cgo.
@@ -150,7 +150,9 @@ To update these assets:
    Keep the worker dependency graph local.
    Recompute the served-file digests after rewriting imports.
 5. Update the manifest and the upstream licenses in `assets/licenses/`.
-   Check the upstream source maps for bundled dependencies that need additional notices.
+   The GraphQL worker URL pins minimatch, brace-expansion, and vscode-languageserver-types with the esm.sh `deps` option.
+   Compare their source-map contents with the selected npm tarballs.
+   Check the source maps for bundled dependencies that need additional notices.
 6. Test the editor with a local fixture endpoint and an enforcing GraphQL CSP.
    Verify introspection, queries, variables, headers, worker diagnostics, and documentation browsing.
    Alter a CDN response in the browser test and confirm that integrity blocks it.
@@ -178,7 +180,7 @@ This removes local source paths from build output and allows compilation cache r
 ## Toolchain updates
 
 `mise.toml` uses `latest` for independent tools and exact versions for generators coupled to Go modules.
-The version 3 lockfile records request bindings and repository identity pins for Packslip tools.
+The version 4 lockfile records request bindings and repository identity pins for Packslip tools.
 For the binary tools (jactionlint, buf, go, golangci-lint, gotestsum, rumdl, tailwindcss), `mise.lock` records release URLs and checksums for Linux and macOS on amd64 and arm64.
 The `go:` tools (gqlgen, govulncheck, protoc-gen-go, protoc-gen-connect-go, templ) have a version only in the lock. mise builds them from source.
 After changing a tool pin, refresh and verify the lock:
@@ -309,9 +311,11 @@ internal/pdbcompat/allowlist_gen.go
 `cmd/pdb-schema-extract` shows what upstream declares, so that you can find fields that upstream added, changed, or removed.
 
 1. Clone `peeringdb/peeringdb`.
+
 2. Clone `peeringdb/django-peeringdb` into `<peeringdb-checkout>/django-peeringdb`.
    Check out the revision that the upstream `pyproject.toml` names.
    The tool reads `<peeringdb-checkout>/src/peeringdb_server/` and `<peeringdb-checkout>/django-peeringdb/src/django_peeringdb/`.
+
 3. Run the tool on the `src/` directory of the checkout:
 
    ```bash
@@ -323,9 +327,12 @@ internal/pdbcompat/allowlist_gen.go
 4. Compare the fields of each type in `extracted.json` with `schema/peeringdb.json`.
    The tool does not find all fields of some types (see the comment at the top of `cmd/pdb-schema-extract/main.go`).
    Check an unexpected removal against the upstream source.
+
 5. Apply real drift to `schema/peeringdb.json` by hand.
    Do not copy the tool output over the file.
+
 6. Run `mise run generate`.
+
 7. Remove the schema-drift scratch directory after saving any required comparison evidence.
 
 ### proto / buf workflow
@@ -450,7 +457,9 @@ The migration must disable foreign keys on the connection that runs its transact
 Dropping a field requires these steps:
 
 1. Edit `schema/peeringdb.json` (remove the field from the upstream-derived schema), OR remove it from its sibling-file Mixin (e.g. `ent/schema/{type}_fold.go`) if it is peeringdb-plus-local -- never from the generated `ent/schema/{type}.go` itself.
+
 2. Run `go generate ./...`.
+
 3. Remove references in:
    - `internal/peeringdb/types.go` (PeeringDB API client types)
    - `internal/pdbcompat/*` (compat-layer serializer, registry, filters)
@@ -458,6 +467,7 @@ Dropping a field requires these steps:
      Keep the field in `v1.proto` and `services.proto`, and never reuse its number.
      If `services.proto` has a filter for it, add `"<entity>/<field>"` (for example `"ixprefix/notes"`) to `deprecatedFilterFields` in `internal/grpcserver/filter_test.go`.
    - `internal/sync/upsert.go` (sync mapping)
+
 4. Regenerate the golden files.
    Put `-update` after the package path.
    If it comes first, `go test` tests the current directory and fails.
@@ -583,16 +593,20 @@ To add a new searchable text field on one of these entities (e.g. a future `netw
    ```
 
    Do NOT edit `ent/schema/network.go` directly; `pdb-schema-generate` will strip your changes.
+
 2. **Regenerate**: `mise run generate`.
    The mixin adds the `_fold` column with three guards.
    `entgql.Skip(entgql.SkipAll)` keeps it out of GraphQL.
    ``StructTag(`json:"-"`)`` keeps it out of `/rest/v1/` bodies.
    `entrest.WithSkip(true)` keeps it out of the REST spec and filters.
    Any other server-only field needs all three.
+
 3. **Sync upsert** -- extend `internal/sync/upsert.go` `upsertNetworks` builder chain with `.SetTaglineFold(unifold.Fold(n.Tagline))`.
    Place the new setter in the trailing `_fold` block per the existing convention.
+
 4. **Filter routing** -- add `"tagline": true` to `network`'s `FoldedFields` map in `internal/pdbcompat/registry.go`.
    The filter layer reads this map to decide whether to route to the shadow column.
+
 5. **Round-trip test** -- extend `internal/pdbcompat/fold_filter_test.go` with a test proving `?tagline__contains=<ascii>` matches a `tagline="<diacritic>"` row.
 
 To add shadow columns on a 7th entity, create a new sibling `ent/schema/{type}_fold.go` with the `foldMixin` wiring, then steps 3-5 above plus add the `FoldedFields` map for the entity in `registry.go`.
@@ -646,11 +660,15 @@ Any new entity wired into `/api/` must integrate with this budget:
    ```
 
    against a seeded fixture, doubling the measured mean, and rounding **up** to the nearest 64 bytes.
+
 2. **wireEntity registration** -- in `internal/pdbcompat/registry_funcs.go`, add a `wireEntity(entityWiring[...]{...})` entry to `init()` naming the entity's ent query constructor, serializer, and depth getter.
    The generic helper derives the List and Count closures from a single shared predicate builder -- they cannot diverge, which is what upholds the 413 guarantee -- and preserves the `applyStatusMatrix(live, isCampus, opts.Since != nil)` last-predicate invariant and the `EmptyResult` short-circuit.
    `live` comes from `pdbtypes.LiveStatuses`; extend it if upstream `live_statuses()` gives the new type a live status other than `ok`.
+
 3. **Architecture doc** -- add a row to the per-entity sizing table in `docs/ARCHITECTURE.md § Response Memory Envelope` with the computed `max_rows @ 128 MiB`.
+
 4. **E2E coverage** -- extend `cmd/peeringdb-plus/*_e2e_test.go` (or `internal/pdbcompat/stream_integration_test.go`) with an under-budget smoke test and an over-budget 413 assertion mirroring `TestServeList_UnderBudgetStreams` / `TestServeList_OverBudget413`.
+
 5. **Detail fan-out:** if the depth-2 detail of the type embeds `_set` collections, add them to `childSets` in `internal/pdbcompat/detail_budget.go`.
    The list must match the eager-loads in `get<Type>WithDepth` in `internal/pdbcompat/depth.go`.
    Add the type and its set count to `wantParents` in `TestChildSets_CoverRegistryParents` (`internal/pdbcompat/detail_budget_test.go`).
@@ -694,6 +712,7 @@ Before you open a PR:
 
 2. Commit the regenerated files with the changes that produced them: `ent/`, `gen/`, `graph/`, `internal/web/templates/*_templ.go`, `internal/web/static/tailwind.css`, and `internal/pdbcompat/allowlist_gen.go`.
    Otherwise the CI drift check fails.
+
 3. Open a PR against `main`.
    CI runs the jobs in [TESTING.md § CI Integration](TESTING.md#ci-integration).
 

@@ -42,10 +42,10 @@
     "integrity": "sha384-EPrJMS0iYPhW7e9EQYXtQIFb5BbTYQpcmhxREQOPwX2cbJ1HKWk+1ib6vtdR+tFz"
   },
   {
-    "file": "d8d53598babe9db8.mjs",
-    "url": "https://esm.sh/monaco-graphql@2.0.1/X-ZGdyYXBocWxAMTcuMS4wLG1vbmFjby1lZGl0b3JAMC41Ny4wLHByZXR0aWVyQDMuMTAuMQ/es2022/esm/graphql.worker.bundle.mjs",
-    "upstreamIntegrity": "sha384-UM6fuQ8g8tC8lx8K7ZFL7ET89FJ/++QFhBApYIAkklA6WkUeZz+xyy8oa8+uEmwb",
-    "integrity": "sha384-kH6kQ4s4Ep54I7pKfcLmFd0ZctDmZ1h3ZzPfeMmWbPkTjB39XRN8YlI8HYP3oipR"
+    "file": "8fc67e8302dca0df.mjs",
+    "url": "https://esm.sh/monaco-graphql@2.0.1/X-ZGJyYWNlLWV4cGFuc2lvbkA1LjEuMCxncmFwaHFsQDE3LjEuMCxtaW5pbWF0Y2hAMTEuMC45LG1vbmFjby1lZGl0b3JAMC41Ny4wLHByZXR0aWVyQDMuMTAuMSx2c2NvZGUtbGFuZ3VhZ2VzZXJ2ZXItdHlwZXNAMy4xOC42/es2022/esm/graphql.worker.bundle.mjs",
+    "upstreamIntegrity": "sha384-P/8Ch5ouf4aIUN5inT32SS3UglNvZw5iOn1Kkz6V49ZhY60Uf3nbEMHNRNsadDX/",
+    "integrity": "sha384-k0gHZpiCgkYh3gfT2nEkA6VZ35U4V3fCt4NwGBD0dCGM5fLiFBnltIcyKKk8oi1V"
   },
   {
     "file": "d5a809b4f195fb63.mjs",
