@@ -113,20 +113,7 @@ func (h *Handler) serveASSetList(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		estimate := info.EstimatedBytes
-		if pooled := h.inflightBytes.Add(estimate); pooled > h.responseMemoryLimit {
-			h.inflightBytes.Add(-estimate)
-			slog.WarnContext(ctx, "pdbcompat: concurrent budget pool exhausted",
-				slog.String("endpoint", r.URL.Path),
-				slog.String("type", asSetPath),
-				slog.Int64("estimated_bytes", estimate),
-				slog.Int64("pooled_bytes", pooled),
-				slog.Int64("budget_bytes", h.responseMemoryLimit),
-			)
-			w.Header().Set("Retry-After", "1")
-			writeError(w, r, apiError{
-				Status: http.StatusServiceUnavailable,
-				Detail: "server is serving other large responses; retry shortly",
-			})
+		if !h.admitInflight(w, r, asSetPath, estimate) {
 			return
 		}
 		defer h.inflightBytes.Add(-estimate)
