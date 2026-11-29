@@ -490,13 +490,6 @@ func main() {
 
 	// Mount entrest-generated REST API at /rest/v1/.
 	// Read-only (OperationRead + OperationList) configured via entrest annotations.
-	restSrv, err := rest.NewServer(entClient, &rest.ServerConfig{
-		BasePath: "/rest/v1",
-	})
-	if err != nil {
-		logger.Error("failed to create REST server", slog.Any("error", err))
-		os.Exit(1)
-	}
 	// Rewrite the served OpenAPI spec's error responses to describe the RFC
 	// 9457 application/problem+json bodies middleware.RESTError actually
 	// emits. The entrest-generated spec documents its native ErrorResponse
@@ -511,9 +504,14 @@ func main() {
 		os.Exit(1)
 	}
 	rest.OpenAPI = patchedSpec
+	restHandler, err := newRESTHandler(entClient)
+	if err != nil {
+		logger.Error("failed to create REST server", slog.Any("error", err))
+		os.Exit(1)
+	}
 	// CORS is applied once by the outer middleware chain (buildHandlerChain);
 	// an inner wrap here double-appended Vary: Origin on every REST response.
-	mux.Handle("/rest/v1/", middleware.RESTError(middleware.RESTFieldRedact(restSrv.Handler())))
+	mux.Handle("/rest/v1/", restHandler)
 	logger.Info("REST API mounted", slog.String("prefix", "/rest/v1/"))
 
 	// Mount PeeringDB compatibility API at /api/.

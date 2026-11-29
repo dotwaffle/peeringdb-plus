@@ -278,16 +278,11 @@ func buildE2EFixture(t *testing.T, tier privctx.Tier) *e2eFixture {
 	gqlHandler := pdbgql.NewHandler(resolver)
 	mux.Handle("POST /graphql", gqlHandler)
 
-	// entrest (/rest/v1/). Matches main.go: wrap with the
-	// restErrorWriter so response shapes match production.
-	restSrv, err := rest.NewServer(client, &rest.ServerConfig{BasePath: "/rest/v1"})
+	restHandler, err := newRESTHandler(client)
 	if err != nil {
-		t.Fatalf("create REST server: %v", err)
+		t.Fatalf("create REST handler: %v", err)
 	}
-	// The field-redact middleware is wired INSIDE middleware.RESTError
-	// so problem+json error responses pass through untouched. Matches
-	// main.go's production chain order.
-	mux.Handle("/rest/v1/", middleware.RESTError(middleware.RESTFieldRedact(restSrv.Handler())))
+	mux.Handle("/rest/v1/", restHandler)
 
 	// pdbcompat (/api/). Registers /api/{rest...} internally.
 	// Budget=0 disables the pre-flight budget check — this test

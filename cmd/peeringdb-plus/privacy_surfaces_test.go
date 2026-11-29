@@ -49,7 +49,6 @@ import (
 
 	"github.com/dotwaffle/peeringdb-plus/ent"
 	"github.com/dotwaffle/peeringdb-plus/ent/enttest"
-	"github.com/dotwaffle/peeringdb-plus/ent/rest"
 	pbv1 "github.com/dotwaffle/peeringdb-plus/gen/peeringdb/v1"
 	"github.com/dotwaffle/peeringdb-plus/gen/peeringdb/v1/peeringdbv1connect"
 	"github.com/dotwaffle/peeringdb-plus/graph"
@@ -132,15 +131,11 @@ func buildPrivacySurfacesFixture(t *testing.T) *surfacesFixture {
 	gqlHandler := pdbgql.NewHandler(resolver)
 	mux.Handle("POST /graphql", gqlHandler)
 
-	// entrest (/rest/v1/). Wrap with the same middleware.RESTError +
-	// middleware.RESTFieldRedact pair as production main.go so response
-	// shapes match the wire (CORS comes from the outer chain only, as in
-	// production).
-	restSrv, err := rest.NewServer(client, &rest.ServerConfig{BasePath: "/rest/v1"})
+	restHandler, err := newRESTHandler(client)
 	if err != nil {
-		t.Fatalf("create REST server: %v", err)
+		t.Fatalf("create REST handler: %v", err)
 	}
-	mux.Handle("/rest/v1/", middleware.RESTError(middleware.RESTFieldRedact(restSrv.Handler())))
+	mux.Handle("/rest/v1/", restHandler)
 
 	// pdbcompat (/api/…).
 	// Budget=0 disables the pre-flight budget check — this test

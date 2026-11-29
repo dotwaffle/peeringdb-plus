@@ -7,9 +7,20 @@ import (
 
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 
+	"github.com/dotwaffle/peeringdb-plus/ent"
+	"github.com/dotwaffle/peeringdb-plus/ent/rest"
 	"github.com/dotwaffle/peeringdb-plus/internal/middleware"
 	"github.com/dotwaffle/peeringdb-plus/internal/privctx"
 )
+
+func newRESTHandler(client *ent.Client) (http.Handler, error) {
+	server, err := rest.NewServer(client, &rest.ServerConfig{BasePath: "/rest/v1"})
+	if err != nil {
+		return nil, err
+	}
+	// Redact entity fields before RESTError writes a problem response.
+	return middleware.RESTError(middleware.RESTFieldRedact(server.Handler())), nil
+}
 
 // buildServer constructs the production http.Server with all timeouts
 // deliberately set. WriteTimeout is explicitly 0 because StreamEntities in
