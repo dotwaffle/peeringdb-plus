@@ -8,6 +8,11 @@ import (
 	"github.com/dotwaffle/peeringdb-plus/internal/httperr"
 )
 
+// REST redacts entity fields before RESTError formats an error response.
+func REST(next http.Handler) http.Handler {
+	return RESTError(RESTFieldRedact(next))
+}
+
 // RESTError wraps entrest error responses in RFC 9457 Problem
 // Details format. It buffers non-2xx entrest bodies, then rewrites them as
 // application/problem+json — preserving entrest's client-actionable error

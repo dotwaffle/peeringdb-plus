@@ -18,8 +18,7 @@ func newRESTHandler(client *ent.Client) (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
-	// Redact entity fields before RESTError writes a problem response.
-	return middleware.RESTError(middleware.RESTFieldRedact(server.Handler())), nil
+	return middleware.REST(server.Handler()), nil
 }
 
 // buildServer constructs the production http.Server with all timeouts
