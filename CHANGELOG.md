@@ -8,6 +8,25 @@ Release notes for v1.0 through v1.15 and for v1.17.0 through v1.18.14 are in the
 
 ## [Unreleased]
 
+## [1.45.4] - 2026-11-29
+
+### Security
+
+- Update minimatch to 11.0.9 and brace-expansion to 5.1.0 in the GraphQL editor worker.
+  These releases fix excessive resource use when processing file patterns.
+- Update mise in CI and the rumdl Markdown linter to include the fix for RUSTSEC-2026-0592.
+
+### Fixed
+
+- HTTP gzip compression preserves the status code of buffered responses and handles multiple `Accept-Encoding` header lines.
+- SQLite search functions receive the full text when a value contains an embedded NUL byte.
+
+### Changed
+
+- Update Leaflet.markercluster to 2.0.0 for keyboard interaction and reduced-motion support on maps.
+- Update the SQLite driver to 1.63.0, compress to 1.20.5, and the locked development tools.
+  Contributors need mise 2026.11.1 or newer to read the version 4 lockfile.
+
 ## [1.45.3] - 2026-11-18
 
 ### Fixed
@@ -1591,7 +1610,8 @@ Do not deploy the `?limit=0` change in isolation — pdbcompat `?limit=0` now re
 - **`fac?ixlan__ix__fac_count__gt=0` (`pdb_api_test.py:2340`) is silent-ignored** — requires 3-hop traversal via `ixfac` which exceeds the documented 2-hop cap; the parity suite locks this as a documented divergence.
   The generic 2-hop mechanism works for entity pairs with direct edges (e.g. `ixpfx?ixlan__ix__id=20`).
 
-[Unreleased]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.3...HEAD
+[Unreleased]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.4...HEAD
+[1.45.4]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.3...v1.45.4
 [1.45.3]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.2...v1.45.3
 [1.45.2]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.1...v1.45.2
 [1.45.1]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.0...v1.45.1
