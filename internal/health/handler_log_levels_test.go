@@ -22,16 +22,16 @@ import (
 //
 // Rationale: Fly hits /readyz every ~15s × 8 machines during the
 // pre-first-sync window (5–15 min cold start). The 503 response already
-// drives Fly proxy failover — the WARN log is non-actionable noise that
+// drives Fly proxy failover -- the WARN log is non-actionable noise that
 // masked real WARNs in operator-grep windows. A failed sync attempt no
 // longer makes /readyz unhealthy by itself, and the sync worker logs the
 // failure, so its readyz record is DEBUG too.
 //
 // Security-signal rows explicitly KEPT at WARN/ERROR:
 //
-//   - L90, L114, L140 "readyz db probe failed" / "readyz sync lookup failed" — ERROR
-//   - L166 "readyz unknown sync status" — WARN
-//   - L181 "readyz sync stale" — WARN
+//   - L90, L114, L140 "readyz db probe failed" / "readyz sync lookup failed" -- ERROR
+//   - L166 "readyz unknown sync status" -- WARN
+//   - L181 "readyz sync stale" -- WARN
 
 // runReadyz invokes the readiness handler against the supplied DB and
 // returns the HTTP status and the captured slog records.
@@ -58,7 +58,7 @@ func TestHealth_NoSyncCompletedIsDebug(t *testing.T) {
 
 	db := openTestDB(t)
 	initSyncTable(t, db)
-	// No sync rows inserted — GetLastStatus returns (nil, nil).
+	// No sync rows inserted -- GetLastStatus returns (nil, nil).
 
 	status, records := runReadyz(t, db)
 	if status != http.StatusServiceUnavailable {

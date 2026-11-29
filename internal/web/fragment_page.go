@@ -7,7 +7,7 @@ import (
 )
 
 // fragmentPageSize bounds each lazy-loaded relation fragment page. The
-// fragment handlers previously ran unbounded .All queries — an IX with
+// fragment handlers previously ran unbounded .All queries -- an IX with
 // tens of thousands of participants materialized every row into one
 // response. Pages beyond the first arrive via the "Load more" row that
 // templates append while another page remains.

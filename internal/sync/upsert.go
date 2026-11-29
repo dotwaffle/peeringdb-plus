@@ -51,7 +51,7 @@ import (
 // '1900-01-01' is the lower-bound sentinel: any real PeeringDB
 // timestamp is post-2000, and modernc.org/sqlite stores Go time.Time{}
 // as text '0001-01-01 00:00:00+00:00' under the default value
-// converter (verified empirically — a probe
+// converter (verified empirically -- a probe
 // observed: typeof = "text", raw = "0001-01-01 00:00:00 +0000 UTC",
 // SELECT (updated <= '1900-01-01') = 1).
 //
@@ -94,7 +94,7 @@ import (
 //
 // Implementation note: ent's UpdateWhere predicate is emitted with a
 // table qualifier active on the Builder. Calling b.Ident("foo")
-// produces `<table>.foo` — so when we want to reference a column on
+// produces `<table>.foo` -- so when we want to reference a column on
 // the own table we just call Ident("updated") and let the qualifier
 // do its thing. For the `excluded.updated` reference (the pseudo-table
 // SQLite exposes inside ON CONFLICT DO UPDATE) we emit the literal
@@ -834,7 +834,7 @@ func upsertNetworkFacilities(ctx context.Context, tx *ent.Tx, items []peeringdb.
 // upsertSingleRaw decodes a single raw PeeringDB JSON object into the
 // per-type Go struct and reuses the bulk upsert helper to land it. The
 // ON CONFLICT action of the bulk helper (resolveWithRow) handles re-insert
-// idempotently — a backfilled row that arrives during a normal Phase B
+// idempotently -- a backfilled row that arrives during a normal Phase B
 // upsert will be overwritten by the bulk path without conflict.
 //
 // The FK-backfill path in fk_backfill.go calls
@@ -849,7 +849,7 @@ func upsertNetworkFacilities(ctx context.Context, tx *ent.Tx, items []peeringdb.
 // lands could move the cursor of its type past rows that the cycle never
 // fetched. TestUpsertSingleRaw_SingleCaller locks this.
 //
-// Returns the inserted ID (per upstream contract — the parent we just
+// Returns the inserted ID (per upstream contract -- the parent we just
 // landed) so callers can fkRegisterIDs without a separate query, or 0
 // + error on dispatch / decode / upsert failure.
 func upsertSingleRaw(ctx context.Context, tx *ent.Tx, parentType string, raw json.RawMessage) (int, error) {

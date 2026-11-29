@@ -79,7 +79,7 @@ type StreamParams[E any, P any] struct {
 	// compound cursor's primary key. Required by StreamEntities to emit the
 	// next-batch cursor after each batch drains.
 	GetUpdated func(*E) time.Time
-	// GetCreated extracts the `created` timestamp — the middle ORDER BY key.
+	// GetCreated extracts the `created` timestamp -- the middle ORDER BY key.
 	// Required so the cursor carries all three keyset components; without it
 	// an equal-`updated` group ordered by `created` DESC drops rows at a
 	// batch boundary that resumes on id alone.
@@ -93,7 +93,7 @@ type StreamParams[E any, P any] struct {
 // nil) a SELECT COUNT(*) preflight runs and the pdbplus-total-count response
 // header is set to the total matching row count. On delta streams (SinceID or
 // UpdatedSince set) the COUNT preflight is skipped entirely and
-// the pdbplus-total-count response header is absent — not "present with 0", not
+// the pdbplus-total-count response header is absent -- not "present with 0", not
 // "present with -1". Delta clients pull incremental ranges and have no use for a
 // full-table total, so we do not pay for the count.
 //
@@ -190,7 +190,7 @@ func castPredicates[T ~func(*sql.Selector)](preds []func(*sql.Selector)) []T {
 // keysetCursorPredicate returns the compound keyset predicate used by every
 // Stream* RPC's QueryBatch closure under the `(-updated, -created, -id)`
 // default ordering. Caller must check `cursor.empty()`
-// first — an empty cursor means "no resume predicate".
+// first -- an empty cursor means "no resume predicate".
 //
 //	WHERE (updated < C.Updated)
 //	   OR (updated = C.Updated AND created < C.Created)
@@ -198,11 +198,11 @@ func castPredicates[T ~func(*sql.Selector)](preds []func(*sql.Selector)) []T {
 //
 // The predicate matches the DESC ordering on the full three-key keyset: each
 // row strictly-less-than the cursor tuple is emitted. All three ORDER BY keys
-// must appear, in order — a two-key (updated, id) predicate silently drops
+// must appear, in order -- a two-key (updated, id) predicate silently drops
 // rows within an equal-`updated` group ordered by `created` DESC, because the
 // id tiebreaker disagrees with the created ordering at a batch boundary.
 // Built with ent's canonical variadic predicate composers
-// (sql.AndPredicates / sql.OrPredicates — see ent/network/where.go:2452,2457).
+// (sql.AndPredicates / sql.OrPredicates, see ent/network/where.go:2452,2457).
 func keysetCursorPredicate(cursor streamCursor) func(*sql.Selector) {
 	return sql.OrPredicates(
 		sql.FieldLT("updated", cursor.Updated),

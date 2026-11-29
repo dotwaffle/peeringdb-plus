@@ -31,7 +31,7 @@ func init() {
 // sync_status table).
 //
 // DSN pragma rationale:
-//   - synchronous(NORMAL): safe under LiteFS-replicated WAL — LiteFS provides
+//   - synchronous(NORMAL): safe under LiteFS-replicated WAL -- LiteFS provides
 //     durability via streaming replication so per-commit local fsync is
 //     redundant overhead. Halves the per-commit syscall cost on the bulk-
 //     upsert tx; the Fly primary's local WAL is replayed on replicas
@@ -42,17 +42,17 @@ func init() {
 //     MaxIdleConns=5 retains up to 5 x cache_size for ConnMaxLifetime
 //     after a read burst. The earlier -32000 (32 MB) was sized for the
 //     primary's single-connection bulk-upsert burst but capped at 320 MB
-//     pooled — more than an entire 256 MB replica VM serving the
+//     pooled -- more than an entire 256 MB replica VM serving the
 //     read-heavy full-dump traffic that actually fills caches. 8 MB
 //     bounds the pool at 80 MB worst-case while still quadrupling the
 //     default for the upsert tx's page reuse.
 //   - temp_store(MEMORY): keeps sorter and temp tables in RAM. modernc.org/
 //     sqlite's default is FILE which on Fly hits the rootfs overlay (NOT
-//     tmpfs — verified via /proc/mounts).
+//     tmpfs -- verified via /proc/mounts).
 //
 // When traceSQL is true the underlying *sql.DB is opened through XSAM/otelsql,
-// so every query — ent's and the raw sync_status statements that share this
-// handle — emits an OpenTelemetry span beneath the active request span.
+// so every query -- ent's and the raw sync_status statements that share this
+// handle -- emits an OpenTelemetry span beneath the active request span.
 // Controlled by PDBPLUS_OTEL_SQL (default on; set false to disable). Span
 // volume is bounded by the trace sampler: a DB span follows the decision of
 // its parent span. A sync cycle emits no DB spans (see

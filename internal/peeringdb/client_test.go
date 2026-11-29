@@ -109,7 +109,7 @@ func TestFetchAllDeltaCompleteness(t *testing.T) {
 // the within-request retry ladder (2s/8s/32s) is pure waste against PeeringDB's
 // 1-request-per-hour-per-query unauthenticated quota. When the upstream returns
 // HTTP 429 with a Retry-After header, the client must abort immediately with
-// a *RateLimitError carrying the parsed Retry-After — NO retries, because every
+// a *RateLimitError carrying the parsed Retry-After -- NO retries, because every
 // retry lands inside the window and burns another slot against the hourly quota.
 //
 // Observed in production 2026-04-11: with the pre-fix behavior, a single failed
@@ -485,7 +485,7 @@ func TestUserAgent(t *testing.T) {
 
 	// Shape: `peeringdb-plus/<version> (+<contact-url>)`. Version is
 	// build-time (tagged release, short sha, or "unknown" under `go test`
-	// without VCS embedding) — assert the surrounding contract, not the
+	// without VCS embedding) -- assert the surrounding contract, not the
 	// version literal.
 	const wantPrefix = "peeringdb-plus/"
 	wantSuffix := " (+" + contactURL + ")"

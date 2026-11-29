@@ -24,7 +24,7 @@ import (
 // directContainsPredicate reproduces the non-shadow path
 // (sql.FieldContainsFold on the raw column with the raw query value) for
 // benchmark comparison against the shadow path. Used ONLY by
-// bench_test.go under -tags=bench — there is no production caller.
+// bench_test.go under -tags=bench -- there is no production caller.
 func directContainsPredicate(field, value string) func(*sql.Selector) {
 	return sql.FieldContainsFold(field, value)
 }
@@ -32,7 +32,7 @@ func directContainsPredicate(field, value string) func(*sql.Selector) {
 // shadowContainsPredicate reproduces the fold-shadow path
 // (sql.FieldContainsFold on the <field>_fold sibling column with
 // unifold.Fold(value) as the RHS). Used ONLY by bench_test.go under
-// -tags=bench — there is no production caller. Production code reaches
+// -tags=bench -- there is no production caller. Production code reaches
 // the same shape via buildContains(field, value, ft, folded=true) inside
 // internal/pdbcompat/filter.go.
 func shadowContainsPredicate(field, value string) func(*sql.Selector) {

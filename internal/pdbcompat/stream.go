@@ -12,9 +12,9 @@ import (
 // RowsIter is a pull-style row iterator driving StreamListResponse.
 //
 // Semantics:
-//   - (row, true, nil)  — row is the next payload element; keep iterating.
-//   - (nil, false, nil) — clean EOF; end of stream.
-//   - (nil, false, err) — abort; err is returned to the caller wrapped with
+//   - (row, true, nil)  -- row is the next payload element; keep iterating.
+//   - (nil, false, nil) -- clean EOF; end of stream.
+//   - (nil, false, err) -- abort; err is returned to the caller wrapped with
 //     the failing row index.
 //
 // A "zombie" iterator that returns ok=true forever is caller-unsafe; the

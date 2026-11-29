@@ -16,7 +16,7 @@ type DataFreshness struct {
 // or config at request time.
 //
 // OverrideActive is true iff PDBPLUS_PUBLIC_TIER=users was in effect at
-// process start — the "never silent escalation" flag.
+// process start -- the "never silent escalation" flag.
 type PrivacySync struct {
 	// AuthMode is the human-readable label: "Authenticated with PeeringDB
 	// API key" or "Anonymous (no key)".

@@ -71,7 +71,7 @@ func Setup(ctx context.Context, in SetupInput) (*SetupOutput, error) {
 	// only; explicit deny-prefixes /. and /wp- catch dotfile and
 	// WordPress scanner bait at 0.1%. PDBPLUS_OTEL_SYNC_SAMPLE_RATE
 	// drives scheduled sync cycles. Wrapped in sdktrace.ParentBased
-	// so children inherit the parent decision — preserves cross-service
+	// so children inherit the parent decision -- preserves cross-service
 	// trace continuity. Full table in docs/ARCHITECTURE.md § Sampling
 	// Matrix and the project history
 	tp := sdktrace.NewTracerProvider(
@@ -85,7 +85,7 @@ func Setup(ctx context.Context, in SetupInput) (*SetupOutput, error) {
 	// inside Grafana Cloud's hosted Prometheus quota. Two categories of
 	// trim, in declaration order below:
 	//
-	//   1. Drop HTTP body-size instruments — low debugging value vs. the
+	//   1. Drop HTTP body-size instruments -- low debugging value vs. the
 	//      cardinality cost (otelhttp emits one series per route × method
 	//      × status_code combination for both request and response sides).
 	//
@@ -193,7 +193,7 @@ func newSampler(in SetupInput) sdktrace.Sampler {
 // policy without the round-trip through the opaque sdktrace.Sampler
 // interface.
 //
-// Policy (inverted post-2026-05-02 scanner incident — 9M spans/hour from a
+// Policy (inverted post-2026-05-02 scanner incident -- 9M spans/hour from a
 // single source against unknown paths peaked at 384 KB/s vs the free-tier
 // 500 KB/s cap; see
 // the project history):
@@ -207,7 +207,7 @@ func newSampler(in SetupInput) sdktrace.Sampler {
 //     (.env, .git/, .aws/, .kube/, .htpasswd, .npmrc, wp-admin,
 //     wp-login.php). matchesPrefix's non-alnum-boundary branch
 //     (sampler.go:129-140) makes these match without further tokenisation.
-//     /.well-known/ also samples at 0.1% — acceptable since pdbplus does
+//     /.well-known/ also samples at 0.1% -- acceptable since pdbplus does
 //     not currently serve it.
 //   - Health probes / static / UI ratios unchanged.
 //   - SyncRatio = in.SyncSampleRate (PDBPLUS_OTEL_SYNC_SAMPLE_RATE): the
@@ -222,21 +222,21 @@ func defaultSamplerInput(in SetupInput) PerRouteSamplerInput {
 		DefaultRatio: 0.01,
 		SyncRatio:    in.SyncSampleRate,
 		Routes: map[string]float64{
-			// Scanner bait — drop aggressively. Trailing non-alnum byte
+			// Scanner bait -- drop aggressively. Trailing non-alnum byte
 			// means "/." matches /.env /.git/ /.aws/... and "/wp-" matches
 			// /wp-admin /wp-login.php /wp-content/...
 			"/.":   0.001,
 			"/wp-": 0.001,
-			// Known app surfaces — operator-controlled via PDBPLUS_OTEL_SAMPLE_RATE.
+			// Known app surfaces -- operator-controlled via PDBPLUS_OTEL_SAMPLE_RATE.
 			"/api/":          in.SampleRate,
 			"/rest/v1/":      in.SampleRate,
 			"/peeringdb.v1.": in.SampleRate,
 			"/graphql":       in.SampleRate,
-			// Health probes — unchanged.
+			// Health probes -- unchanged.
 			"/healthz":                0.01,
 			"/readyz":                 0.01,
 			"/grpc.health.v1.Health/": 0.01,
-			// Browser + static — unchanged.
+			// Browser + static -- unchanged.
 			"/ui/":         0.5,
 			"/static/":     0.01,
 			"/favicon.ico": 0.01,
@@ -277,7 +277,7 @@ func buildMetricResource(ctx context.Context, serviceName string) (*resource.Res
 // 2-cardinality and 8-cardinality respectively, well within budget.
 //
 // Why the metric resource strips service.instance.id:
-// per-VM = high cardinality, low value — the operator does not want 8
+// per-VM = high cardinality, low value -- the operator does not want 8
 // machine-id-prefixed series per metric. This is the same per-VM strip
 // that previously gated fly.machine_id.
 //
@@ -324,7 +324,7 @@ func buildResourceFiltered(_ context.Context, serviceName string, forMetrics boo
 
 	// resource.Default() and resource.NewWithAttributes must carry the SAME
 	// schema URL, else resource.Merge returns resource.ErrSchemaURLConflict
-	// along with a Resource whose SchemaURL is blanked — which then exports
+	// along with a Resource whose SchemaURL is blanked, which then exports
 	// every trace/metric/log signal with schema_url="", breaking backend
 	// semconv processing (OTel Collector schemaprocessor, Grafana Cloud
 	// attribute promotion). The semconv import above is pinned to the same

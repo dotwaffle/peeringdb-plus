@@ -376,7 +376,7 @@ func TestCompletionZsh_SubcmdsExpand(t *testing.T) {
 
 // TestCompletionPdbWrapper_ShellExecution sources each served script in its
 // target shell with curl stubbed out and asserts the URL pdb() constructs.
-// Hermetic: no network — the stub prints its arguments instead of fetching.
+// Hermetic: no network -- the stub prints its arguments instead of fetching.
 func TestCompletionPdbWrapper_ShellExecution(t *testing.T) {
 	t.Parallel()
 

@@ -48,7 +48,7 @@ var privateIPNets = func() []*net.IPNet {
 	for _, c := range cidrs {
 		_, n, err := net.ParseCIDR(c)
 		if err != nil {
-			// Constant input — unreachable at runtime, panic surfaces any future typo.
+			// Constant input -- unreachable at runtime, panic surfaces any future typo.
 			panic(fmt.Sprintf("config: invalid builtin CIDR %q: %v", c, err))
 		}
 		nets = append(nets, n)
@@ -115,7 +115,7 @@ type Config struct {
 
 	// SyncMode controls whether sync uses full re-fetch or incremental delta fetch.
 	// Configured via PDBPLUS_SYNC_MODE. Default is "incremental" (flipped
-	// 2026-04-26 — upstream ?since= empirically confirmed to emit status='deleted'
+	// 2026-04-26 -- upstream ?since= empirically confirmed to emit status='deleted'
 	// tombstones for converged deletion semantics). 'full' remains an explicit
 	// operator override for first-sync, recovery, and escape-hatch use.
 	SyncMode SyncMode
@@ -140,7 +140,7 @@ type Config struct {
 
 	// CSPEnforce controls whether the CSP middleware serves the enforcing
 	// Content-Security-Policy header (true) or the Content-Security-Policy-Report-Only
-	// header (false). Configured via PDBPLUS_CSP_ENFORCE. Default is false —
+	// header (false). Configured via PDBPLUS_CSP_ENFORCE. Default is false --
 	// enforcement is opt-in per deploy through v1.13.
 	CSPEnforce bool
 
@@ -151,7 +151,7 @@ type Config struct {
 	// returns sync.ErrSyncMemoryLimitExceeded. The next scheduled sync
 	// retries normally after the current batches are reclaimed by GC.
 	//
-	// Configured via PDBPLUS_SYNC_MEMORY_LIMIT. Default is 400MB —
+	// Configured via PDBPLUS_SYNC_MEMORY_LIMIT. Default is 400MB --
 	// matches the regression gate in BenchmarkSyncWorker_FullMemoryPeak
 	// and leaves 112 MB headroom under the 512 MB Fly.io VM cap per
 	// v1.13 hard constraint. Set to 0 to disable the guardrail (local
@@ -170,7 +170,7 @@ type Config struct {
 	// materialized.
 	//
 	// Configured via PDBPLUS_RESPONSE_MEMORY_LIMIT. Default is 128 MiB
-	// (134217728 bytes) — sized against the 256 MB replica total minus
+	// (134217728 bytes) -- sized against the 256 MB replica total minus
 	// an 80 MB Go runtime baseline and 48 MB slack for other in-flight
 	// requests + GC overhead. Unit suffix is REQUIRED (KB/MB/GB/TB,
 	// base 1024); bare numbers are rejected.
@@ -183,7 +183,7 @@ type Config struct {
 	// end of each sync cycle. The OTel span attribute
 	// pdbplus.sync.peak_heap_bytes is emitted regardless; only the Warn
 	// is threshold-gated. Configured via PDBPLUS_HEAP_WARN_MIB (integer
-	// MiB, no unit suffix — env var name retained for compatibility).
+	// MiB, no unit suffix -- env var name retained for compatibility).
 	// Default 400 MiB matches the Fly 512 MB VM cap minus a 112 MB
 	// safety margin. Zero disables the warn (attr still emitted
 	// so dashboards retain timeseries).
@@ -196,7 +196,7 @@ type Config struct {
 	// RSSWarnBytes is the peak OS RSS threshold (bytes) above which the
 	// sync worker emits slog.Warn at the end of each sync cycle. Read from
 	// /proc/self/status VmHWM on Linux; skipped on other OSes (the RSS
-	// attr is then omitted — it is not set to zero). Configured via
+	// attr is then omitted -- it is not set to zero). Configured via
 	// PDBPLUS_RSS_WARN_MIB (integer MiB, no unit suffix). Default 384 MiB.
 	// Zero disables the warn.
 	RSSWarnBytes int64
@@ -212,7 +212,7 @@ type Config struct {
 	// FKBackfillMaxRequestsPerCycle caps the number of underlying HTTP
 	// requests issued by FK-backfill per sync cycle. Configured via
 	// PDBPLUS_FK_BACKFILL_MAX_REQUESTS_PER_CYCLE (non-negative integer).
-	// Default 20 — at 30 req/min authenticated, that's ≈40s of upstream
+	// Default 20 -- at 30 req/min authenticated, that's ≈40s of upstream
 	// pressure per cycle, well within budget. Set to 0 to disable
 	// backfill entirely (drop-on-miss behavior).
 	//
@@ -223,7 +223,7 @@ type Config struct {
 	// Semantic shift (v1.18.5): the previous cap counted
 	// rows. With the dataloader pattern (one ?id__in= request per up to
 	// FetchByIDsBatchSize rows), counting rows is a weak circuit
-	// breaker — a 200-row backfill is 2 HTTP requests, not 200, and
+	// breaker -- a 200-row backfill is 2 HTTP requests, not 200, and
 	// upstream's API_THROTTLE_REPEATED_REQUEST cares about request
 	// count, not row count. The cap now directly bounds the surface
 	// it's meant to protect.
@@ -253,14 +253,14 @@ type Config struct {
 	// retry inside SyncWithRetry gets its own budget). The upstream HTTP
 	// client deliberately carries no whole-request timeout (a full-sync
 	// body read is legitimately slow), so without this deadline a body
-	// that trickles bytes forever would wedge the cycle — and the
-	// worker's running latch — for the life of the process, silently
+	// that trickles bytes forever would wedge the cycle -- and the
+	// worker's running latch -- for the life of the process, silently
 	// freezing sync fleet-wide. Configured via PDBPLUS_SYNC_TIMEOUT
 	// (Go duration). Default 30m. Zero disables (dev/debug only).
 	SyncTimeout time.Duration
 
 	// FullSyncInterval is the interval after which sync cycles force a
-	// full bare-list refetch — escape hatch against pathological upstream
+	// full bare-list refetch -- escape hatch against pathological upstream
 	// cross-row inconsistency in any since= design (a response with row
 	// R' (updated=M) present but earlier row R (updated < M) missing →
 	// R is permanently missed without periodic full refetch). Configured
@@ -316,7 +316,7 @@ func Load() (*Config, error) {
 	// against the shared anonymous ceiling). An explicit override wins in
 	// either case. os.LookupEnv distinguishes "unset" from "" so the operator
 	// can deliberately revert to the unauthenticated default with an empty
-	// string if desired — though in practice they would just unset it.
+	// string if desired -- though in practice they would just unset it.
 	syncIntervalRaw, intervalExplicit := os.LookupEnv("PDBPLUS_SYNC_INTERVAL")
 	switch {
 	case intervalExplicit && syncIntervalRaw != "":
@@ -336,11 +336,11 @@ func Load() (*Config, error) {
 	// upstream status × since matrix regardless of any legacy gate. The
 	// variable carried a v1.16 → v1.17 deprecation grace period during which
 	// it was logged and ignored. That window closed several releases ago
-	// (we are past v1.18), so setting it now is a hard startup error — a
+	// (we are past v1.18), so setting it now is a hard startup error -- a
 	// stale deployment config that expects the old gate must surface, not
 	// silently do nothing.
 	if v := os.Getenv("PDBPLUS_INCLUDE_DELETED"); v != "" {
-		return nil, fmt.Errorf("PDBPLUS_INCLUDE_DELETED was removed in v1.16; deleted rows are always persisted as tombstones now — remove it from your environment (was %q)", v)
+		return nil, fmt.Errorf("PDBPLUS_INCLUDE_DELETED was removed in v1.16. Deleted rows are always persisted as tombstones now. Remove it from your environment (was %q)", v)
 	}
 
 	drainTimeout, err := parseDuration("PDBPLUS_DRAIN_TIMEOUT", 10*time.Second)
@@ -468,7 +468,7 @@ func Load() (*Config, error) {
 	}
 
 	// Single-line operator-visible announcement of the effective sync interval
-	// and which inputs produced it. The API key itself is NEVER logged — only
+	// and which inputs produced it. The API key itself is NEVER logged -- only
 	// the boolean "was one configured" is emitted. `explicit_override` makes
 	// support triage trivial: "did the operator set SYNC_INTERVAL, or is the
 	// 15m/1h default in play?"
@@ -555,7 +555,7 @@ func (c *Config) validate() error {
 // error message so operators can diagnose misconfiguration from a log line.
 //
 // Trap avoided (PITFALLS.md §mp-7): url.Parse("example.com") succeeds with an
-// empty Scheme — the caller MUST check Scheme explicitly, not just err.
+// empty Scheme -- the caller MUST check Scheme explicitly, not just err.
 func validatePeeringDBURL(raw string) error {
 	if raw == "" {
 		return errors.New("PDBPLUS_PEERINGDB_URL must not be empty")
@@ -565,9 +565,9 @@ func validatePeeringDBURL(raw string) error {
 		return fmt.Errorf("PDBPLUS_PEERINGDB_URL is not a valid URL (got %q): %w", raw, err)
 	}
 	if u.Scheme == "" {
-		return fmt.Errorf("PDBPLUS_PEERINGDB_URL missing scheme — expected https:// (got %q)", raw)
+		return fmt.Errorf("PDBPLUS_PEERINGDB_URL missing scheme: expected https:// (got %q)", raw)
 	}
-	// Scheme is checked BEFORE host — a URL like "file:///tmp/foo" has an
+	// Scheme is checked BEFORE host -- a URL like "file:///tmp/foo" has an
 	// empty host by design, but the scheme rejection is the more useful
 	// diagnostic, so it wins classification.
 	switch u.Scheme {
@@ -583,15 +583,15 @@ func validatePeeringDBURL(raw string) error {
 		if isLocalOrPrivateHost(u.Hostname()) {
 			return nil
 		}
-		return fmt.Errorf("PDBPLUS_PEERINGDB_URL uses http:// against a non-local host %q — use https:// for production or a loopback/RFC-1918 host for local dev", u.Hostname())
+		return fmt.Errorf("PDBPLUS_PEERINGDB_URL uses http:// against a non-local host %q. Use https:// for production or a loopback/RFC-1918 host for local dev", u.Hostname())
 	default:
-		return fmt.Errorf("PDBPLUS_PEERINGDB_URL has unsupported scheme %q — expected https (or http for local dev)", u.Scheme)
+		return fmt.Errorf("PDBPLUS_PEERINGDB_URL has unsupported scheme %q: expected https (or http for local dev)", u.Scheme)
 	}
 }
 
 // isLocalOrPrivateHost reports whether host is the string "localhost", a
 // loopback IP literal, or an RFC 1918 private IPv4 literal. Hostnames other
-// than "localhost" are NOT resolved via DNS — production hosts cannot bypass
+// than "localhost" are NOT resolved via DNS -- production hosts cannot bypass
 // the https:// requirement by setting an A record to 127.0.0.1.
 func isLocalOrPrivateHost(host string) bool {
 	if host == "localhost" {
@@ -678,9 +678,9 @@ func parseSyncMode(key string, defaultVal SyncMode) (SyncMode, error) {
 
 // parsePublicTier reads key from the environment and maps its value to a
 // privctx.Tier. Empty / unset → defaultVal. Only the lowercase strings
-// "public" and "users" are accepted. Any other value — including
+// "public" and "users" are accepted. Any other value -- including
 // case variants ("Users", "PUBLIC") and whitespace-adjacent forms
-// ("public ") — is a hard error so the process fails fast at startup.
+// ("public ") -- is a hard error so the process fails fast at startup.
 // Mirrors parseSyncMode verbatim.
 //
 // The strict switch (not strings.ToLower + parse) is a deliberate fail-
@@ -704,13 +704,13 @@ func parsePublicTier(key string, defaultVal privctx.Tier) (privctx.Tier, error) 
 // (mebibytes; 1 MiB = 1024*1024 bytes). Returns the value in BYTES
 // so callers can compare directly against runtime.MemStats fields.
 //
-// Unlike parseByteSize, no unit suffix is accepted — the variable name
+// Unlike parseByteSize, no unit suffix is accepted -- the variable name
 // encodes the unit (PDBPLUS_HEAP_WARN_MIB, PDBPLUS_RSS_WARN_MIB).
 // Operators attempting "400MB" get a clear error rather than silent
 // coercion.
 //
 // Accepted: "", "0", "400", "16" (bare non-negative integers).
-// Rejected: "-5", "abc", "400MB", "1.5" — all fail-fast.
+// Rejected: "-5", "abc", "400MB", "1.5" -- all fail-fast.
 func parseMiB(key string, defaultMiB int64) (int64, error) {
 	v := os.Getenv(key)
 	if v == "" {
@@ -731,10 +731,10 @@ func parseMiB(key string, defaultMiB int64) (int64, error) {
 }
 
 // parseByteSize parses an env var as a byte count with a MANDATORY unit
-// suffix (KB, MB, GB, TB — base 1024). An empty env var falls back to
+// suffix (KB, MB, GB, TB -- base 1024). An empty env var falls back to
 // defaultVal. The literal "0" is accepted as an explicit disable value.
 // A bare number without a unit is REJECTED to eliminate ambiguity in
-// operator configuration — was the 500 meant as 500 bytes, 500 KB, or
+// operator configuration -- was the 500 meant as 500 bytes, 500 KB, or
 // 500 MB? Force the operator to be explicit.
 //
 // Accepted forms: "0", "100KB", "400MB", "2GB", "1TB" (case-insensitive
@@ -817,7 +817,7 @@ func parseAbsPath(key string) (string, error) {
 //
 // Introduced for PDBPLUS_FK_BACKFILL_MAX_REQUESTS_PER_CYCLE.
 // Distinct from parseFloat64 / parseMiB / parseByteSize because the
-// underlying value is a count, not a measurement — a unit suffix would
+// underlying value is a count, not a measurement -- a unit suffix would
 // be misleading.
 func parseNonNegativeInt(key string, defaultVal int) (int, error) {
 	v := os.Getenv(key)

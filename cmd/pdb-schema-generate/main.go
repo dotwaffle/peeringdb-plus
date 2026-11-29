@@ -382,7 +382,7 @@ func generateEntSchema(apiPath string, ot ObjectType, schema *Schema) ([]byte, e
 //     cycle at the upsert builder. See isTombstoneVulnerableField for
 //     the drop list.
 //   - optional: for a read-only mirror, Django form-validation
-//     Required does not translate to a storage constraint — every
+//     Required does not translate to a storage constraint -- every
 //     non-name string field is Optional, as is any nullable or
 //     non-required name field.
 //   - defaultEmpty: required non-name, non-nullable string fields get
@@ -523,7 +523,7 @@ var filterableIntFields = map[string]bool{
 func fieldAnnotations(name string, fd FieldDef) string {
 	// The IX-F member-list URL is redaction-gated: internal/privfield nulls
 	// it for anonymous callers across every surface. Drop it from the
-	// generated GraphQL WhereInput so its value cannot be filtered on — a
+	// generated GraphQL WhereInput so its value cannot be filtered on -- a
 	// HasPrefix/Contains/EqualFold predicate over the real column is a
 	// boolean oracle that reconstructs the gated URL despite the output
 	// being redacted. The field stays in the output type; only its filter
@@ -719,7 +719,7 @@ func generateIndexes(apiPath string, ot ObjectType) []string {
 // test-side mirror of generateIndexes so TestGenerateIndexes can assert
 // equality against schema/peeringdb.json without maintaining a hand-rolled
 // allow-list. Any divergence between this function and generateIndexes is
-// itself a bug — they must encode the same rules.
+// itself a bug -- they must encode the same rules.
 //
 // The implementation is intentionally a thin wrapper around generateIndexes
 // rather than a parallel re-implementation. The test's value comes from
@@ -980,10 +980,10 @@ func isNameField(name string) bool {
 // incremental sync cycles.
 //
 // Drops:
-//   - "name" — added 2026-04-26 after the
+//   - "name" -- added 2026-04-26 after the
 //     live spike confirmed name="" tombstones for the 6 folded
 //     entities (org, network, facility, ix, carrier, campus).
-//   - "role" — added in v1.18.0.
+//   - "role" -- added in v1.18.0.
 //     poc.role is the next obvious PII-scrub target on the same poc rows
 //     that already shipped tombstones in the spike; surfacing now
 //     prevents the next "incremental sync silently aborted on first

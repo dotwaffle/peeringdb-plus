@@ -118,5 +118,4 @@ The following MUST NOT appear in any file in `deploy/grafana/alerts/`:
 - Hosted Grafana Cloud stack URLs (the per-tenant `grafana dot net` subdomain) or any other stack-specific URL.
 - Tenant identifiers, API keys, or any credential value.
 
-The repository is a public-style source of truth.
 Contact points, notification policies and stack credentials stay in the Grafana stack.

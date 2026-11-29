@@ -52,7 +52,7 @@ func TestFKHasParent_PresenceCache(t *testing.T) {
 	if w.dbHasRecord(ctx, tx, peeringdb.TypeOrg, org.ID) {
 		t.Fatal("sanity: dbHasRecord should report the deleted row absent")
 	}
-	// Cached presence still answers true — the repeat query was skipped.
+	// Cached presence still answers true -- the repeat query was skipped.
 	if !w.fkHasParent(ctx, tx, peeringdb.TypeOrg, org.ID) {
 		t.Fatal("expected cached presence after row deleted")
 	}

@@ -31,8 +31,8 @@ func TestSync_OrderingMatchesWorker(t *testing.T) {
 // pdbcompat GETs (13 types × 3 depths) against bare
 // /api/<short>?depth=N URLs. Bare URLs mirror real client traffic
 // against the mirror; since the DefaultLimit fix (2026-04-28), the
-// mirror returns all rows on bare URLs — gated only by the
-// response-memory budget — matching upstream behaviour exactly.
+// mirror returns all rows on bare URLs -- gated only by the
+// response-memory budget -- matching upstream behaviour exactly.
 func TestSync_BuildSyncEndpointsFull(t *testing.T) {
 	t.Parallel()
 
@@ -64,7 +64,7 @@ func TestSync_BuildSyncEndpointsFull(t *testing.T) {
 			}
 			if strings.Contains(ep.Path, "skip=") || strings.Contains(ep.Path, "limit=") {
 				t.Errorf("ep[%d].Path = %q: full mode must NOT include "+
-					"skip/limit — bare URL matches upstream behaviour",
+					"skip/limit -- bare URL matches upstream behaviour",
 					i, ep.Path)
 			}
 		}

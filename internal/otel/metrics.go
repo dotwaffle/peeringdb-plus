@@ -17,13 +17,13 @@ import (
 // HeapInuse in bytes. Exposed via pdbplus.sync.peak_heap ObservableGauge
 // (Prom name: pdbplus_sync_peak_heap_bytes) for Grafana / Prometheus
 // dashboards to plot over time. Zero means "no sync has completed yet"
-// — the gauge suppresses observation until the first store. Bytes is
+// -- the gauge suppresses observation until the first store. Bytes is
 // the canonical Prom unit; dashboards format MiB / GiB at render time.
 var SyncPeakHeapBytes atomic.Int64
 
 // SyncPeakRSSBytes holds the most-recent end-of-sync-cycle
 // /proc/self/status VmHWM in bytes (Linux only). Zero means "not Linux"
-// or "no sync yet" — the gauge suppresses observation when zero.
+// or "no sync yet" -- the gauge suppresses observation when zero.
 var SyncPeakRSSBytes atomic.Int64
 
 // SyncDuration records the duration of sync operations in seconds.
@@ -35,7 +35,7 @@ var SyncDuration metric.Float64Histogram
 // serveList.
 //
 // Attributes: endpoint (e.g. "/api/net"), entity (e.g. "net"). Low-cardinality
-// by construction — 1 endpoint per type × 13 types = 13 label combinations.
+// by construction -- 1 endpoint per type × 13 types = 13 label combinations.
 var ResponseHeapDeltaBytes metric.Int64Histogram
 
 // SyncOperations counts sync operations by status (success/failed).
@@ -112,7 +112,7 @@ var AssetLogoFetches metric.Int64Counter
 // upstream rate-limit pressure that the limiter under-provisioned for;
 // 5xx catches upstream instability; network_error catches conn/DNS
 // failures. The application-level 5xx ladder in doWithRetry also bumps
-// the 5xx counter — both are intentional (every retry is a retry).
+// the 5xx counter -- both are intentional (every retry is a retry).
 var PeeringDBRetries metric.Int64Counter
 
 // PeeringDBRateLimitWaitMS is a histogram of per-request rate-limiter
@@ -149,7 +149,7 @@ func init() {
 // needs this function. Tests that install a fresh MeterProvider after
 // another provider was already set in the same process MUST call
 // BindInstruments afterwards to rebind the instruments to the new
-// provider — otherwise recorded values flow to the previously-bound
+// provider -- otherwise recorded values flow to the previously-bound
 // provider and the test's reader collects nothing.
 func BindInstruments() {
 	SyncDuration = mustFloat64Histogram("pdbplus.sync.duration",
@@ -238,7 +238,7 @@ func BindInstruments() {
 
 // The must* helpers panic on registration failure. The global
 // (delegating) meter never fails; an SDK meter fails only on an invalid
-// instrument name or unit — a programming error caught by any test run.
+// instrument name or unit -- a programming error caught by any test run.
 
 func mustInt64Counter(name string, opts ...metric.Int64CounterOption) metric.Int64Counter {
 	c, err := otel.Meter("peeringdb-plus").Int64Counter(name, opts...)

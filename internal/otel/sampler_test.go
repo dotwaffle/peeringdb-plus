@@ -291,7 +291,7 @@ func TestPerRouteSampler_DescriptionFormat(t *testing.T) {
 func TestPerRouteSampler_RoutesNormalised(t *testing.T) {
 	t.Parallel()
 
-	// Constructor must accept "/api" and "/api/" equivalently — operators
+	// Constructor must accept "/api" and "/api/" equivalently -- operators
 	// shouldn't have to remember whether a slash matters.
 	sNoSlash := NewPerRouteSampler(PerRouteSamplerInput{
 		DefaultRatio: 0.0,
@@ -336,7 +336,7 @@ func TestPerRouteSampler_LongestPrefixWins(t *testing.T) {
 }
 
 // TestPerRouteSampler_DotDeniedAtLowRatio asserts the "/." prefix entry
-// catches dotfile scanner bait at 0.001 — the matchesPrefix non-alnum
+// catches dotfile scanner bait at 0.001 -- the matchesPrefix non-alnum
 // boundary branch lets it match /.env, /.git/config, /.aws/credentials,
 // etc., without tokenising the URL further.
 func TestPerRouteSampler_DotDeniedAtLowRatio(t *testing.T) {

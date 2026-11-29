@@ -29,7 +29,7 @@ import (
 // while a sync runs. The two surfaces have different semantics by design.
 //
 // PrivacySync is built from the handler's captured startup fields
-// (h.authMode, h.publicTier) — never re-read from env vars at request
+// (h.authMode, h.publicTier) -- never re-read from env vars at request
 // time. This matches the rest of the /about surface: the page is a
 // diagnostic snapshot of how the process was configured, not a live
 // probe.
@@ -85,7 +85,7 @@ func buildPrivacySync(authMode string, tier privctx.Tier) templates.PrivacySync 
 	if tier == privctx.TierUsers {
 		p.PublicTier = "users"
 		p.OverrideActive = true
-		p.PublicTierExplanation = "Anonymous callers see Users-tier data (internal/private deployment — override active)."
+		p.PublicTierExplanation = "Anonymous callers see Users-tier data (internal/private deployment, override active)."
 	} else {
 		p.PublicTierExplanation = "Anonymous callers see Public-only data (default)."
 	}

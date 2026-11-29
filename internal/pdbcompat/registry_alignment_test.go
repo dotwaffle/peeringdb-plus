@@ -78,7 +78,7 @@ func scalarFieldType(t reflect.Type) (FieldType, bool) {
 // and the justified exclusion list) must be declared as a filter
 // field with the matching FieldType. Without this gate, a column added
 // upstream (and to schema/peeringdb.json) ships syncable and serialized
-// but silently unfilterable — ParseFilters ignores unknown keys with an
+// but silently unfilterable -- ParseFilters ignores unknown keys with an
 // unfiltered HTTP 200, so nothing else surfaces the drift.
 func TestRegistryFields_AlignWithEntColumns(t *testing.T) {
 	t.Parallel()
@@ -110,7 +110,7 @@ func TestRegistryFields_AlignWithEntColumns(t *testing.T) {
 			}
 			got, declared := tc.Fields[column]
 			if !declared {
-				t.Errorf("%s.%s (%s) missing from Registry[%q].Fields — new columns must be filterable or added to registryFieldExclusions with a justification",
+				t.Errorf("%s.%s (%s) missing from Registry[%q].Fields -- new columns must be filterable or added to registryFieldExclusions with a justification",
 					typeName, column, want, typeName)
 				continue
 			}
@@ -124,7 +124,7 @@ func TestRegistryFields_AlignWithEntColumns(t *testing.T) {
 	// The exclusion list must not outlive the columns it excuses.
 	for key := range registryFieldExclusions {
 		if !seenExclusions[key] {
-			t.Errorf("registryFieldExclusions entry %q matches no ent column — remove the stale entry", key)
+			t.Errorf("registryFieldExclusions entry %q matches no ent column -- remove the stale entry", key)
 		}
 	}
 }

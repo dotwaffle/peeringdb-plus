@@ -13,7 +13,7 @@ import (
 // internal/pdbtypes. The TestSync_OrderingMatchesWorker parity guard
 // DeepEquals it against syncpkg.StepOrder(), so internal/sync's own
 // ordered step list and the pdbtypes canonical order guard each other
-// — reordering either without the other fails the build (drift
+// -- reordering either without the other fails the build (drift
 // detection by design).
 var syncOrder = pdbtypes.Names()
 
@@ -29,21 +29,21 @@ var syncDepths = []int{0, 1, 2}
 // 3 depths) in syncOrder using URL shapes that mirror real client
 // traffic against the mirror:
 //
-//   - Full mode: /api/<type>?depth=N — bare URL, matches what real
+//   - Full mode: /api/<type>?depth=N -- bare URL, matches what real
 //     PeeringDB clients send (and what internal/peeringdb/stream.go
 //     StreamAll sends to upstream). The mirror serves all rows on
 //     bare URLs since the DefaultLimit-fix on 2026-04-28 (see
 //     internal/pdbcompat/response.go); the response-memory
 //     budget is the sole DoS gate.
 //   - Incremental mode: /api/<type>?limit=250&skip=0&depth=N&since=M
-//     — first page of the production paginated incremental fetch per
+//     -- first page of the production paginated incremental fetch per
 //     (type, depth). Mirrors internal/peeringdb/stream.go's
 //     paginated branch verbatim.
 //
 // Issuing all three depths per type matches the diversity of real
 // client traffic the mirror serves: depth=0 (the project's own sync,
 // raw FK ids only), depth=1 (single-level nested), depth=2 (two
-// levels — heavy responses used by admin tooling). All ordered per
+// levels -- heavy responses used by admin tooling). All ordered per
 // syncOrder so FK dependency parents come before children within
 // each depth band.
 //

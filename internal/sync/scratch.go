@@ -39,7 +39,7 @@ const scratchChunkSize = 100
 // absolute path so closeScratchDB can unlink it on teardown.
 //
 // The scratch DB stages raw JSON rows from each PeeringDB type via
-// StreamAll's callback — Phase A Go heap stays bounded to one element
+// StreamAll's callback -- Phase A Go heap stays bounded to one element
 // per handler invocation (~5-10 KB) instead of one full []T per type
 // (~35 MB for netixlan). Phase B reads the scratch rows back in chunks
 // and replays them into the real ent tables inside the single ent.Tx.
@@ -78,7 +78,7 @@ const scratchFilePrefix = "pdbplus-sync-scratch-"
 //     9 MiB or less. A journal file would write the same pages to dir.
 //     In production, dir is on the volume of the primary, and the journal
 //     writes would compete with the LiteFS writes to that volume.
-//   - synchronous=OFF — skip fsyncs. Writes go straight to the OS page
+//   - synchronous=OFF -- skip fsyncs. Writes go straight to the OS page
 //     cache; correctness is preserved because SQLite is the only writer.
 //
 // Path uniqueness: os.CreateTemp picks a random name, so concurrent Sync
@@ -106,7 +106,7 @@ func openScratchDB(ctx context.Context, dir string) (*scratchDB, error) {
 	// created so SQLite can write its magic bytes fresh. Between here
 	// and sql.Open there is still a micro-window, but any attacker who
 	// can race it would have been able to pre-place the file before
-	// O_EXCL too — and since we just proved the path was free, the
+	// O_EXCL too -- and since we just proved the path was free, the
 	// window is strictly narrower than the pre-fix implementation.
 	if err := os.Remove(path); err != nil {
 		return nil, fmt.Errorf("clear exclusive scratch placeholder at %s: %w", path, err)
@@ -151,12 +151,12 @@ func openScratchDB(ctx context.Context, dir string) (*scratchDB, error) {
 // Rationale for BLOB-over-columns: the ent schema for 13 entity types
 // has dozens of columns each; mirroring them in scratch would require
 // maintaining a parallel schema definition that drifts under future
-// schema edits. The BLOB staging avoids that trap entirely — scratch is
+// schema edits. The BLOB staging avoids that trap entirely -- scratch is
 // schema-agnostic and the existing upsertX functions handle the typed
 // mapping inside the single ent.Tx.
 func (s *scratchDB) initSchema(ctx context.Context) error {
 	for _, t := range scratchTypes {
-		// Table name is from the closed-set constant list — safe against
+		// Table name is from the closed-set constant list -- safe against
 		// SQL injection; no user input flows through here.
 		stmt := fmt.Sprintf("CREATE TABLE %q (id INTEGER PRIMARY KEY, data BLOB NOT NULL)", t)
 		if _, err := s.db.ExecContext(ctx, stmt); err != nil {
@@ -168,10 +168,10 @@ func (s *scratchDB) initSchema(ctx context.Context) error {
 
 // closeScratchDB closes the underlying sql.DB handle and unlinks the
 // file. Safe to call in a defer even if openScratchDB returned an error
-// (nil-safe on receiver). Errors are logged at WARN level — a failure
+// (nil-safe on receiver). Errors are logged at WARN level -- a failure
 // to close or unlink a transient scratch file is non-fatal but deserves
 // operator attention. The ctx parameter is used only for log attribute
-// propagation (trace context) — actual close/unlink is synchronous.
+// propagation (trace context) -- actual close/unlink is synchronous.
 func closeScratchDB(ctx context.Context, s *scratchDB, logger *slog.Logger) {
 	if s == nil {
 		return
@@ -328,7 +328,7 @@ func (w *Worker) sweepScratchDir(ctx context.Context) {
 // stageType streams a single PeeringDB type's full response into the
 // scratch DB via StreamAll. The handler extracts the id field from each
 // raw element and inserts (id, raw) into the scratch table. Uses a
-// single prepared statement for the duration of the stream — each row
+// single prepared statement for the duration of the stream -- each row
 // insert allocates the minimum needed to bind the BLOB, then reuses the
 // stmt for the next row. Peak Go heap is bounded to one handler
 // invocation's buffer.
@@ -347,7 +347,7 @@ func (w *Worker) sweepScratchDir(ctx context.Context) {
 // each type is its watermark (see watermark.go); the returned
 // stageStats bound the follow-up window fetch after a full snapshot.
 func (s *scratchDB) stageType(ctx context.Context, pdbClient *peeringdb.Client, objectType string, since time.Time, onFailure stageFailure) (stageStats, error) {
-	// #nosec G201 — objectType is validated against the closed-set scratchTypes list
+	// #nosec G201 -- objectType is validated against the closed-set scratchTypes list
 	// at schema creation time; SQL injection is not possible.
 	insertSQL := fmt.Sprintf("INSERT OR REPLACE INTO %q (id, data) VALUES (?, ?)", objectType)
 	tx, err := s.db.BeginTx(ctx, nil)
@@ -480,7 +480,7 @@ type scratchRow struct {
 // table is fully drained. The chunk size bounds Go heap to approximately
 // chunkSize × avg row size (~10 MB for chunkSize=5000 and avg row 2 KB).
 func (s *scratchDB) drainChunk(ctx context.Context, objectType string, afterID int, chunkSize int) ([]scratchRow, int, error) {
-	// #nosec G201 — objectType comes from the closed-set scratchTypes constant
+	// #nosec G201 -- objectType comes from the closed-set scratchTypes constant
 	// (syncSteps()); no user input reaches the query builder.
 	querySQL := fmt.Sprintf("SELECT id, data FROM %q WHERE id > ? ORDER BY id LIMIT ?", objectType)
 	rows, err := s.db.QueryContext(ctx, querySQL, afterID, chunkSize)

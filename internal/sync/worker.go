@@ -55,8 +55,8 @@ var ErrSyncAlreadyRunning = errors.New("sync already running, trigger dropped")
 
 // ErrSyncAttemptTimeout is the cancellation cause installed when a sync
 // attempt exceeds WorkerConfig.SyncTimeout. It distinguishes the watchdog
-// firing (context.Cause) from the other cycle-cancellation sources —
-// demotion, shutdown — in logs and tests.
+// firing (context.Cause) from the other cycle-cancellation sources --
+// demotion, shutdown -- in logs and tests.
 var ErrSyncAttemptTimeout = errors.New("sync attempt exceeded PDBPLUS_SYNC_TIMEOUT")
 
 // defaultRetryBackoffs defines the backoff durations for sync-level retries.
@@ -83,7 +83,7 @@ type WorkerConfig struct {
 	//
 	// The per-cycle upsert-count map (the old
 	// `counts map[string]int` arg) was removed. It was the wrong value to
-	// feed into the pdbplus_data_type_count gauge cache — for incremental
+	// feed into the pdbplus_data_type_count gauge cache -- for incremental
 	// syncs it was a delta, and for Poc it never agreed with the
 	// privacy-filtered Count(ctx) used at startup ("doubling-halving").
 	// Consumers should run pdbsync.InitialObjectCounts(ctx, client) on
@@ -112,19 +112,19 @@ type WorkerConfig struct {
 
 	// RSSWarnBytes is the peak OS RSS threshold (bytes) above which
 	// the emitter fires slog.Warn. Read from /proc/self/status VmHWM on
-	// Linux; skipped on other OSes (the RSS attr is then omitted — it
+	// Linux; skipped on other OSes (the RSS attr is then omitted -- it
 	// is not set to zero). Zero disables only the Warn.
 	RSSWarnBytes int64
 
 	// FKBackfillMaxRequestsPerCycle caps the number of underlying HTTP
 	// requests issued by FK-backfill per sync cycle. v1.18.5 semantic
 	// shift: the previous cap counted ROWS (originally per-row,
-	// nominally per-row but later batched — a weak circuit
+	// nominally per-row but later batched -- a weak circuit
 	// breaker once batching collapsed N rows into 1 request). The cap
 	// now directly bounds upstream HTTP traffic, the surface protected
 	// by upstream's API_THROTTLE_REPEATED_REQUEST and our local rate
 	// limiter. Default 20 (PDBPLUS_FK_BACKFILL_MAX_REQUESTS_PER_CYCLE)
-	// — at 30 req/min auth, ≈40s of upstream pressure max per cycle.
+	// -- at 30 req/min auth, ≈40s of upstream pressure max per cycle.
 	// 0 disables backfill entirely (drop-on-miss behavior, preserved
 	// as an operator escape-hatch). The same value caps the netixlan
 	// cascade verification at min(10, value) requests per pass, counted
@@ -157,8 +157,8 @@ type WorkerConfig struct {
 	// SyncTimeout bounds the wall clock of a single sync attempt (each
 	// SyncWithRetry attempt gets its own budget, so the retry ladder can
 	// still recover with a fresh connection after a timed-out attempt).
-	// The peeringdb.Client deliberately has no whole-request timeout —
-	// a full-sync body read is legitimately slow — so this deadline is
+	// The peeringdb.Client deliberately has no whole-request timeout --
+	// a full-sync body read is legitimately slow -- so this deadline is
 	// what stops a body that trickles bytes forever from wedging the
 	// cycle, and with it the running latch, for the life of the process
 	// (every later trigger would return ErrSyncAlreadyRunning while data
@@ -208,68 +208,8 @@ type Worker struct {
 	// that is not the primary (see StartScheduler). NewWorker sets
 	// defaultRoleCheckInterval. Tests set a short one.
 	roleCheckInterval time.Duration
-	// fkRegistry maps parent type name to the set of IDs successfully
-	// upserted during the current Phase B. Populated by recordIDs
-	// callbacks from dispatchScratchChunk as parent types land (org,
-	// fac, net, ...); consumed by fkFilter closures on downstream child
-	// types (netixlan, poc, ...) so rows referencing an orphaned parent
-	// are dropped before the upsert rather than rolled back at commit.
-	//
-	// PeeringDB's public /api/{type}?depth=0 responses occasionally
-	// contain child rows whose parent rows are suppressed server-side
-	// (deleted orgs still referenced by live nets, etc). Without this
-	// registry, the chunk's INSERT fails its foreign key check, and the
-	// sync transaction with it.
-	//
-	// Reset by resetFKState at the start of each Sync run. Single-writer
-	// because Worker.running serialises concurrent Sync calls.
-	fkRegistry map[string]map[int]struct{}
-	// fkOrphanCounts aggregates per-cycle FK-orphan observations so they
-	// can be summarised in a single end-of-cycle WARN log + metric
-	// increments. Replaces the per-row WARN log spam that blew Tempo's
-	// 7.5 MB per-trace cap (audit 2026-04-26). Reset alongside fkRegistry
-	// in resetFKState.
-	fkOrphanCounts map[fkOrphanKey]int
-	// fkBackfillTried is the per-cycle dedup cache for live FK backfills.
-	// Keyed by (parent type, parent ID) — if the
-	// same missing parent is referenced by N child rows, we issue exactly
-	// ONE backfill HTTP fetch and short-circuit the next N-1 lookups.
-	// Reset alongside fkRegistry in resetFKState.
-	fkBackfillTried map[fkBackfillKey]struct{}
-	// fkPresence is the per-cycle cache of parent IDs confirmed present in
-	// the local DB by the dbHasRecord fallback. Only positive results are
-	// stored: a parent reaching that fallback was not synced this cycle
-	// (parent-first ordering registers synced parents in fkRegistry), so
-	// its row is neither inserted nor deleted for the rest of the cycle and
-	// the existence answer is stable. When many child rows share one
-	// untouched parent (e.g. hundreds of netixlans under one org), the
-	// siblings hit this cache instead of repeating the Exist() query.
-	// Reset alongside fkRegistry in resetFKState.
-	fkPresence map[fkBackfillKey]struct{}
-	// fkMissing is the per-cycle negative cache: parent IDs whose
-	// backfill already ran this cycle and whose row is confirmed absent
-	// from the local DB. fkBackfillParent consults it before repeating
-	// the dbHasRecord Exist() query — when many child rows reference
-	// the same unrecoverable parent, the siblings short-circuit here.
-	// Safe because Phase B stages parents before children and a parent
-	// landing later in the cycle can only arrive via backfill of the
-	// same ID, which the dedup cache prevents from re-running. Reset
-	// alongside fkRegistry in resetFKState.
-	fkMissing map[fkBackfillKey]struct{}
-	// fkBackfilled holds the ids that fkBackfillBatch upserted in the
-	// current cycle, by type. writeSyncWatermarks leaves these rows out
-	// of the next watermark: upstream can have changed them after the
-	// fetch of their type, so their updated is not a safe cursor.
-	// upsertSingleRaw has no other caller, so this covers every backfill
-	// path (TestUpsertSingleRaw_SingleCaller). Reset alongside fkRegistry
-	// in resetFKState.
-	fkBackfilled map[string][]int
-	// fkBackfillRequestCount is the per-cycle counter of underlying HTTP
-	// requests issued by FK-backfill, compared against fkBackfillRequestCap.
-	// Bumped by ⌈len(idsToFetch)/peeringdb.FetchByIDsBatchSize⌉ in
-	// fkBackfillBatch BEFORE the FetchByIDs call — one unit per actual
-	// HTTP chunk on the wire, not per row.
-	fkBackfillRequestCount int
+	// Phase B owns the FK state. Sync releases it after terminal reporting.
+	*fkCycleState
 	// fkBackfillRequestCap is the per-cycle hard cap on underlying HTTP
 	// requests issued by FK backfill. Captured once in NewWorker from
 	// WorkerConfig.FKBackfillMaxRequestsPerCycle; 0 disables backfill
@@ -277,27 +217,15 @@ type Worker struct {
 	// verifyNetIxLanCandidates also reads it as its request cap, with its
 	// own count.
 	fkBackfillRequestCap int
-	// fkBackfillDeadline is the wall-clock deadline for FK-backfill HTTP
-	// activity within the current sync cycle. Set in resetFKState from
-	// fkBackfillTimeout. After the deadline, fkBackfillParent short-
-	// circuits to drop-on-miss so the rest of the sync (which is
-	// independent of backfill — bulk fetches and upserts continue) can
-	// commit; dropped rows are recovered by the next full-mode
-	// reconcile cycle, not the next incremental. v1.18.3:
-	// added because backfill HTTP calls happen inside the sync tx;
-	// without a deadline, a cascade of slow backfills could hold the tx
-	// open indefinitely and stall LiteFS replication.
-	fkBackfillDeadline time.Time
 	// fkBackfillTimeout is the per-cycle wall-clock budget for backfill
 	// HTTP activity. Captured once in NewWorker from
 	// WorkerConfig.FKBackfillTimeout; zero or negative disables the
-	// deadline (no timeout — only the cap applies).
+	// deadline (no timeout -- only the cap applies).
 	fkBackfillTimeout time.Duration
 	// netIxLanVerifyMemo holds the upstream verdicts on netixlan cascade
 	// candidates (see verifyNetIxLanCandidates), keyed by netixlan id. An
 	// entry applies while the stored updated values of the row and of
-	// its network match. It outlives the cycle, so resetFKState does not
-	// clear it. Single writer: only code that holds the running latch
+	// its network match. It outlives the cycle. Single writer: only code that holds the running latch
 	// (Sync, cascadeNetIxLansAtStartup) touches it.
 	netIxLanVerifyMemo map[int]netIxLanVerifyEntry
 	// historyMemo holds the time at which the history sweep sent each
@@ -341,7 +269,7 @@ type fkOrphanKey struct {
 	ChildType  string
 	ParentType string
 	Field      string
-	Action     string // "drop" — row excluded; "null" — FK nulled, row kept
+	Action     string // "drop" -- row excluded; "null" -- FK nulled, row kept
 }
 
 // NewWorker creates a new sync worker.
@@ -373,28 +301,36 @@ func (w *Worker) SetRetryBackoffs(backoffs []time.Duration) {
 	w.retryBackoffs = backoffs
 }
 
-// resetFKState clears the per-sync FK registry and orphan counters.
-// Called at the start of each Sync run so downstream fkFilter closures
-// see a clean slate — the previous run's parent IDs are irrelevant to
-// the next run's orphan detection.
+// fkCycleState belongs to one attempt, under the running latch.
+type fkCycleState struct {
+	// fkRegistry holds IDs as parent types land during replay.
+	fkRegistry     map[string]map[int]struct{}
+	fkOrphanCounts map[fkOrphanKey]int
+	// fkBackfillTried deduplicates upstream backfill requests across chunks.
+	fkBackfillTried map[fkBackfillKey]struct{}
+	// fkPresence caches positive database probes. fkMissing caches absent parents
+	// after backfill, when another child cannot recover the parent.
+	fkPresence map[fkBackfillKey]struct{}
+	fkMissing  map[fkBackfillKey]struct{}
+	// fkBackfilled excludes late parent writes from cursor advancement.
+	fkBackfilled map[string][]int
+	// fkBackfillRequestCount counts HTTP chunks against the per-attempt cap.
+	fkBackfillRequestCount int
+	fkBackfillDeadline     time.Time
+}
+
+// resetFKState starts the backfill deadline when Phase B begins.
 func (w *Worker) resetFKState() {
-	w.fkRegistry = make(map[string]map[int]struct{}, 13)
-	w.fkOrphanCounts = make(map[fkOrphanKey]int)
-	// Reset per-cycle FK-backfill dedup cache and
-	// counter alongside the rest of the FK state. The cap is captured
-	// once at NewWorker time; only the per-cycle bookkeeping resets.
-	w.fkBackfillTried = make(map[fkBackfillKey]struct{}, 64)
-	w.fkPresence = make(map[fkBackfillKey]struct{}, 64)
-	w.fkMissing = make(map[fkBackfillKey]struct{}, 64)
-	w.fkBackfilled = make(map[string][]int)
-	w.fkBackfillRequestCount = 0
-	// v1.18.3: per-cycle deadline for backfill HTTP activity. Zero
-	// timeout → zero deadline → fkBackfillParent's deadline check
-	// short-circuits to "no deadline".
+	w.fkCycleState = &fkCycleState{
+		fkRegistry:      make(map[string]map[int]struct{}, 13),
+		fkOrphanCounts:  make(map[fkOrphanKey]int),
+		fkBackfillTried: make(map[fkBackfillKey]struct{}, 64),
+		fkPresence:      make(map[fkBackfillKey]struct{}, 64),
+		fkMissing:       make(map[fkBackfillKey]struct{}, 64),
+		fkBackfilled:    make(map[string][]int),
+	}
 	if w.fkBackfillTimeout > 0 {
 		w.fkBackfillDeadline = time.Now().Add(w.fkBackfillTimeout)
-	} else {
-		w.fkBackfillDeadline = time.Time{}
 	}
 }
 
@@ -430,7 +366,7 @@ func (w *Worker) recordOrphan(ctx context.Context, key fkOrphanKey, childID, par
 // attribute is a stable []map[string]any so dashboards / alerts can
 // group on it.
 func (w *Worker) emitOrphanSummary(ctx context.Context) {
-	if len(w.fkOrphanCounts) == 0 {
+	if w.fkCycleState == nil || len(w.fkOrphanCounts) == 0 {
 		w.logger.LogAttrs(ctx, slog.LevelDebug, "fk orphans summary", slog.Int("total", 0))
 		return
 	}
@@ -508,7 +444,7 @@ func (w *Worker) fkHasParent(ctx context.Context, tx *ent.Tx, typeName string, i
 	}
 	// Memory check failed: check the DB to distinguish true orphans from
 	// untouched parents during incremental syncs. Cache only confirmed
-	// hits — a miss may be recovered by backfill, which registers the
+	// hits -- a miss may be recovered by backfill, which registers the
 	// parent in fkRegistry (consulted above).
 	if w.dbHasRecord(ctx, tx, typeName, id) {
 		w.fkPresence[key] = struct{}{}
@@ -542,14 +478,14 @@ func (w *Worker) dbHasRecord(ctx context.Context, tx *ent.Tx, typeName string, i
 //
 // The fetch and upsert paths dispatch
 // via fetchOneTypeFull / fetchOneTypeIncremental / upsertOneType type
-// switches on step.name — the old upsertFn/incrementalFn fields were
+// switches on step.name -- the old upsertFn/incrementalFn fields were
 // removed because fetch now runs outside the tx.
 //
 // The deleteFn closure (the prior
 // inference-by-absence soft-delete) was removed. With bootstrap-with-?since=1
 // plus the live FK backfill, deletes arrive
 // explicitly from upstream as status='deleted' rows in ?since=N
-// payloads — no inference needed. Existing tombstones in the live DB
+// payloads -- no inference needed. Existing tombstones in the live DB
 // are preserved (no schema change, no row mutation by this commit);
 // the dormant tombstone-GC work still owns the eventual GC story.
 //
@@ -573,7 +509,7 @@ func StepOrder() []string {
 
 // syncSteps returns the ordered list of sync steps in FK dependency
 // order. The per-type deleteFn
-// machinery is gone — sync no longer infers deletions from absence;
+// machinery is gone -- sync no longer infers deletions from absence;
 // upstream sends explicit status='deleted' tombstones in ?since=N
 // payloads (Task 2 bootstrap), and the live FK backfill (Task 3)
 // handles missing parents.
@@ -617,34 +553,32 @@ func (w *Worker) syncSteps() []syncStep {
 // ent.Tx open, Sync calls w.checkMemoryLimit with the current
 // runtime.MemStats.HeapAlloc reading. If SyncMemoryLimit is set and
 // the heap exceeds it, Sync aborts with ErrSyncMemoryLimitExceeded
-// before opening the tx — defense-in-depth against PeeringDB data
+// before opening the tx -- defense-in-depth against PeeringDB data
 // growth that exceeds the benchmark baseline at runtime.
-//
-// The Sync line budget is <= 100 — enforced by TestWorkerSync_LineBudget.
 //
 // Sync is the SOLE production call site
 // for privacy.DecisionContext(ctx, privacy.Allow). The bypass is stamped
-// on ctx before any other work — before the w.running CAS, before any
-// otel span Start, before any ent call — so every downstream ent read,
+// on ctx before any other work -- before the w.running CAS, before any
+// otel span Start, before any ent call -- so every downstream ent read,
 // upsert, and child goroutine (e.g. runSyncCycle's demotion monitor)
 // inherits allow-all via standard context.WithValue parent-chain lookup.
 // The ent rule-dispatch loop short-circuits at the stored decision, so
 // no per-rule predicate mutation runs on bypass ctx.
 //
 // TestSyncBypass_SingleCallSite enforces "exactly one production call
-// site" — do NOT add the bypass in SyncWithRetry, runSyncCycle, any
+// site" -- do NOT add the bypass in SyncWithRetry, runSyncCycle, any
 // upsert helper, or any HTTP path. Tier elevation for non-sync callers
 // goes through internal/privctx.WithTier (TierUsers), a different
 // mechanism.
 // resolveEffectiveMode applies the PDBPLUS_FULL_SYNC_INTERVAL escape hatch:
 // if the configured mode is incremental AND the configured
 // FullSyncInterval is positive AND the most recent successful full sync is
-// older than that interval, the cycle's effective mode upgrades to full —
+// older than that interval, the cycle's effective mode upgrades to full --
 // every per-type fetch starts with a bare list, followed by a ?since=
 // window (see stageOneTypeToScratch).
 //
 // Single GetLastSuccessfulFullSyncTime call per cycle by design (NOT once
-// per type) — the per-step loop in syncFetchPass receives the resolved
+// per type) -- the per-step loop in syncFetchPass receives the resolved
 // SyncMode and never re-queries sync_status.
 //
 // Fail-soft on sync_status read errors: a transient query failure logs
@@ -720,7 +654,7 @@ func RootSpanAttributes(ctx context.Context) []attribute.KeyValue {
 }
 
 func (w *Worker) Sync(ctx context.Context, mode config.SyncMode) (err error) {
-	ctx = privacy.DecisionContext(ctx, privacy.Allow) // privacy bypass — sole production call site
+	ctx = privacy.DecisionContext(ctx, privacy.Allow) // privacy bypass -- sole production call site
 	// No otelsql DB spans in a cycle: a full cycle runs thousands of
 	// statements (one upsert for each 50 rows, plus the FK parent
 	// lookups), and with their spans its trace is larger than the per-trace
@@ -730,7 +664,7 @@ func (w *Worker) Sync(ctx context.Context, mode config.SyncMode) (err error) {
 		ctx = withHistoryRestart(ctx) // POST /sync?mode=history (see sweepHistory)
 	}
 	if !w.running.CompareAndSwap(false, true) {
-		// The trigger (and its requested mode — possibly the operator's
+		// The trigger (and its requested mode -- possibly the operator's
 		// ?mode=full escape hatch) is dropped, not queued. Return the
 		// sentinel so callers can tell "started" from "discarded".
 		w.logger.LogAttrs(ctx, slog.LevelWarn, "sync already running, dropping trigger",
@@ -738,6 +672,7 @@ func (w *Worker) Sync(ctx context.Context, mode config.SyncMode) (err error) {
 		return ErrSyncAlreadyRunning
 	}
 	defer w.running.Store(false)
+	defer func() { w.fkCycleState = nil }()
 	w.cyclePeakHeapBytes = 0 // fresh peak-heap high-water mark per cycle
 	w.resetPeakRSS(ctx)      // and a fresh VmHWM
 
@@ -830,11 +765,8 @@ func (w *Worker) recoverSyncPanic(ctx context.Context, in recoverSyncPanicInput)
 
 // syncCycle runs one sync cycle's data work: scratch fetch (Phase A), the
 // memory guardrail, then the single real transaction (Phase B) and the
-// terminal success/failure recording. Extracted from Sync so the public
-// entry point can install the panic firewall and stay within the
-// line budget (TestWorkerSync_LineBudget). statusID/start/effectiveMode are
-// threaded in so the firewall and every terminal recorder agree on the same
-// status row and timing.
+// terminal success/failure recording. The panic handler and the terminal
+// recorders use the same status row, mode, and start time.
 func (w *Worker) syncCycle(ctx context.Context, effectiveMode config.SyncMode, statusID int64, start time.Time) error {
 	// Tighten GC for the duration of the sync run: the default 100%
 	// target heap growth is too loose when upsert bursts allocate
@@ -875,7 +807,7 @@ func (w *Worker) syncCycle(ctx context.Context, effectiveMode config.SyncMode, s
 	trace.SpanFromContext(ctx).SetAttributes(
 		attribute.String("pdbplus.sync.scratch_dir", filepath.Dir(scratch.path)))
 
-	// === Phase A — NO TX HELD ===
+	// === Phase A -- NO TX HELD ===
 	// HTTP + JSON decode stream into the scratch DB; Go heap stays bounded.
 	fetched, err := w.syncFetchPass(ctx, scratch, effectiveMode)
 	if err != nil {
@@ -992,16 +924,7 @@ func (w *Worker) syncCycle(ctx context.Context, effectiveMode config.SyncMode, s
 // limit is 0 (or negative), the guardrail is disabled and the function
 // returns nil immediately.
 //
-// Defense-in-depth: called from Worker.Sync
-// between the Phase A fetch return and the ent.Tx open so that the
-// abort happens BEFORE any database lock is taken. Extracted into a
-// helper so Worker.Sync's call site stays within the 100-line
-// budget (TestWorkerSync_LineBudget). DO NOT inline this into Sync —
-// the helper extraction is load-bearing for the line budget.
-//
-// The batchCount argument is diagnostic only: it does NOT influence
-// the limit decision; it is logged on breach so operators can see how
-// many types had been fetched when the abort fired.
+// The worker checks the heap after fetching and before opening the transaction.
 //
 // heapAlloc comparison: runtime.MemStats.HeapAlloc is uint64 but the
 // configured limit is int64 to match the Config struct's env var
@@ -1073,7 +996,7 @@ func (w *Worker) samplePeakHeap() {
 // the 2026-04-26 audit unit canonicalisation); dashboards format MiB /
 // GiB at render time via Grafana's "bytes" field unit.
 //
-// On non-Linux the RSS attr is OMITTED entirely — zero is a valid
+// On non-Linux the RSS attr is OMITTED entirely -- zero is a valid
 // metric value and would produce misleading flat lines on dashboards.
 //
 // heapWarnBytes == 0 disables the heap Warn (attr still fires);
@@ -1130,9 +1053,9 @@ func (w *Worker) emitMemoryTelemetry(ctx context.Context, heapWarnBytes, rssWarn
 // readLinuxVMHWM reads /proc/self/status and returns the VmHWM
 // (peak resident set size high-water mark) in bytes. The second
 // return is false on non-Linux or when the file is absent/unreadable
-// — callers MUST treat this as "RSS not available" rather than zero.
+// -- callers MUST treat this as "RSS not available" rather than zero.
 //
-// VmHWM format: "VmHWM:\t  345216 kB" — tab/space-separated, value in
+// VmHWM format: "VmHWM:\t  345216 kB" -- tab/space-separated, value in
 // kB (base 1024 on Linux). Multiply by 1024 to get bytes.
 //
 // VmHWM is the peak-RSS high-water mark, not the instantaneous RSS;
@@ -1229,10 +1152,6 @@ func commitWithSpan(ctx context.Context, tx *ent.Tx) error {
 // cache_spill is per-tx (not via the DSN) because it's a connection-scoped
 // pragma whose effect we only want during the bulk-write tx. Setting it via
 // the DSN would apply it to read-path connections too.
-//
-// Extracted from Worker.Sync so the orchestrator body stays under the
-// line budget enforced by TestWorkerSync_LineBudget. DO NOT
-// inline this back into Sync.
 func prepareTxPragmas(ctx context.Context, tx *ent.Tx) error {
 	if _, err := tx.ExecContext(ctx, "PRAGMA cache_spill = OFF"); err != nil {
 		return fmt.Errorf("disable cache_spill: %w", err)
@@ -1240,16 +1159,15 @@ func prepareTxPragmas(ctx context.Context, tx *ent.Tx) error {
 	return nil
 }
 
-// rollbackAndRecord rolls back the tx and records the failure in one place
-// so Worker.Sync's error paths stay a one-liner each (line budget).
-// Logs the rollback error at ERROR level — a failing rollback inside a
+// rollbackAndRecord rolls back the transaction and records the failure.
+// Logs the rollback error at ERROR level -- a failing rollback inside a
 // failing sync is worth surfacing in the error stream.
 //
 // mode is threaded through to recordFailure so the failure metric carries
 // the same {status,mode} attribute pair as the success metric
 // (explicit dataflow > implicit context lookup).
 func (w *Worker) rollbackAndRecord(ctx context.Context, mode config.SyncMode, tx *ent.Tx, statusID int64, start time.Time, syncErr error) {
-	// Memory telemetry is emitted exactly once in recordFailure below — do not
+	// Memory telemetry is emitted exactly once in recordFailure below -- do not
 	// emit here as well. Double emission caused duplicate
 	// "heap threshold crossed" WARN records on every rollback path that
 	// breached thresholds.
@@ -1263,8 +1181,7 @@ func (w *Worker) rollbackAndRecord(ctx context.Context, mode config.SyncMode, tx
 // recordSuccess runs all post-commit bookkeeping: sync-level metrics,
 // sync_status row update, first-success flag, and the OnSyncComplete
 // callback. The per-type cursors are not here: the watermarks commit in
-// the sync transaction (writeSyncWatermarks). Extracted from Sync so the
-// orchestrator body stays under the line budget.
+// the sync transaction (writeSyncWatermarks).
 func (w *Worker) recordSuccess(
 	ctx context.Context,
 	mode config.SyncMode,
@@ -1281,8 +1198,8 @@ func (w *Worker) recordSuccess(
 	// Detach cancellation for the terminal bookkeeping: a cancellation
 	// (demotion monitor / SIGTERM) can land between the data commit and
 	// this success record, and a cancelled ctx turns RecordSyncComplete's
-	// UPDATE into a no-op — leaving sync_status stuck "running" despite a
-	// durable commit — and drops the terminal metric. WithoutCancel keeps
+	// UPDATE into a no-op -- leaving sync_status stuck "running" despite a
+	// durable commit -- and drops the terminal metric. WithoutCancel keeps
 	// the sync-finalize span (context values survive) while a short
 	// timeout caps the detached write. Symmetric with recordFailure.
 	ctx, cancel := terminalRecordContext(ctx)
@@ -1296,7 +1213,7 @@ func (w *Worker) recordSuccess(
 	// Label sync metrics with mode={full,incremental} so
 	// dashboards/alerts can distinguish cycle behaviour after the default flip.
 	// Cardinality: status (2) × mode (2) = 4 combinations on
-	// pdbplus_sync_operations_total — well under any concern.
+	// pdbplus_sync_operations_total -- well under any concern.
 	attrs := metric.WithAttributes(
 		attribute.String("status", "success"),
 		attribute.String("mode", string(mode)),
@@ -1313,7 +1230,7 @@ func (w *Worker) recordSuccess(
 	completedAt := time.Now()
 	if statusID > 0 {
 		// sync-record-status span around the
-		// sync_status row update (separate raw-SQL Exec, by design —
+		// sync_status row update (separate raw-SQL Exec, by design --
 		// outcome record, not data state).
 		_, statusSpan := otel.Tracer("sync").Start(ctx, "sync-record-status")
 		// Bookkeeping failure must not fail the cycle (the data commit
@@ -1385,7 +1302,7 @@ type fetchPassResult struct {
 // PeeringDB types, stream the HTTP response body into an on-disk SQLite
 // staging table via StreamAll's callback. Go heap stays bounded to one
 // element per handler invocation (~5-10 KB) instead of one full []T per
-// type (~35 MB for netixlan). No ent.Tx is held during Phase A — the
+// type (~35 MB for netixlan). No ent.Tx is held during Phase A -- the
 // absence of *ent.Tx from the signature is a compile-time guard against
 // accidental tx-in-fetch drift.
 //
@@ -1533,7 +1450,7 @@ type stageOutcome struct {
 // Bootstrap reversal (v1.18.3): the v1.18.2 bootstrap path that used
 // time.Unix(1,0) to fetch ?since=1 on a zero cursor was reverted because
 // it tripped upstream's API_THROTTLE_REPEATED_REQUEST throttle (1MB
-// threshold, 10/min cap — see upstream main_settings.py) plus AWS WAF
+// threshold, 10/min cap, see upstream main_settings.py) plus AWS WAF
 // limits invisible in upstream code. The full-historical fetch returned
 // retry-after values up to 54 minutes, blocking sync indefinitely.
 //
@@ -1738,7 +1655,7 @@ const gcHintMinRows = 1000
 // Go heap stays under ~10 MB per chunk. Each chunk is decoded to its
 // typed Go struct inside syncIncremental[E] and upserted into the real
 // ent table; the typed slice is local to that helper, so each chunk's
-// backing array is reclaimed when it returns — this scope-based release
+// backing array is reclaimed when it returns -- this scope-based release
 // is the core memory optimization keeping Phase B inside the 512 MB VM.
 //
 // The per-type remoteIDsByType map and
@@ -1767,10 +1684,6 @@ func (w *Worker) syncUpsertPass(
 	map[string]int,
 	error,
 ) {
-	// Reset the per-sync FK orphan-filter state before the first
-	// dispatchScratchChunk call populates it. Kept here rather than in
-	// Sync so the Sync body stays within the 100-line budget
-	// enforced by TestWorkerSync_LineBudget.
 	w.resetFKState()
 	steps := w.syncSteps()
 	objectCounts := make(map[string]int, len(steps))
@@ -1924,7 +1837,7 @@ type syncIncrementalInput[E any] struct {
 //
 // Each call processes ONE chunk (<=scratchChunkSize rows). The typed
 // `items` slice is local to this function, so the chunk backing array
-// is reclaimed automatically when the helper returns — no map-entry
+// is reclaimed automatically when the helper returns -- no map-entry
 // clearing is necessary for the memory bound. Atomicity
 // is preserved: the upsert closure binds to a tx captured by the
 // caller, and every real-DB write still runs inside that single tx.
@@ -1941,7 +1854,7 @@ func syncIncremental[E any](ctx context.Context, tx *ent.Tx, in syncIncrementalI
 		items = append(items, v)
 	}
 	// Chunk-level missing-parent pre-pass on the typed rows, BEFORE the
-	// per-row fkFilter closures fire — the prefetch hook batches the
+	// per-row fkFilter closures fire -- the prefetch hook batches the
 	// missing-parent HTTP fetches so the per-row fkCheckParent path
 	// dedup-short-circuits.
 	if in.fkRefs != nil && in.prefetch != nil {
@@ -1995,7 +1908,7 @@ func (w *Worker) dispatchScratchChunk(ctx context.Context, tx *ent.Tx, name stri
 // row from the chunk. emitOrphanSummary surfaces the per-cycle
 // aggregate at WARN.
 //
-// Backfill is gated on fkBackfillRequestCap > 0 — operators who set
+// Backfill is gated on fkBackfillRequestCap > 0 -- operators who set
 // PDBPLUS_FK_BACKFILL_MAX_REQUESTS_PER_CYCLE=0 retain the legacy drop-on-miss
 // behavior (no upstream traffic; child rows simply dropped).
 func (w *Worker) fkCheckParent(ctx context.Context, tx *ent.Tx, childType string, childID int, parentType string, parentID int, field string) bool {
@@ -2071,7 +1984,7 @@ const terminalRecordTimeout = 10 * time.Second
 // terminalRecordContext derives the context used by the terminal recorders
 // (recordSuccess / recordFailure) for their final status write and metric
 // emission. It strips cancellation and deadlines via context.WithoutCancel
-// — the cycle context may already be cancelled by the demotion monitor
+// -- the cycle context may already be cancelled by the demotion monitor
 // (runSyncCycle's cycleCancel) or a SIGTERM by the time we record the
 // outcome, and a cancelled ctx turns RecordSyncComplete's UPDATE into a
 // no-op (leaving sync_status stuck "running") and drops the terminal
@@ -2090,7 +2003,7 @@ func terminalRecordContext(ctx context.Context) (context.Context, context.Cancel
 //
 // The status write + terminal metrics run on a context detached from
 // cancellation (terminalRecordContext): this path is reached after a
-// possibly-cancelled cycle — including the panic firewall — and the
+// possibly-cancelled cycle -- including the panic firewall -- and the
 // failure MUST be recorded durably even if the cycle context is already
 // Done. Without detachment the UPDATE silently no-ops and sync_status is
 // left stuck "running".
@@ -2099,7 +2012,7 @@ func (w *Worker) recordFailure(ctx context.Context, mode config.SyncMode, status
 	defer cancel()
 
 	// Emit heap + RSS span attrs and (if over threshold) slog.Warn.
-	// Called even on failure — memory pressure is interesting regardless of sync outcome.
+	// Called even on failure -- memory pressure is interesting regardless of sync outcome.
 	w.emitMemoryTelemetry(recCtx, w.config.HeapWarnBytes, w.config.RSSWarnBytes)
 	w.emitOrphanSummary(recCtx)
 	// Record sync-level failure metrics.
@@ -2113,7 +2026,7 @@ func (w *Worker) recordFailure(ctx context.Context, mode config.SyncMode, status
 	if statusID > 0 {
 		// Same visibility contract as recordSuccess: never fail the
 		// terminal path on a bookkeeping write, but never swallow it
-		// silently either — otherwise rows stuck "running" accumulate
+		// silently either -- otherwise rows stuck "running" accumulate
 		// with no operator signal.
 		if recErr := w.recordSyncComplete(recCtx, statusID, Status{
 			LastSyncAt:   time.Now(),
@@ -2134,7 +2047,7 @@ func (w *Worker) recordFailure(ctx context.Context, mode config.SyncMode, status
 // Rate-limit short-circuit: when the wrapped error is a *peeringdb.RateLimitError,
 // the retry ladder is skipped entirely. PeeringDB's unauthenticated quota is
 // 1 request per distinct query-string per hour, and all three default backoffs
-// (30s, 2m, 8m) fall well inside that window — every retry within the window
+// (30s, 2m, 8m) fall well inside that window -- every retry within the window
 // is guaranteed to 429 again AND consumes another slot against the hourly
 // quota. Returning immediately lets the hourly scheduler retry naturally on
 // its next tick (1h interval ≥ most Retry-After values we've observed).
@@ -2146,7 +2059,7 @@ func (w *Worker) recordFailure(ctx context.Context, mode config.SyncMode, status
 // path.
 //
 // Already-running short-circuit: ErrSyncAlreadyRunning from the CAS guard is
-// returned as-is without retrying — the in-flight cycle owns the worker and a
+// returned as-is without retrying -- the in-flight cycle owns the worker and a
 // 30s-later retry would race it.
 func (w *Worker) SyncWithRetry(ctx context.Context, mode config.SyncMode) error {
 	err := w.Sync(ctx, mode)
@@ -2230,7 +2143,7 @@ func rateLimited(err error) bool {
 // Running reports whether a sync cycle is currently in flight. Used by
 // the POST /sync handler for a best-effort synchronous 409: the check
 // races a concurrently starting cycle (TOCTOU), but the CAS guard in
-// Sync remains the authoritative gate — a lost race only degrades the
+// Sync remains the authoritative gate -- a lost race only degrades the
 // response back to 202 with the trigger logged and dropped.
 func (w *Worker) Running() bool {
 	return w.running.Load()
@@ -2309,7 +2222,7 @@ func seedOperationCounters(ctx context.Context) {
 // ReapStaleRunningRows.
 //
 // Scheduling anchor: the next sync is scheduled at lastCompletion + interval,
-// not at processStart + N*interval. This matters across restarts — a rolling
+// not at processStart + N*interval. This matters across restarts -- a rolling
 // deploy mid-interval would otherwise delay the next sync by up to a full
 // interval (the ticker would re-anchor on process start). Concretely:
 //
@@ -2322,7 +2235,7 @@ func seedOperationCounters(ctx context.Context) {
 //     for promotion, so a standby candidate that takes the lease starts
 //     to sync about a minute after a failover, not an interval later.
 //
-// After each cycle — success or failure — the next sync is scheduled at
+// After each cycle -- success or failure -- the next sync is scheduled at
 // time.Now()+interval. A slower-than-expected sync therefore does NOT
 // shorten the following window, and a failed sync gives PeeringDB a full
 // interval to recover before the next external-facing retry.
@@ -2337,7 +2250,7 @@ func (w *Worker) StartScheduler(ctx context.Context, interval time.Duration) {
 	}
 	if !lastSync.IsZero() {
 		// Prior data exists (either from our own sync history or from
-		// LiteFS replication) — serve requests immediately.
+		// LiteFS replication) -- serve requests immediately.
 		w.synced.Store(true)
 	}
 
@@ -2366,7 +2279,7 @@ func (w *Worker) StartScheduler(ctx context.Context, interval time.Duration) {
 	var nextAt time.Time
 	switch {
 	case wasPrimary && lastSync.IsZero():
-		// Just ran the fresh-DB sync above — schedule the next one a
+		// Just ran the fresh-DB sync above -- schedule the next one a
 		// full interval from now.
 		nextAt = time.Now().Add(interval)
 	case wasPrimary:
@@ -2439,7 +2352,7 @@ func (w *Worker) StartScheduler(ctx context.Context, interval time.Duration) {
 		wasPrimary = isPrimary
 
 		if !isPrimary {
-			// Still a replica — heartbeat for the next role check.
+			// Still a replica -- heartbeat for the next role check.
 			//
 			// While the readiness latch is unset, re-read sync_status on
 			// each heartbeat: a replica that booted before the primary's
@@ -2462,7 +2375,7 @@ func (w *Worker) StartScheduler(ctx context.Context, interval time.Duration) {
 			continue
 		}
 
-		// Primary and the scheduled time has arrived — run the cycle
+		// Primary and the scheduled time has arrived -- run the cycle
 		// and anchor the next run at now+interval (a slow sync does
 		// NOT shorten the next window).
 		w.runSyncCycle(ctx, mode)

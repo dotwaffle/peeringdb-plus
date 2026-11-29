@@ -18,7 +18,7 @@ import (
 //
 // Stripping every rune for which unicode.IsControl reports true removes ESC
 // (0x1B, the lead byte of all escape sequences), BEL (0x07), CR/LF, TAB, DEL
-// (0x7F), and the C1 range (0x80-0x9F) — so no escape sequence can form. The
+// (0x7F), and the C1 range (0x80-0x9F) -- so no escape sequence can form. The
 // renderer's own styling escapes are added AFTER sanitisation, so this is
 // purely additive: callers sanitise the raw value, then apply styling.
 //

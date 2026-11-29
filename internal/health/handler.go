@@ -3,7 +3,7 @@
 // checks database connectivity and sync data freshness before reporting the
 // service as ready to receive traffic.
 //
-// The wire body for both endpoints is a fixed generic shape —
+// The wire body for both endpoints is a fixed generic shape --
 // {"status":"ok"} or {"status":"unhealthy"}. Detailed errors (DB driver
 // messages, sync.Status.ErrorMessage, upstream error paths) are routed to a
 // structured slog.Logger via LogAttrs with component/error/last_sync_at/age
@@ -54,7 +54,7 @@ type ReadinessInput struct {
 	// before the handler reports unhealthy.
 	StaleThreshold time.Duration
 	// Logger receives structured detail about unhealthy components. MUST be
-	// non-nil — the caller MUST pass a logger (use slog.Default() if no
+	// non-nil -- the caller MUST pass a logger (use slog.Default() if no
 	// project-wide logger is available). A nil Logger is a programming error
 	// and will panic on first LogAttrs call.
 	Logger *slog.Logger
@@ -63,7 +63,7 @@ type ReadinessInput struct {
 // ReadinessHandler returns an http.HandlerFunc that checks database
 // connectivity and sync data freshness. It returns 200 with bodyOK when all
 // checks pass, or 503 with bodyUnhealthy when any component is unhealthy.
-// All failure detail is written to in.Logger — the wire body carries no
+// All failure detail is written to in.Logger -- the wire body carries no
 // component or error information.
 func ReadinessHandler(in ReadinessInput) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {

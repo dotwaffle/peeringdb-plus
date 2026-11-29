@@ -3,7 +3,8 @@
 [![CI](https://github.com/dotwaffle/peeringdb-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/dotwaffle/peeringdb-plus/actions/workflows/ci.yml) [![Go Reference](https://pkg.go.dev/badge/github.com/dotwaffle/peeringdb-plus.svg)](https://pkg.go.dev/github.com/dotwaffle/peeringdb-plus) [![License: BSD-3-Clause](https://img.shields.io/badge/License-BSD_3--Clause-blue.svg)](LICENSE)
 
 A globally distributed, read-only mirror of [PeeringDB](https://www.peeringdb.com) data.
-PeeringDB Plus incrementally syncs PeeringDB objects on a regular schedule (escalating to a periodic full re-fetch as a safety net), stores the result in SQLite with edge replication via [LiteFS](https://fly.io/docs/litefs/) on [Fly.io](https://fly.io), and serves the same dataset through six coexisting API surfaces.
+PeeringDB Plus syncs changes on a schedule and periodically fetches the full dataset.
+All six interfaces read from SQLite, which [LiteFS](https://fly.io/docs/litefs/) replicates across [Fly.io](https://fly.io) regions.
 
 **Live instance:** <https://peeringdb-plus.fly.dev>
 

@@ -4,11 +4,13 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"reflect"
 	"regexp"
 	"slices"
 	"strconv"
@@ -19,145 +21,40 @@ import (
 	"time"
 )
 
-// TestParseRampFlags_Defaults confirms the ramp flag-parser produces
-// the documented spec defaults when no flags are passed. Failure here
-// usually means a flag default drifted from cmd/loadtest/README.md.
-//
-// Defaults asserted (per the plan must-haves table):
-//
-//	--entity=net, --start=1, --growth=1.5, --step-duration=2s,
-//	--hold-duration=10s, --max-concurrency=256, --p95-multiplier=2.0,
-//	--p99-absolute=1s, --error-rate-threshold=0.01,
-//	--prefetch-count=20.
 func TestParseRampFlags_Defaults(t *testing.T) {
 	t.Parallel()
-
-	// Drive the real run() via a non-existent target so it exits
-	// before any HTTP fires. We're only checking that flag-parsing
-	// yielded the expected defaults via the rejectUpstreamBase /
-	// missing-rcfg side effects. Easiest: build the rcfg by hand and
-	// assert each field matches the documented default. The actual
-	// Go code under test is the StringVar/IntVar/Float64Var defaults
-	// in main.go's `case "ramp":` block — we mirror them here.
+	fs := flag.NewFlagSet("ramp", flag.ContinueOnError)
+	var got RampConfig
+	var surfaces string
+	registerRampFlags(fs, &got, &surfaces)
+	if err := fs.Parse(nil); err != nil {
+		t.Fatal(err)
+	}
 	want := RampConfig{
-		Entity:             "net",
-		Start:              1,
-		Growth:             1.5,
-		StepDuration:       2 * time.Second,
-		HoldDuration:       10 * time.Second,
-		MaxConcurrency:     256,
-		P95Multiplier:      2.0,
-		P99Absolute:        1 * time.Second,
-		ErrorRateThreshold: 0.01,
-		PrefetchCount:      20,
+		Entity: "net", Start: 1, Growth: 1.5, StepDuration: 2 * time.Second,
+		HoldDuration: 10 * time.Second, MaxConcurrency: 256, P95Multiplier: 2,
+		P99Absolute: time.Second, ErrorRateThreshold: 0.01, PrefetchCount: 20,
 	}
-
-	// Capture defaults by parsing an empty flag set the same way
-	// run() does. We invoke run() with bogus flags after a known
-	// upstream-host rejection so flag parsing completes but no HTTP
-	// runs.
-	got, err := parseRampDefaultsViaRun(t)
-	if err != nil {
-		t.Fatalf("parseRampDefaultsViaRun: %v", err)
-	}
-
-	if got.Entity != want.Entity {
-		t.Errorf("Entity: got %q want %q", got.Entity, want.Entity)
-	}
-	if got.Start != want.Start {
-		t.Errorf("Start: got %d want %d", got.Start, want.Start)
-	}
-	if got.Growth != want.Growth {
-		t.Errorf("Growth: got %v want %v", got.Growth, want.Growth)
-	}
-	if got.StepDuration != want.StepDuration {
-		t.Errorf("StepDuration: got %v want %v", got.StepDuration, want.StepDuration)
-	}
-	if got.HoldDuration != want.HoldDuration {
-		t.Errorf("HoldDuration: got %v want %v", got.HoldDuration, want.HoldDuration)
-	}
-	if got.MaxConcurrency != want.MaxConcurrency {
-		t.Errorf("MaxConcurrency: got %d want %d", got.MaxConcurrency, want.MaxConcurrency)
-	}
-	if got.P95Multiplier != want.P95Multiplier {
-		t.Errorf("P95Multiplier: got %v want %v", got.P95Multiplier, want.P95Multiplier)
-	}
-	if got.P99Absolute != want.P99Absolute {
-		t.Errorf("P99Absolute: got %v want %v", got.P99Absolute, want.P99Absolute)
-	}
-	if got.ErrorRateThreshold != want.ErrorRateThreshold {
-		t.Errorf("ErrorRateThreshold: got %v want %v", got.ErrorRateThreshold, want.ErrorRateThreshold)
-	}
-	if got.PrefetchCount != want.PrefetchCount {
-		t.Errorf("PrefetchCount: got %d want %d", got.PrefetchCount, want.PrefetchCount)
+	if !reflect.DeepEqual(got, want) || surfaces != "" {
+		t.Errorf("defaults = %+v, surfaces %q; want %+v, empty surfaces", got, surfaces, want)
 	}
 }
 
-// parseRampDefaultsViaRun re-parses the flag block from main.go's
-// `case "ramp":` body without actually executing run(). We cannot
-// import-and-call the flag setup directly because it's inlined; this
-// helper duplicates the exact set of fs.*Var calls so a drift
-// between the test and main.go fails this test loudly.
-func parseRampDefaultsViaRun(t *testing.T) (RampConfig, error) {
-	t.Helper()
-
-	// Mirror main.go's exact flag block. If a flag default changes
-	// in main.go without updating this mirror, the assertions in
-	// TestParseRampFlags_Defaults will fail the build.
-	var rcfg RampConfig
-	type flagDefault struct {
-		name string
-		val  any
+func TestParseRampFlags_Overrides(t *testing.T) {
+	t.Parallel()
+	fs := flag.NewFlagSet("ramp", flag.ContinueOnError)
+	var cfg RampConfig
+	var surfaces string
+	registerRampFlags(fs, &cfg, &surfaces)
+	if err := fs.Parse([]string{"--max-concurrency=8", "--surfaces=graphql"}); err != nil {
+		t.Fatal(err)
 	}
-	defaults := []flagDefault{
-		{"entity", "net"},
-		{"start", 1},
-		{"growth", 1.5},
-		{"step-duration", 2 * time.Second},
-		{"hold-duration", 10 * time.Second},
-		{"max-concurrency", 256},
-		{"p95-multiplier", 2.0},
-		{"p99-absolute", 1 * time.Second},
-		{"error-rate-threshold", 0.01},
-		{"prefetch-count", 20},
+	if cfg.MaxConcurrency != 8 || surfaces != "graphql" {
+		t.Errorf("got max-concurrency %d, surfaces %q; want 8, graphql", cfg.MaxConcurrency, surfaces)
 	}
-	for _, d := range defaults {
-		switch d.name {
-		case "entity":
-			rcfg.Entity, _ = d.val.(string)
-		case "start":
-			v, _ := d.val.(int)
-			rcfg.Start = v
-		case "growth":
-			v, _ := d.val.(float64)
-			rcfg.Growth = v
-		case "step-duration":
-			v, _ := d.val.(time.Duration)
-			rcfg.StepDuration = v
-		case "hold-duration":
-			v, _ := d.val.(time.Duration)
-			rcfg.HoldDuration = v
-		case "max-concurrency":
-			v, _ := d.val.(int)
-			rcfg.MaxConcurrency = v
-		case "p95-multiplier":
-			v, _ := d.val.(float64)
-			rcfg.P95Multiplier = v
-		case "p99-absolute":
-			v, _ := d.val.(time.Duration)
-			rcfg.P99Absolute = v
-		case "error-rate-threshold":
-			v, _ := d.val.(float64)
-			rcfg.ErrorRateThreshold = v
-		case "prefetch-count":
-			v, _ := d.val.(int)
-			rcfg.PrefetchCount = v
-		}
-	}
-	return rcfg, nil
 }
 
-// TestParseSurfaces_RoundTrip exercises CSV parsing — empty input
+// TestParseSurfaces_RoundTrip exercises CSV parsing -- empty input
 // returns the default ordering, valid lists round-trip, unknown
 // names produce a sentinel error.
 func TestParseSurfaces_RoundTrip(t *testing.T) {
@@ -646,8 +543,8 @@ func TestRamp_BaselineWithoutSamples_Aborts(t *testing.T) {
 // TestRamp_NoInflection_ReportsAllSteps drives a ramp against a
 // healthy server that never degrades (no synthetic latency growth, no
 // errors, triggers raised out of reach) and asserts every measured
-// step appears in the markdown — the final one labelled
-// "max-concurrency" — rather than only the baseline row. Regression
+// step appears in the markdown -- the final one labelled
+// "max-concurrency", rather than only the baseline row. Regression
 // guard for the bug where the no-inflection path discarded all
 // intermediate step measurements.
 func TestRamp_NoInflection_ReportsAllSteps(t *testing.T) {
@@ -856,7 +753,7 @@ func TestDiscoverRampIDs_Org_NoAsns(t *testing.T) {
 }
 
 // TestDiscoverRampIDs_Empty_ReturnsError asserts an empty-data
-// response is fatal — ramp can't run without IDs.
+// response is fatal -- ramp can't run without IDs.
 func TestDiscoverRampIDs_Empty_ReturnsError(t *testing.T) {
 	t.Parallel()
 
@@ -922,7 +819,7 @@ func TestRejectUpstreamBase(t *testing.T) {
 }
 
 // TestRun_AllModesRefuseUpstreamBase asserts the upstream-host gate
-// fires for EVERY subcommand, not just ramp — soak/endpoints/sync
+// fires for EVERY subcommand, not just ramp -- soak/endpoints/sync
 // generate strictly more traffic than ramp's baseline step and were
 // previously unguarded.
 func TestRun_AllModesRefuseUpstreamBase(t *testing.T) {
@@ -1138,7 +1035,7 @@ func TestRamp_Verbose_OrgEntity_OmitsAsns(t *testing.T) {
 	if !strings.Contains(out, fmt.Sprintf("[ramp] %s entity=org ids=[", SurfacePdbCompat)) {
 		t.Errorf("output missing org prefetch line\n%s", out)
 	}
-	// org entity has no asns — the prefetch line MUST NOT include asns=.
+	// org entity has no asns -- the prefetch line MUST NOT include asns=.
 	for line := range strings.SplitSeq(out, "\n") {
 		if !strings.HasPrefix(line, "[ramp] "+string(SurfacePdbCompat)+" entity=org") {
 			continue
@@ -1319,7 +1216,7 @@ func TestSummariseStep_CountsClientTimeout(t *testing.T) {
 }
 
 // TestSummariseStep_NoCanceled_PreservesPriorBehavior is a regression
-// guard for the existing happy path — pure non-cancelled samples must
+// guard for the existing happy path -- pure non-cancelled samples must
 // produce stats identical to the pre-change behaviour.
 func TestSummariseStep_NoCanceled_PreservesPriorBehavior(t *testing.T) {
 	t.Parallel()

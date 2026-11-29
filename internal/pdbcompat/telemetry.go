@@ -15,7 +15,7 @@ import (
 //
 // The sampler is called exactly TWICE per request:
 //  1. In dispatch, right after the Registry lookup (via
-//     memStatsHeapInuseBytes), to capture the baseline HeapInuse — this
+//     memStatsHeapInuseBytes), to capture the baseline HeapInuse -- this
 //     covers both the list and detail paths. dispatch routes
 //     /api/as_set before the Registry lookup, so serveASSet takes the
 //     sample for that path.
@@ -24,12 +24,12 @@ import (
 //
 // The runtime memstats read is stop-the-world (STW) for the duration
 // of the call. At our observed heap size (<200 MiB on primary, ~80 MiB
-// on replicas), STW is a few microseconds —
+// on replicas), STW is a few microseconds --
 // acceptable once per request but NEVER per row. This invariant is
 // enforced by only calling the sampler at entry and exit, never inside
 // any row iterator or per-object serialiser.
 //
-// IMPORTANT — read this as process-heap churn, not per-request cost.
+// IMPORTANT -- read this as process-heap churn, not per-request cost.
 // runtime.MemStats.HeapInuse is process-global, so when requests overlap
 // (the common case under any real load) the entry/exit delta for one
 // request also captures every concurrent request's allocations and any
@@ -38,7 +38,7 @@ import (
 // meaningful in aggregate: p50/p95/p99 over many samples track how much
 // the process heap moves while a handler is in flight, which is what the
 // sustained-heap watch panel actually wants. Do NOT read a high percentile as
-// "this endpoint allocated N bytes" — attributing the delta to one
+// "this endpoint allocated N bytes" -- attributing the delta to one
 // request would require per-goroutine heap accounting, which the Go
 // runtime does not expose.
 

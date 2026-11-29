@@ -35,7 +35,7 @@ import (
 
 // captureSyncLogs runs a single full Sync cycle with all 13 types empty and
 // returns the captured slog output at the requested handler level. The
-// handler level acts as a filter — passing slog.LevelDebug captures all
+// handler level acts as a filter -- passing slog.LevelDebug captures all
 // records, slog.LevelInfo filters DEBUG out (matching the production
 // stdout handler).
 func captureSyncLogs(t *testing.T, handlerLevel slog.Level) string {
@@ -108,7 +108,7 @@ func TestSyncLogLevels_UpsertedIsDebug(t *testing.T) {
 // TestSyncLogLevels_DefaultINFOFiltersDebug locks the operator contract:
 // at handler-level INFO (the production stdout default), the per-step
 // DEBUG records are not emitted to stdout. This is the volume-reduction
-// gate — if "fetching" or "upserted" leak through INFO, Loki ingestion
+// gate -- if "fetching" or "upserted" leak through INFO, Loki ingestion
 // is unchanged.
 func TestSyncLogLevels_DefaultINFOFiltersDebug(t *testing.T) {
 	t.Parallel()
@@ -122,7 +122,7 @@ func TestSyncLogLevels_DefaultINFOFiltersDebug(t *testing.T) {
 		t.Errorf("at handler INFO, 'upserted' must be filtered out; output:\n%s", out)
 	}
 	// Sanity: the per-cycle "sync complete" INFO summary still emits at
-	// INFO — it is explicitly preserved.
+	// INFO -- it is explicitly preserved.
 	if !strings.Contains(out, `"msg":"sync complete"`) {
 		t.Errorf("'sync complete' must remain INFO; output:\n%s", out)
 	}

@@ -37,7 +37,7 @@ import (
 // `updated` timestamp and status "ok", the ON CONFLICT update
 // flips the row back to "ok" (auto-undelete). The same row resent
 // with an unchanged `updated` is left tombstoned by the skip-on-unchanged
-// predicate — upstream advances `updated` on every real change, so a
+// predicate -- upstream advances `updated` on every real change, so a
 // status flip always carries a newer timestamp (audit PA5).
 func TestUpsert_UnDeletesOnResync(t *testing.T) {
 	t.Parallel()
@@ -161,7 +161,7 @@ func TestUpsertPopulatesFoldColumns(t *testing.T) {
 	// Bump Updated past the prior write so the
 	// skip-on-unchanged predicate (excluded.updated > existing.updated)
 	// admits this re-upsert. With Updated=now (unchanged) the predicate
-	// would correctly leave the row untouched — exercised separately by
+	// would correctly leave the row untouched -- exercised separately by
 	// TestUpsert_SkipOnUnchanged.
 	later := now.Add(time.Second)
 	orgs2 := []peeringdb.Organization{
@@ -234,7 +234,7 @@ func TestUpsert_SkipOnUnchanged(t *testing.T) {
 			t.Fatalf("commit tx1: %v", err)
 		}
 
-		// Second upsert with SAME updated but DIFFERENT name — must skip.
+		// Second upsert with SAME updated but DIFFERENT name -- must skip.
 		tx2, err := client.Tx(ctx)
 		if err != nil {
 			t.Fatalf("open tx2: %v", err)

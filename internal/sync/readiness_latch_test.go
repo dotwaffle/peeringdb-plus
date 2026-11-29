@@ -12,7 +12,7 @@ import (
 // TestScheduler_ReplicaLatchRecovers locks the 2026-06-10 audit fix: a
 // replica that boots before the primary's first successful sync starts
 // with the readiness latch unset, and must flip it once sync history
-// appears in the (LiteFS-replicated) database — previously the latch was
+// appears in the (LiteFS-replicated) database -- previously the latch was
 // evaluated once at StartScheduler entry and never again, so such a
 // replica served 503 on every data route for the life of the process.
 //

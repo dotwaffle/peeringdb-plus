@@ -48,7 +48,7 @@ import (
 // netixlan count growth pushes the peak past safe limits.
 //
 // If this constant is exceeded, investigate the regression rather than
-// raising the constant — earlier production runs OOM'd at 512 MB
+// raising the constant -- earlier production runs OOM'd at 512 MB
 // because the SUSTAINED peak alone was ~535 MiB.
 const maxSyncPeakBytes = 500 * 1024 * 1024
 
@@ -110,7 +110,7 @@ func generateAllSyntheticFixtures() *syntheticFixtures {
 // for the given object type with count rows. IDs start at 1 and increment.
 // Fields use fixed synthetic values (no real PII) with occasional PRNG-driven
 // variation to reflect the allocation profile of real PeeringDB payloads.
-// All generated objects have status="ok" — deleted rows are filtered out by
+// All generated objects have status="ok" -- deleted rows are filtered out by
 // the sync filter pass, which would pollute the memory peak measurement.
 func generateSyntheticFixture(objectType string, count int, r *rand.Rand) []byte {
 	ts := time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC)
@@ -291,7 +291,7 @@ func generateSyntheticFixture(objectType string, count int, r *rand.Rand) []byte
 		}
 	case peeringdb.TypeIXPfx:
 		items = make([]any, count)
-		// ixprefix.prefix has a UNIQUE constraint — encode the row index
+		// ixprefix.prefix has a UNIQUE constraint -- encode the row index
 		// into the lower 16 bits so every row gets a distinct /32. Use
 		// 10.0.0.0/8 RFC1918 space for clarity.
 		for i := range count {
@@ -500,7 +500,7 @@ func runPeakSampler(ctx context.Context, in peakSamplerInput) {
 // samples runtime.ReadMemStats every 100ms and records the peak HeapAlloc
 // observed during Worker.Sync.
 //
-// IMPORTANT: This is a Benchmark — `go test -race` WITHOUT `-bench` skips it
+// IMPORTANT: This is a Benchmark -- `go test -race` WITHOUT `-bench` skips it
 // entirely. CI only runs the regular test suite. Manual execution is
 // required for baseline measurements and regression verification.
 //
@@ -509,7 +509,7 @@ func runPeakSampler(ctx context.Context, in peakSamplerInput) {
 //	BenchmarkSyncWorker_FullMemoryPeak-12    1   40472625508 ns/op   3709733288 B/op   43264224 allocs/op   561353240 peak_heap_bytes   535.3 peak_heap_mb
 //
 // After the fetch-outside-tx split (fetch phase outside tx + upsert
-// phase split, still decode-into-memory — the fetch phase materialises
+// phase split, still decode-into-memory -- the fetch phase materialises
 // ALL 13 batches before the fetch barrier):
 //
 //	BenchmarkSyncWorker_FullMemoryPeak-12    1   40666620722 ns/op   3780058024 B/op   43628001 allocs/op   643324448 peak_heap_bytes   613.5 peak_heap_mb
@@ -537,7 +537,7 @@ func runPeakSampler(ctx context.Context, in peakSamplerInput) {
 // Delta vs pre-refactor baseline: peak heap -60.9% best case (535 → 210 MiB),
 // -21.1% worst case (535 → 422 MiB). The run-to-run variance reflects
 // the 100ms sampler granularity interacting with Go GC scheduling
-// during netixlan bulk upsert — the SUSTAINED working set is ~210 MiB,
+// during netixlan bulk upsert -- the SUSTAINED working set is ~210 MiB,
 // and transient allocation spikes peak at ~420 MiB before GC catches
 // up. The gate is set at 500 MiB to cover the worst-case transient
 // plus 58 MiB headroom.
@@ -547,11 +547,11 @@ func runPeakSampler(ctx context.Context, in peakSamplerInput) {
 // growth that dominated the pre-refactor path at 200K netixlan rows.
 // allocs/op is +21.2% vs the baseline (43M → 52M) for the scratch insert
 // + chunked drain overhead, but the bytes/op INCREASED only +1.4% vs
-// the baseline (3.71 GB → 3.76 GB) — the additional allocations are small
+// the baseline (3.71 GB → 3.76 GB) -- the additional allocations are small
 // (id scan, raw BLOB copy, chunked decode buffers) and GC'd
 // aggressively.
 //
-// Gate flipped from b.Logf to b.Fatalf alongside the scratch fallback —
+// Gate flipped from b.Logf to b.Fatalf alongside the scratch fallback --
 // any future regression beyond 500 MiB fails the bench.
 //
 // Executor host: AMD Ryzen 5 3600 6-Core (12 threads), linux/amd64, Go 1.26.2.
@@ -565,11 +565,11 @@ func runPeakSampler(ctx context.Context, in peakSamplerInput) {
 //
 // History: the original 400 MiB gate was a
 // b.Logf warning because the pre-refactor baseline (535 MiB) already
-// exceeded it — that gap mandated the scratch-SQLite fallback, which
+// exceeded it -- that gap mandated the scratch-SQLite fallback, which
 // lands here and flips the gate to b.Fatalf at 500 MiB. The gate covers
 // the worst-case transient sample; the sustained peak is well under 250 MiB.
 //
-// Do NOT rewrite the BASELINE comments on subsequent commits — they
+// Do NOT rewrite the BASELINE comments on subsequent commits -- they
 // are the benchstat history. Append a new comment block per commit
 // capturing new numbers, preserving the chain.
 func BenchmarkSyncWorker_FullMemoryPeak(b *testing.B) {
@@ -592,7 +592,7 @@ func BenchmarkSyncWorker_FullMemoryPeak(b *testing.B) {
 	server := newBenchFixtureServer(fs)
 	defer server.Close()
 
-	// Shared peak tracker across all iterations — the gate checks the max
+	// Shared peak tracker across all iterations -- the gate checks the max
 	// observed peak across the full bench run, not per-iteration.
 	var peak atomic.Uint64
 
@@ -660,7 +660,7 @@ func BenchmarkSyncWorker_FullMemoryPeak(b *testing.B) {
 		_ = db.Close()
 		client.Close()
 
-		// Restart the timer BEFORE the next b.Loop() call — b.Loop enforces
+		// Restart the timer BEFORE the next b.Loop() call -- b.Loop enforces
 		// that the timer is running on entry. Also required after the final
 		// iteration so b.Loop() can safely observe timer-running state on
 		// its termination check.
@@ -675,12 +675,12 @@ func BenchmarkSyncWorker_FullMemoryPeak(b *testing.B) {
 	// fallback): with the scratch-SQLite fallback in place, peak heap MUST stay under
 	// maxSyncPeakBytes (500 MiB) on production-scale fixtures. Any
 	// regression beyond this threshold reduces the 12 MiB OS headroom
-	// and risks OOM in production — the benchmark fails loudly to catch
+	// and risks OOM in production -- the benchmark fails loudly to catch
 	// the regression in CI / manual runs before it ships.
 	if peakBytes >= maxSyncPeakBytes {
 		b.Fatalf("peak heap %d bytes (%d MiB) exceeds maxSyncPeakBytes %d bytes (%d MiB). "+
 			"The scratch-SQLite fallback is insufficient to keep sync worker under the "+
-			"512 MB fly.toml VM cap. Investigate the regression before merging — do NOT "+
+			"512 MB fly.toml VM cap. Investigate the regression before merging -- do NOT "+
 			"raise the constant without a paired fly.toml memory bump.",
 			peakBytes, peakBytes/(1024*1024),
 			int64(maxSyncPeakBytes), int64(maxSyncPeakBytes)/(1024*1024),

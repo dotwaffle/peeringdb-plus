@@ -140,7 +140,7 @@ func TestRenderSearch_ExactTotalInHeader(t *testing.T) {
 	stripped := regexp.MustCompile(`\x1b\[[0-9;]*m`).ReplaceAllString(out, "")
 
 	// Headers show the exact total match count (Total), comma-formatted, to match
-	// the web UI count badge and "View all" link — not the displayed-row count.
+	// the web UI count badge and "View all" link -- not the displayed-row count.
 	if !strings.Contains(stripped, "Networks (1,234 results)") {
 		t.Error("Networks header should show exact total 'Networks (1,234 results)'")
 	}

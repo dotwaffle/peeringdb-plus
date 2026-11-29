@@ -17,7 +17,7 @@ package visbaseline
 //
 // Derived from internal/peeringdb/types.go: Organization, Facility,
 // InternetExchange, Poc, Campus, and association tables (netfac, ixfac).
-// The list is deliberately conservative — a field is PII if it identifies
+// The list is deliberately conservative -- a field is PII if it identifies
 // or locates an individual or organisation's physical presence.
 //
 // Deliberately excluded (not PII by this policy):

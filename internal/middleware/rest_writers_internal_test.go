@@ -11,6 +11,21 @@ import (
 	"github.com/dotwaffle/peeringdb-plus/internal/privctx"
 )
 
+func TestRESTWriterOrder(t *testing.T) {
+	t.Parallel()
+	leaf := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		redactor, ok := w.(*restFieldRedactWriter)
+		if !ok {
+			t.Fatalf("entity handler writer = %T, want field redaction", w)
+		}
+		outer := redactor.Unwrap()
+		if _, ok := outer.(*restErrorWriter); !ok {
+			t.Fatalf("writer after field redaction = %T, want error formatting", outer)
+		}
+	})
+	REST(leaf).ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/rest/v1/ix-lans", nil))
+}
+
 // TestRedactIxlanJSON_FastPath verifies the redact writer skips the
 // re-marshal when nothing is gated out, returning the original bytes
 // (audit P6). The input uses a non-alphabetical key order; json.Marshal
@@ -90,7 +105,7 @@ func (p plainWriter) WriteHeader(int)             {}
 // TestRESTWriters_FlushContract verifies the http.Flusher contract on the
 // two REST response-writer wrappers (audit M5/M7): the pass-through
 // restErrorWriter delegates Flush to the underlying writer, while the
-// buffering restFieldRedactWriter must NOT delegate — flushing mid-response
+// buffering restFieldRedactWriter must NOT delegate -- flushing mid-response
 // would commit headers before its deferred body rewrite.
 func TestRESTWriters_FlushContract(t *testing.T) {
 	t.Parallel()

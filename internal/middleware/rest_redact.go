@@ -24,13 +24,13 @@ import (
 // recursive walk rather than by response shape. entrest eager-loads the
 // ixlan edge unconditionally (ent/rest/eagerload.go), so ixlan objects
 // appear nested under edges.ix_lans / edges.ix_lan on internet-exchange,
-// ix-prefix, and network-ix-lan responses — scoping redaction to the
+// ix-prefix, and network-ix-lan responses -- scoping redaction to the
 // flat /rest/v1/ix-lans* paths leaked the gated URL through every
 // embedding endpoint (2026-06-10 audit). Non-JSON bodies pass through
 // unchanged.
 //
 // Single exemption: the exact path /rest/v1/openapi.json. The spec is a
-// static document patched once at startup — it describes the
+// static document patched once at startup -- it describes the
 // `ixf_ixp_member_list_url` SCHEMA but can never contain the `_visible`
 // companion as a data key, so the buffer+parse+walk over its ~1 MB body
 // is pure overhead on every fetch. This is an exact-path skip of a
@@ -45,7 +45,7 @@ import (
 func RESTFieldRedact(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// openapi.json exemption: static spec, can never carry the
-		// _visible companion — see the doc comment above.
+		// _visible companion, see the doc comment above.
 		if !strings.HasPrefix(r.URL.Path, "/rest/v1/") || r.URL.Path == "/rest/v1/openapi.json" {
 			next.ServeHTTP(w, r)
 			return
@@ -66,7 +66,7 @@ type restFieldRedactWriter struct {
 	buf    bytes.Buffer
 }
 
-// WriteHeader captures the status code — the real header write is
+// WriteHeader captures the status code -- the real header write is
 // deferred until flush() after body rewrite.
 func (w *restFieldRedactWriter) WriteHeader(code int) {
 	w.status = code
@@ -112,7 +112,7 @@ func (w *restFieldRedactWriter) flush() {
 
 	rewritten, err := redactIxlanJSON(w.ctx, body)
 	if err != nil {
-		// Parse failed — pass through unchanged. A legitimate parse
+		// Parse failed -- pass through unchanged. A legitimate parse
 		// error shouldn't happen on a 2xx entrest response; if it does,
 		// corrupting the body would be worse than letting it through.
 		// The field-level E2E test will catch any real leak.
@@ -122,7 +122,7 @@ func (w *restFieldRedactWriter) flush() {
 		return
 	}
 
-	// Clear Content-Length — Go's http server will compute a fresh
+	// Clear Content-Length -- Go's http server will compute a fresh
 	// length or use chunked encoding as appropriate.
 	w.ResponseWriter.Header().Del("Content-Length")
 	w.ResponseWriter.WriteHeader(status)
@@ -139,7 +139,7 @@ func redactIxlanJSON(ctx context.Context, body []byte) ([]byte, error) {
 	if !redactGatedFields(ctx, top) {
 		// Nothing was gated out (the common case: public tier, or a row
 		// whose URL is admitted). Return the original bytes and skip the
-		// re-marshal — the parsed value is byte-for-byte equivalent.
+		// re-marshal -- the parsed value is byte-for-byte equivalent.
 		return body, nil
 	}
 	return json.Marshal(top)

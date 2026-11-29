@@ -122,8 +122,8 @@ func main() {
 	}
 
 	// exitCode is delivered to the OS by the deferred os.Exit below. The
-	// defer is registered FIRST so it runs LAST — after the OTel flush and
-	// entClient.Close defers — letting a server failure exit non-zero
+	// defer is registered FIRST so it runs LAST -- after the OTel flush and
+	// entClient.Close defers -- letting a server failure exit non-zero
 	// without dropping the buffered telemetry that explains it. (An os.Exit
 	// inside the serve goroutine would skip every deferred cleanup.)
 	exitCode := 0
@@ -150,7 +150,7 @@ func main() {
 		// Flush OTel on a context detached from the cancelled root. By the
 		// time this defer runs, the signal handler has called cancel() and the
 		// root ctx is Done; the OTLP exporters honor cancellation, so the final
-		// buffered batch — including the shutdown-time log records — would be
+		// buffered batch -- including the shutdown-time log records -- would be
 		// dropped instead of flushed. WithoutCancel keeps any context values
 		// while shedding the cancellation; the drain timeout bounds the flush.
 		flushCtx, flushCancel := context.WithTimeout(context.WithoutCancel(ctx), cfg.DrainTimeout)
@@ -162,7 +162,7 @@ func main() {
 	logger := pdbotel.NewDualLogger(os.Stdout, otelOut.LogProvider)
 	slog.SetDefault(logger)
 
-	// Sync/transport/response instruments need no Init call — they are
+	// Sync/transport/response instruments need no Init call -- they are
 	// bound at internal/otel package init and delegate to the provider
 	// installed by Setup() above. Observable gauges still register here
 	// because they need runtime callbacks.
@@ -232,7 +232,7 @@ func main() {
 		// Transition any stale "running" rows to "failed" so /ui/about
 		// and /readyz stop reporting phantom in-flight syncs left behind
 		// by a previous process that was killed mid-cycle (typically
-		// during rolling deploys). Non-fatal on error — it's cosmetic.
+		// during rolling deploys). Non-fatal on error -- it's cosmetic.
 		if reaped, err := pdbsync.ReapStaleRunningRows(ctx, db, logger, pdbsync.DefaultLockRetry()); err != nil {
 			logger.LogAttrs(ctx, slog.LevelError, "failed to reap stale running rows",
 				slog.Any("error", err))
@@ -247,7 +247,7 @@ func main() {
 	// each call. The read is a single-row, primary-key-ordered lookup against
 	// the local (LiteFS-replicated) SQLite file with no network hop, so it is
 	// far too cheap to be worth caching. Reading per call rather than from a
-	// cache is deliberate: on a replica — which never runs the sync worker —
+	// cache is deliberate: on a replica, which never runs the sync worker --
 	// it reflects real replication lag (e.g. during a deploy) instead of a
 	// value frozen at boot.
 	if err := pdbotel.InitFreshnessGauge(func(ctx context.Context) (time.Time, bool) {
@@ -319,9 +319,9 @@ func main() {
 	// deploy logs rather than discovering it via 401s from a curl probe.
 	// Empty token is fail-closed: newSyncHandler rejects EVERY request
 	// (regression-locked by TestSyncHandler_TokenCompare's disabled-mode
-	// rows) — the endpoint is disabled, not open.
+	// rows) -- the endpoint is disabled, not open.
 	if cfg.SyncToken == "" {
-		logger.Warn("PDBPLUS_SYNC_TOKEN not set — POST /sync is disabled (all requests rejected with 401)",
+		logger.Warn("PDBPLUS_SYNC_TOKEN not set -- POST /sync is disabled (all requests rejected with 401)",
 			slog.String("endpoint", "/sync"),
 			slog.String("action", "set PDBPLUS_SYNC_TOKEN to enable on-demand sync"))
 	}
@@ -370,11 +370,11 @@ func main() {
 			// rows existed (the upsert-side count was raw but the
 			// gauge cache was previously primed from a TierPublic
 			// Count(ctx) at startup, so the two values flipped between
-			// "filtered" and "raw" — hence "doubling-halving").
+			// "filtered" and "raw" -- hence "doubling-halving").
 			//
 			// InitialObjectCounts now uses raw SQL
 			// (UNION ALL across the 13 tables) which bypasses ent's
-			// Privacy policy entirely — no Poc.Policy filtering — so
+			// Privacy policy entirely -- no Poc.Policy filtering -- so
 			// visible="Users" Pocs are included symmetrically with the
 			// OnSyncComplete writer's privacy.DecisionContext bypass.
 			//
@@ -406,7 +406,7 @@ func main() {
 	// panels render `0` instead of `No data` on a freshly-deployed healthy
 	// fleet that hasn't fired any sync errors / fallbacks / role transitions /
 	// deletes yet. Without this, OTel cumulative counters only export a
-	// series after the first non-zero .Add() — which for some metrics
+	// series after the first non-zero .Add(), which for some metrics
 	// (e.g. role-transitions on a single-primary fleet) may be never.
 	//
 	// MUST run AFTER otel Setup() installs the real MeterProvider (the
@@ -490,18 +490,11 @@ func main() {
 
 	// Mount entrest-generated REST API at /rest/v1/.
 	// Read-only (OperationRead + OperationList) configured via entrest annotations.
-	restSrv, err := rest.NewServer(entClient, &rest.ServerConfig{
-		BasePath: "/rest/v1",
-	})
-	if err != nil {
-		logger.Error("failed to create REST server", slog.Any("error", err))
-		os.Exit(1)
-	}
 	// Rewrite the served OpenAPI spec's error responses to describe the RFC
 	// 9457 application/problem+json bodies middleware.RESTError actually
 	// emits. The entrest-generated spec documents its native ErrorResponse
 	// shape ({error,type,code,timestamp} as application/json), which this
-	// server never puts on the wire — clients generated from the unpatched
+	// server never puts on the wire -- clients generated from the unpatched
 	// spec would fail to deserialize every error. rest.Server.Spec serves
 	// the package-level rest.OpenAPI bytes, so patching the var once at
 	// startup fixes /rest/v1/openapi.json for the process lifetime.
@@ -511,9 +504,14 @@ func main() {
 		os.Exit(1)
 	}
 	rest.OpenAPI = patchedSpec
+	restHandler, err := newRESTHandler(entClient)
+	if err != nil {
+		logger.Error("failed to create REST server", slog.Any("error", err))
+		os.Exit(1)
+	}
 	// CORS is applied once by the outer middleware chain (buildHandlerChain);
 	// an inner wrap here double-appended Vary: Origin on every REST response.
-	mux.Handle("/rest/v1/", middleware.RESTError(middleware.RESTFieldRedact(restSrv.Handler())))
+	mux.Handle("/rest/v1/", restHandler)
 	logger.Info("REST API mounted", slog.String("prefix", "/rest/v1/"))
 
 	// Mount PeeringDB compatibility API at /api/.
@@ -699,12 +697,12 @@ func main() {
 	//
 	// MaxBytesBody caps every non-gRPC request body at maxRequestBodySize (1 MB).
 	// Per-route http.MaxBytesReader wraps at /sync and /graphql stay
-	// as belt-and-suspenders — innermost wins, so they remain effective and the
+	// as belt-and-suspenders -- innermost wins, so they remain effective and the
 	// redundancy is intentional. ConnectRPC/gRPC paths bypass via the middleware's
 	// hardcoded skip list; streaming RPCs would break if the body were capped.
 	//
 	// SecurityHeaders sits between Readiness and CSP so HSTS/XCTO fire
-	// on every response — including the Readiness 503 syncing page — and XFO
+	// on every response -- including the Readiness 503 syncing page -- and XFO
 	// stays scoped to browser paths. The wrap order is regression-locked by
 	// TestMiddlewareChain_Order in middleware_chain_test.go.
 	handler := buildMiddlewareChain(mux, chainConfig{
@@ -739,8 +737,8 @@ func main() {
 
 	// Graceful shutdown on SIGINT/SIGTERM, or on server failure. The serve
 	// goroutine reports failure via serveErr instead of calling os.Exit so
-	// main's normal return path — and therefore the deferred OTel flush and
-	// DB close — runs either way (see awaitShutdown).
+	// main's normal return path -- and therefore the deferred OTel flush and
+	// DB close -- runs either way (see awaitShutdown).
 	sigChan := make(chan os.Signal, 1)
 	signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
 	serveErr := make(chan error, 1)

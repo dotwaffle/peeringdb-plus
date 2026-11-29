@@ -61,7 +61,7 @@ var campusListFilters = []filterFn[pb.ListCampusesRequest]{
 		fieldEQString(campus.FieldOrgName)),
 }
 
-// campusStreamFilters mirrors campusListFilters but omits the id entry —
+// campusStreamFilters mirrors campusListFilters but omits the id entry --
 // Stream uses SinceID handled by generic.StreamEntities.
 var campusStreamFilters = []filterFn[pb.StreamCampusesRequest]{
 	validatingFilter("org_id",

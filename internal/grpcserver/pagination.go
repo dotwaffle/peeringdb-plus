@@ -69,13 +69,13 @@ func encodePageToken(offset int) string {
 // default order. A two-key cursor
 // (updated, id) silently drops rows at a batch boundary whenever an
 // equal-`updated` group is ordered by `created` DESC but resumed on `id`
-// alone — `created` is the middle ORDER BY key and must travel in the cursor.
+// alone -- `created` is the middle ORDER BY key and must travel in the cursor.
 //
 // The cursor is purely in-memory page-through state held by the streaming
 // loop in generic.go between keyset batches of one Stream RPC; it never
 // crosses the wire. (A base64 wire codec for it existed through v1.20 but
-// had no production caller — no Stream RPC accepts or returns a stream
-// page token — and was removed.) Offset-based encodePageToken /
+// had no production caller -- no Stream RPC accepts or returns a stream
+// page token -- and was removed.) Offset-based encodePageToken /
 // decodePageToken above are the only wire tokens, used by List* RPCs.
 type streamCursor struct {
 	Updated time.Time

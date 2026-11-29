@@ -27,7 +27,7 @@ const (
 	IxLanGatedID = 100
 	// IxLanPublicID is the ixlan row with ixf_ixp_member_list_url_visible
 	// set to "Public" (URL populated). All callers (Public and Users
-	// tiers) MUST see the URL — proves the helper does not over-redact.
+	// tiers) MUST see the URL -- proves the helper does not over-redact.
 	IxLanPublicID = 101
 )
 
@@ -56,7 +56,7 @@ type Result struct {
 	Poc             *ent.Poc
 	// UsersPoc is a visible="Users" POC attached to r.Network. Created via
 	// privacy.DecisionContext(Allow) because ent Policy() admits writes
-	// identically to reads — future mutation policies could reject it.
+	// identically to reads -- future mutation policies could reject it.
 	// ID 9000 (reserved band 9000-9099 for Users-tier seed rows).
 	UsersPoc *ent.Poc
 	// UsersPoc2 is a visible="Users" POC attached to r.Network2. ID 9001.
@@ -281,7 +281,7 @@ func Full(tb testing.TB, client *ent.Client) *Result {
 	// IDs (< 1000) so visibility assertions can target them precisely.
 	//
 	// The bypass audit (internal/sync/bypass_audit_test.go) exempts
-	// the internal/testutil subtree — testutil is test-only infrastructure
+	// the internal/testutil subtree -- testutil is test-only infrastructure
 	// that never ships in production binaries (nothing outside *_test.go
 	// imports it), and this seed mirrors the runtime sync-writer's
 	// bypass pattern so visibility assertions exercise a realistic mix.
@@ -313,7 +313,7 @@ func Full(tb testing.TB, client *ent.Client) *Result {
 
 	r.AllPocs = []*ent.Poc{r.Poc, r.UsersPoc, r.UsersPoc2}
 
-	// Traversal fixtures — deterministic rows referenced by name
+	// Traversal fixtures -- deterministic rows referenced by name
 	// and ID from internal/pdbcompat/traversal_e2e_test.go and the
 	// status-matrix / fold-routing regression guards in handler_test.go.
 	// High-ID range (8000+) avoids collision with the pre-existing
@@ -326,9 +326,9 @@ func Full(tb testing.TB, client *ent.Client) *Result {
 	//   ix 8001 "TestIX" (owner: org 8001)
 	//   ixlan 8001 (owner: ix 8001)
 	//   fac 8001 "TestFac1-Campus" (owner: org 8001, campus: campus 8001)
-	//   net 8001 "TestNet1-Zurich" (owner: org 8001) — ASCII fold check
-	//   net 8002 "Zürich GmbH" (owner: org 8001) — Unicode fold check
-	//   net 8003 "DeletedNet" (owner: org 8001, status="deleted") — status matrix
+	//   net 8001 "TestNet1-Zurich" (owner: org 8001) -- ASCII fold check
+	//   net 8002 "Zürich GmbH" (owner: org 8001) -- Unicode fold check
+	//   net 8003 "DeletedNet" (owner: org 8001, status="deleted") -- status matrix
 	//
 	// Naming contract:
 	//   - "TestOrg1" is the org used to target traversal filter rows via

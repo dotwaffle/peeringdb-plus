@@ -47,8 +47,8 @@ type Endpoint struct {
 
 // Result captures the outcome of a single Hit.
 //
-// Latency is the total request time — from client.Do() entry through
-// full body drain — so it reflects the response transfer cost, not
+// Latency is the total request time -- from client.Do() entry through
+// full body drain -- so it reflects the response transfer cost, not
 // just time-to-first-byte. Bytes is the size of the response body
 // (after content-encoding decoding by the http stdlib transport).
 // Both metrics matter for sizing dashboards: large responses with
@@ -63,7 +63,7 @@ type Result struct {
 
 // Hit executes one request against base+ep.Path and returns a Result.
 // Network errors are folded into Result.Err; non-2xx is recorded as
-// Status only — callers categorise success via the helper Result.OK.
+// Status only -- callers categorise success via the helper Result.OK.
 // An error while Hit reads the response body is also a Result.Err, with
 // the status that the response headers gave. A client timeout or a
 // canceled ctx during the body read is thus an error, as it is before
@@ -83,7 +83,7 @@ func Hit(ctx context.Context, client *http.Client, base, authToken string, ep En
 		return res
 	}
 
-	// Default headers — overridden per-endpoint where needed.
+	// Default headers -- overridden per-endpoint where needed.
 	req.Header.Set("User-Agent", loadtestUserAgent)
 	if ep.Surface == SurfaceWebUI {
 		req.Header.Set("User-Agent", browserUserAgent)

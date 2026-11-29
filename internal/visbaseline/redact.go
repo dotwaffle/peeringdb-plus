@@ -38,7 +38,7 @@ type envelope struct {
 //     Otherwise keep the auth value verbatim (anon already publishes it).
 //  4. Re-marshal with json.MarshalIndent. Go's encoding/json sorts map keys
 //     lexicographically in MarshalIndent output since Go 1.12, so the result
-//     is deterministic — same input bytes always produce same output bytes.
+//     is deterministic -- same input bytes always produce same output bytes.
 //
 // Redact is a pure function: no filesystem, no network, no global state, no
 // goroutines. Errors from json.Unmarshal / json.MarshalIndent are wrapped with
@@ -76,7 +76,7 @@ func Redact(anonBytes, authBytes []byte) ([]byte, error) {
 	// the literal "<" and ">" in placeholder strings (default MarshalIndent
 	// would escape them to \u003c / \u003e, which breaks the greppability
 	// contract expected by the plan 03 PII guard test). Indent("", "  ") and
-	// Go's lexicographic map-key ordering make the output deterministic —
+	// Go's lexicographic map-key ordering make the output deterministic --
 	// same input bytes always produce same output bytes.
 	var buf bytes.Buffer
 	enc := json.NewEncoder(&buf)
@@ -94,7 +94,7 @@ func Redact(anonBytes, authBytes []byte) ([]byte, error) {
 // redactValue applies the redaction rules to a single field within a row.
 // anonRow is nil when the auth row has no matching anon counterpart.
 func redactValue(fieldName string, val any, anonRow map[string]any) any {
-	// 1. Identity: id flows through as the original number — fixtures must
+	// 1. Identity: id flows through as the original number -- fixtures must
 	//    preserve row identity for the diff.
 	if fieldName == "id" {
 		return val
@@ -116,7 +116,7 @@ func redactValue(fieldName string, val any, anonRow map[string]any) any {
 	if _, hasField := anonRow[fieldName]; !hasField {
 		return placeholderFor(val)
 	}
-	// 6. Field is in both anon and auth — keep the auth value verbatim.
+	// 6. Field is in both anon and auth -- keep the auth value verbatim.
 	//    Anon already publishes this data; keeping it lets reviewers confirm
 	//    the shape matches.
 	return val
@@ -124,7 +124,7 @@ func redactValue(fieldName string, val any, anonRow map[string]any) any {
 
 // placeholderFor maps a Go-decoded JSON value to the typed placeholder string.
 // Null stays null (no disclosure). Nested objects and arrays collapse to the
-// string placeholder — the baseline phase only tracks field presence + type,
+// string placeholder -- the baseline phase only tracks field presence + type,
 // not inner shape (structural reveal is also a leak surface).
 func placeholderFor(v any) any {
 	switch v.(type) {

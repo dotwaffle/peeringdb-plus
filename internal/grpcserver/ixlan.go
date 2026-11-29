@@ -56,7 +56,7 @@ var ixLanListFilters = []filterFn[pb.ListIxLansRequest]{
 		fieldEQBool(ixlan.FieldIxfIxpImportEnabled)),
 }
 
-// ixLanStreamFilters mirrors ixLanListFilters but omits the id entry —
+// ixLanStreamFilters mirrors ixLanListFilters but omits the id entry --
 // Stream uses SinceID handled by generic.StreamEntities.
 var ixLanStreamFilters = []filterFn[pb.StreamIxLansRequest]{
 	validatingFilter("ix_id",

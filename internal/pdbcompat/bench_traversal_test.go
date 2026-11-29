@@ -45,7 +45,7 @@ func setupBenchHandlerTB(tb testing.TB) (*Handler, *ent.Client) {
 	id := benchDBCounter.Add(1)
 	dsn := fmt.Sprintf("file:bench_traversal_%d?mode=memory&cache=shared&_pragma=foreign_keys(1)", id)
 	// enttest.TestingT only requires FailNow() + Error(...any), which
-	// testing.TB satisfies — same for *testing.B and *testing.T.
+	// testing.TB satisfies -- same for *testing.B and *testing.T.
 	client := enttest.Open(tb, dialect.SQLite, dsn)
 	tb.Cleanup(func() { _ = client.Close() })
 	return NewHandler(client, 0), client
@@ -100,7 +100,7 @@ func BenchmarkTraversal_2Hop_UpstreamParity(b *testing.B) {
 }
 
 // BenchmarkTraversal_2Hop_WithLimitAndSkip covers pagination on a
-// 2-hop query — the worst-case in-list response shape the
+// 2-hop query -- the worst-case in-list response shape the
 // memory-budget accounting sizes against.
 func BenchmarkTraversal_2Hop_WithLimitAndSkip(b *testing.B) {
 	h, client := setupBenchHandlerTB(b)

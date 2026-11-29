@@ -48,7 +48,7 @@ const anonFixtureRoot = "../../testdata/visibility-baseline/beta/anon/api"
 // tracking issue. Each entry must describe:
 //   - The exact divergent field/path
 //   - Why the divergence exists (schema history, upstream behaviour)
-//   - Whether it is a privacy leak (if yes — NOT a known divergence; fix it)
+//   - Whether it is a privacy leak (if yes -- NOT a known divergence; fix it)
 //   - The tracking follow-up
 //
 // The intent of this test is to catch shape drift, not launder it. Entries
@@ -56,7 +56,7 @@ const anonFixtureRoot = "../../testdata/visibility-baseline/beta/anon/api"
 //
 // v1.15 removed the "ixpfx|data[0].notes|extra_field"
 // entry after dropping the ent schema field and the peeringdb.IxPrefix
-// struct field — the divergence is now resolved at the source.
+// struct field -- the divergence is now resolved at the source.
 var knownDivergences = map[string]struct{}{}
 
 // TestAnonParityFixtures replays each committed anonymous-tier fixture
@@ -65,14 +65,14 @@ var knownDivergences = map[string]struct{}{}
 // returns zero structural differences.
 //
 // Why this test lives here: the fixture corpus targets the pdbcompat /api/
-// surface specifically. The full middleware chain is not wired — the only
+// surface specifically. The full middleware chain is not wired -- the only
 // middleware that materially affects the response shape for this test is
 // PrivacyTier, which we reproduce inline to avoid pulling the main package
 // into internal/pdbcompat (import-cycle risk and unnecessary coupling).
 //
 // The POC sub-test additionally asserts the absent-not-redacted invariant:
 // rows seeded via seed.Full with visible="Users" (IDs 9000,
-// 9001) must NOT appear in the anonymous /api/poc response at all — not
+// 9001) must NOT appear in the anonymous /api/poc response at all -- not
 // present-with-null-PII.
 func TestAnonParityFixtures(t *testing.T) {
 	t.Parallel()
@@ -85,7 +85,7 @@ func TestAnonParityFixtures(t *testing.T) {
 	// policy on the output path, matching what internal/middleware.PrivacyTier
 	// does in production without the chainConfig dependency.
 	mux := http.NewServeMux()
-	// Budget=0 disables the pre-flight budget check — this test
+	// Budget=0 disables the pre-flight budget check -- this test
 	// replays anonymous fixtures for shape parity, not memory
 	// guardrails.
 	pdbcompat.NewHandler(client, 0).Register(mux)

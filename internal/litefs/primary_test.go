@@ -178,7 +178,7 @@ func TestIsPrimaryWithFallback(t *testing.T) {
 				dir := filepath.Join(t.TempDir(), "nonexistent-litefs")
 				path := filepath.Join(dir, ".primary")
 				envKey := "TEST_IS_PRIMARY_5"
-				// Don't set the env var — should default to true (assume primary for local dev)
+				// Don't set the env var -- should default to true (assume primary for local dev)
 				return path, envKey
 			},
 			wantPrimary: true,
@@ -188,7 +188,7 @@ func TestIsPrimaryWithFallback(t *testing.T) {
 			setup: func(t *testing.T) (string, string) {
 				// An env value strconv.ParseBool can't decode ("maybe", a
 				// typo'd config) must hit the parse-error fallback, which
-				// fails toward primary for local dev — NOT silently false.
+				// fails toward primary for local dev -- NOT silently false.
 				dir := filepath.Join(t.TempDir(), "nonexistent-litefs")
 				path := filepath.Join(dir, ".primary")
 				envKey := "TEST_IS_PRIMARY_6"

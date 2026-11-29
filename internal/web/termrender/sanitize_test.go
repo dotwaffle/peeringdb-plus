@@ -103,7 +103,7 @@ func TestRenderNetworkDetail_StripsInjectedEscapes(t *testing.T) {
 	}
 
 	// After removing the renderer's own SGR sequences, no escape-class control
-	// byte (ESC 0x1b, BEL 0x07, DEL, C1, ...) may remain — only the renderer's
+	// byte (ESC 0x1b, BEL 0x07, DEL, C1, ...) may remain -- only the renderer's
 	// structural newlines. Anything else came from a payload.
 	if residual := stripSGR(out); hasInjectedControl(residual) {
 		idx := strings.IndexFunc(residual, func(r rune) bool { return r != '\n' && unicode.IsControl(r) })
@@ -164,8 +164,8 @@ func TestRenderWHOIS_StripsInjectedEscapes(t *testing.T) {
 }
 
 // assertNoInjectedEscapes runs the three terminal-injection checks against a
-// rendered surface: no BEL, no ESC-prefixed payload marker, and — once the
-// renderer's own SGR styling is stripped — no escape-class control byte. Any
+// rendered surface: no BEL, no ESC-prefixed payload marker, and -- once the
+// renderer's own SGR styling is stripped -- no escape-class control byte. Any
 // remaining control byte could only have come from an upstream field, so a
 // dropped sanitizeUpstream on any RENDERED field fails here. Fields that the
 // surface does not render simply never appear, so broad injection is safe.
@@ -194,7 +194,7 @@ func injected(benign string) string {
 }
 
 // The detail/compare/search renderers below were previously unguarded by any
-// terminal-injection regression — only NetworkDetail was. Each call
+// terminal-injection regression -- only NetworkDetail was. Each call
 // sanitizeUpstream on attacker-controlled upstream strings across ~23 sites;
 // these fixtures inject every rendered free-text field (top-level + nested
 // rows) so a dropped sanitizeUpstream in any of the seven renderers fails.

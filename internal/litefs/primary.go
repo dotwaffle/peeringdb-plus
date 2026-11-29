@@ -62,7 +62,7 @@ func IsPrimaryWithFallback(path string, envKey string) bool {
 	// Check if the .primary file itself exists (replica indicator).
 	_, err := os.Stat(path)
 	if err == nil {
-		// File exists — we are a replica.
+		// File exists -- we are a replica.
 		return false
 	}
 	if !errors.Is(err, os.ErrNotExist) {
@@ -87,7 +87,7 @@ func IsPrimaryWithFallback(path string, envKey string) bool {
 		return IsCandidate(os.Getenv("FLY_PROCESS_GROUP"))
 	}
 
-	// No LiteFS at all — fall back to environment variable.
+	// No LiteFS at all -- fall back to environment variable.
 	v := os.Getenv(envKey)
 	if v == "" {
 		// Default to true: in local dev without LiteFS, assume primary.
@@ -97,7 +97,7 @@ func IsPrimaryWithFallback(path string, envKey string) bool {
 	if parseErr != nil {
 		// ValidateEnvFallback rejects unparseable values at startup, so
 		// this branch is unreachable in practice. If it ever fires, fail
-		// SAFE to replica — the previous "default to primary for safety"
+		// SAFE to replica -- the previous "default to primary for safety"
 		// had it exactly backwards: a misclassified primary runs
 		// destructive Schema.Create DDL, a declining replica is harmless.
 		slog.Warn("litefs: unparseable env fallback, failing safe to replica",

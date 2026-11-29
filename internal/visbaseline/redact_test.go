@@ -115,7 +115,7 @@ func TestRedactionAuthOnlyRow(t *testing.T) {
 	if got := authOnly["name_long"]; got != PlaceholderString {
 		t.Errorf("auth-only string field: got %v, want %q", got, PlaceholderString)
 	}
-	// numeric field (not id) → number placeholder (string-typed — intentional)
+	// numeric field (not id) → number placeholder (string-typed -- intentional)
 	if got := authOnly["count"]; got != PlaceholderNumber {
 		t.Errorf("auth-only numeric field: got %v, want %q", got, PlaceholderNumber)
 	}
@@ -155,14 +155,14 @@ func TestRedactionAuthOnlyField(t *testing.T) {
 	if got := env.Data[0]["phone"]; got != PlaceholderString {
 		t.Errorf("auth-only field: got %v, want %q", got, PlaceholderString)
 	}
-	// name_long was present in both anon and auth with same value — kept.
+	// name_long was present in both anon and auth with same value -- kept.
 	if got := env.Data[0]["name_long"]; got != "Alpha" {
 		t.Errorf("shared field: got %v, want %q", got, "Alpha")
 	}
 }
 
 // TestRedactionPreservesVisible asserts that the `visible` enum value is
-// preserved verbatim — it's a controlled vocabulary we need for the diff.
+// preserved verbatim -- it's a controlled vocabulary we need for the diff.
 func TestRedactionPreservesVisible(t *testing.T) {
 	t.Parallel()
 

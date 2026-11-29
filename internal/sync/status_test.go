@@ -334,7 +334,7 @@ func TestStatusMigration_ModeColumnIdempotent(t *testing.T) {
 		t.Fatal("expected sync_status.mode to exist after first InitStatusTable call")
 	}
 
-	// Second call: idempotent — no duplicate column, no error.
+	// Second call: idempotent -- no duplicate column, no error.
 	if err := sync.InitStatusTable(ctx, db); err != nil {
 		t.Fatalf("InitStatusTable (second call): %v", err)
 	}
@@ -342,7 +342,7 @@ func TestStatusMigration_ModeColumnIdempotent(t *testing.T) {
 		t.Fatal("expected sync_status.mode to exist after second InitStatusTable call")
 	}
 
-	// Insert a row WITHOUT specifying mode — defaults to 'incremental'.
+	// Insert a row WITHOUT specifying mode -- defaults to 'incremental'.
 	if _, err := db.ExecContext(ctx,
 		`INSERT INTO sync_status (started_at, status) VALUES (?, 'success')`,
 		time.Now(),
@@ -444,7 +444,7 @@ func TestGetLastSuccessfulFullSyncTime(t *testing.T) {
 		t.Errorf("GetLastSuccessfulFullSyncTime = %v, want %v (±1s)", got, want)
 	}
 
-	// Add an incremental success @ T — should NOT shadow the full @ T-30m.
+	// Add an incremental success @ T -- should NOT shadow the full @ T-30m.
 	id, err := sync.RecordSyncStart(ctx, db, now, "incremental")
 	if err != nil {
 		t.Fatalf("late incremental RecordSyncStart: %v", err)

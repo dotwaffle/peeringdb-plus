@@ -43,7 +43,7 @@ func (r *Renderer) RenderAboutPage(
 	if privacy.OverrideActive {
 		// Override indicator. The "! " prefix is part of the value
 		// string (not a styled glyph) so PlainMode and ANSI-stripped
-		// output still carry the signal — no silent escalation.
+		// output still carry the signal -- no silent escalation.
 		tierValue = "! " + tierValue
 	}
 	writeKV(&buf, "Public Tier", styledVal(tierValue), labelWidth)

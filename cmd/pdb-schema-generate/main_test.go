@@ -233,7 +233,7 @@ func TestGenerateEntSchemaCompiles(t *testing.T) {
 				`entrest.WithEagerLoad(true)`,
 				`edge.To("networks"`,
 				// GraphQL OrderField is emitted for "name" fields whether
-				// or not the column is UNIQUE — see generator fieldAnnotations.
+				// or not the column is UNIQUE, see generator fieldAnnotations.
 				// organizations.name is deliberately non-unique because PeeringDB
 				// began serving duplicate display names 2026-04-04 onward.
 				`entgql.OrderField("NAME")`,
@@ -244,7 +244,7 @@ func TestGenerateEntSchemaCompiles(t *testing.T) {
 				// re-adding .Unique() to the field.
 				`field.String("name").
 			Unique()`,
-				// organizations.name must NOT have NotEmpty() — upstream
+				// organizations.name must NOT have NotEmpty() -- upstream
 				// tombstones arrive with PII-scrubbed name="" and the
 				// validator would reject them at upsert.
 				`field.String("name").
@@ -280,7 +280,7 @@ func TestGenerateEntSchemaCompiles(t *testing.T) {
 				`index.Fields("role")`,
 			},
 			notWantParts: []string{
-				// The literal NotEmpty() emission shape — formatted exactly
+				// The literal NotEmpty() emission shape -- formatted exactly
 				// the way generateFieldCode produces it (period+newline+
 				// three tabs+NotEmpty). Built via string concatenation
 				// rather than a raw-string-with-source-indentation so the
@@ -442,7 +442,7 @@ func TestGenerateFieldCode(t *testing.T) {
 			// upstream PeeringDB ?since= responses plausibly arrive with
 			// PII-scrubbed role="" on tombstones (same GDPR pattern
 			// empirically confirmed for name="" by the live spike).
-			// Belt-and-braces drop — the validator would reject those
+			// Belt-and-braces drop -- the validator would reject those
 			// tombstones at the sync upsert builder, aborting the cycle.
 			name: "role",
 			field: FieldDef{
@@ -657,7 +657,7 @@ func TestGenerateIndexes(t *testing.T) {
 	// field name, the structural sanity check in the per-entity loop catches
 	// it because the field will not appear in ot.Fields.
 
-	// Sub-test 1: legacy unit fixture — proves generateIndexes still produces
+	// Sub-test 1: legacy unit fixture -- proves generateIndexes still produces
 	// the historically-expected set for the "net" minimal fixture. Pinning this
 	// guards against accidental rule changes (e.g. someone removing the asn
 	// special-case for net).
@@ -674,8 +674,8 @@ func TestGenerateIndexes(t *testing.T) {
 		// Independent expectation: the historically-pinned index set for the
 		// "net" minimal fixture, hand-derived from the rules in generateIndexes
 		// (asn special-case, status+updated always-on, FK fields, named field).
-		// Comparing against ExpectedIndexesFor here would be tautological —
-		// that helper is currently a thin wrapper around generateIndexes — so
+		// Comparing against ExpectedIndexesFor here would be tautological --
+		// that helper is currently a thin wrapper around generateIndexes -- so
 		// the literal is the only assertion that can actually catch drift.
 		want := []string{"asn", "name", "org_id", "status", "updated"}
 		if !slicesEqual(got, want) {
@@ -683,7 +683,7 @@ func TestGenerateIndexes(t *testing.T) {
 		}
 	})
 
-	// Sub-test 2: per-entity drive from schema/peeringdb.json — derivation
+	// Sub-test 2: per-entity drive from schema/peeringdb.json -- derivation
 	// proper. Asserts that every index emitted for every real entity refers to
 	// a field that actually exists, OR to one of the always-on schema fields
 	// (status, updated), OR to a documented apiPath-special case.
@@ -699,7 +699,7 @@ func TestGenerateIndexes(t *testing.T) {
 			t.Fatalf("unmarshalling %s: %v", schemaPath, err)
 		}
 		if len(sch.ObjectTypes) == 0 {
-			t.Fatal("schema/peeringdb.json contains no ObjectTypes — schema source missing or malformed")
+			t.Fatal("schema/peeringdb.json contains no ObjectTypes -- schema source missing or malformed")
 		}
 
 		// Always-on indexes that may not appear as fields in the schema JSON
@@ -722,7 +722,7 @@ func TestGenerateIndexes(t *testing.T) {
 				got := generateIndexes(apiPath, ot)
 
 				// Note: an `ExpectedIndexesFor(apiPath, ot)` round-trip would
-				// be tautological — that helper is a thin wrapper around
+				// be tautological -- that helper is a thin wrapper around
 				// generateIndexes (see main.go doc comment on
 				// ExpectedIndexesFor). The drift protection in this loop comes
 				// from the structural-sanity invariants below (every emitted
@@ -745,7 +745,7 @@ func TestGenerateIndexes(t *testing.T) {
 					if specials[idx] {
 						continue
 					}
-					t.Errorf("entity %q: index %q refers to no field in schema, is not always-on (status/updated), and is not a documented apiPath special-case — likely a typo or stale rule", apiPath, idx)
+					t.Errorf("entity %q: index %q refers to no field in schema, is not always-on (status/updated), and is not a documented apiPath special-case -- likely a typo or stale rule", apiPath, idx)
 				}
 
 				// Sort + dedup invariant: the result must be sorted ascending

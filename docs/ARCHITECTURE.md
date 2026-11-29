@@ -77,7 +77,8 @@ The sync data flow (one cycle per `PDBPLUS_SYNC_INTERVAL`, default `1h` unauthen
    Then it deletes up to 1000 rows that are older than the newest 3000 rows.
    It keeps the newest success row and the newest full success row.
    If the delete fails, the worker logs a WARN and the cycle continues.
-2. Phase A — fetch: the worker calls `www.peeringdb.com` for every object type using `internal/peeringdb/client.go`, staging all responses in an on-disk SQLite scratch database (`internal/sync/scratch.go`) — deliberately spilled to disk to keep heap under the sync memory gate.
+2. During Phase A, the worker fetches each object type from `www.peeringdb.com` through `internal/peeringdb/client.go`.
+   It stages responses in a SQLite scratch database to bound heap usage (`internal/sync/scratch.go`).
    The database is in `PDBPLUS_SCRATCH_DIR`, or in `os.TempDir()` when that is empty.
    On Fly.io it is on the primary volume, which is faster than the root file system.
    At scheduler start, the primary removes the scratch files that a crashed process left in a set `PDBPLUS_SCRATCH_DIR`.
@@ -86,7 +87,7 @@ The sync data flow (one cycle per `PDBPLUS_SYNC_INTERVAL`, default `1h` unauthen
    When a cycle cannot get the shared lock, it stages in `os.TempDir()`.
    It also stages in `os.TempDir()` when the directory has less than 512 MiB of free space, so the scratch file does not take the space that LiteFS needs on the primary volume.
 3. A memory guardrail (`PDBPLUS_SYNC_MEMORY_LIMIT`, default `400MB`) aborts the sync if `runtime.MemStats.HeapAlloc` exceeds the ceiling before the transaction opens.
-4. Phase B — apply: the worker opens a single ent transaction and upserts all rows (`internal/sync/upsert.go`), then commits.
+4. During Phase B, the worker upserts all rows in one ent transaction and commits it (`internal/sync/upsert.go`).
    Sync does not infer a tombstone from a row that a list response leaves out.
    A row carries `status="deleted"` when upstream's `?since` response said so, or when it is a live netixlan of a deleted network that upstream no longer has (see [Soft-delete tombstones](#soft-delete-tombstones)).
    An upstream tombstone is an ordinary upsert whose `status` column is `deleted`.
@@ -393,9 +394,9 @@ When the last attempt fails, the caller logs its usual failure line.
   The ETag watcher (`cmd/peeringdb-plus/etag.go`) updates it on every node (see [Middleware chain](#middleware-chain)).
 - **`pdbotel.SetupOutput`** (`internal/otel/provider.go`) -- Bundles the OTel shutdown function and `LoggerProvider` so the dual slog handler can bridge log records into the OTel pipeline.
 - **`chainConfig` / `buildMiddlewareChain`** (`cmd/peeringdb-plus/server.go`): Single construction point for the HTTP middleware stack; the wrap order is regression-locked by `TestMiddlewareChain_Order` in `middleware_chain_test.go`.
-- **`privfield.Redact`** (`internal/privfield/`) — Single source of truth for field-level redaction.
+- **`privfield.Redact`** (`internal/privfield/`) -- Single source of truth for field-level redaction.
   Every API serializer that exposes a gated field (e.g. `ixlan.ixf_ixp_member_list_url`) calls `Redact[T any](ctx, visible string, value T) (out T, omit bool)`; unstamped contexts fail-closed to `TierPublic`.
-- **`unifold.Fold`** (`internal/unifold/unifold.go`) — Diacritic-insensitive folding (NFKD + ligature map) used to populate the 16 `<field>_fold` shadow columns spread across 6 entity types.
+- **`unifold.Fold`** (`internal/unifold/unifold.go`) -- Diacritic-insensitive folding (NFKD + ligature map) used to populate the 16 `<field>_fold` shadow columns spread across 6 entity types.
   The pdbcompat filter layer routes `__contains` / `__startswith` predicates to these shadow columns for parity with upstream PeeringDB's `unidecode` behaviour.
 
 ## Directory structure rationale
@@ -489,7 +490,7 @@ Outermost first:
 
 1. **Recovery** (outer, `internal/middleware/recovery.go`): returns a 500 for a panic in MaxBytesBody, CORS or OTel HTTP.
 
-2. **MaxBytesBody** (`internal/middleware/maxbody.go`) — Caps non-gRPC request bodies at 1 MB (`maxRequestBodySize`).
+2. **MaxBytesBody** (`internal/middleware/maxbody.go`) -- Caps non-gRPC request bodies at 1 MB (`maxRequestBodySize`).
    ConnectRPC and gRPC paths are skipped via a hardcoded prefix list to preserve streaming.
 
 3. **CORS** (`internal/middleware/cors.go`) -- Configurable via `PDBPLUS_CORS_ORIGINS` (default `*`).
@@ -571,26 +572,26 @@ The wrap order is regression-locked by `TestMiddlewareChain_Order` in `cmd/peeri
 
 All six surfaces are mounted on the same mux in `cmd/peeringdb-plus/main.go` and read from the same ent client:
 
-- **Web UI — `/ui/*`** (`internal/web/`) — templ-rendered HTML + htmx (no JS build toolchain).
+- **Web UI -- `/ui/*`** (`internal/web/`) -- templ-rendered HTML + htmx (no JS build toolchain).
   Served by `(*Handler).dispatch` in `internal/web/handler.go`.
   `/static/*` serves bundled assets.
   `GET /` content-negotiates between terminal, browser, and JSON clients via `internal/web/termrender/`.
 
-- **GraphQL — `/graphql`** (`internal/graphql/`, `graph/`) — `GET` serves the GraphiQL playground; `POST` runs queries through the gqlgen handler produced by entgql.
+- **GraphQL -- `/graphql`** (`internal/graphql/`, `graph/`) -- `GET` serves the GraphiQL playground; `POST` runs queries through the gqlgen handler produced by entgql.
   Resolvers are in `graph/*.resolvers.go`; token, complexity and depth limits are applied in `pdbgql.NewHandler`.
   The hand-written `IxLan.ixfIxpMemberListURL` resolver routes through `privfield.Redact` so the field returns `null` for callers below the required tier.
 
-- **REST — `/rest/v1/*`** (`ent/rest/`) — OpenAPI-compliant handler generated by entrest.
+- **REST -- `/rest/v1/*`** (`ent/rest/`) -- OpenAPI-compliant handler generated by entrest.
   Read-only by default (`OperationRead` + `OperationList`).
   Error responses are rewritten into RFC 9457 Problem Details by `middleware.RESTError` (`internal/middleware/rest_error.go`).
   Inside it, `middleware.RESTFieldRedact` buffers every `/rest/v1/` response except `/rest/v1/openapi.json`, and deletes the gated IX LAN URL key wherever `privfield.Redact` returns `omit=true` (see [Privacy layer](#privacy-layer)).
 
-- **PeeringDB-compatible — `/api/*`** (`internal/pdbcompat/`) — Drop-in replacement for the PeeringDB API shape, including `depth` expansion, filter parameters, the canonical response envelope, and the response memory envelope (see § Response Memory Envelope below).
+- **PeeringDB-compatible -- `/api/*`** (`internal/pdbcompat/`) -- Drop-in replacement for the PeeringDB API shape, including `depth` expansion, filter parameters, the canonical response envelope, and the response memory envelope (see § Response Memory Envelope below).
   Uses a type registry (`internal/pdbcompat/registry.go`) to dispatch by object type.
   The root PK lookup (`internal/pdbcompat/depth.go`) admits live rows and pending campuses.
   Other pending rows and tombstones return 404 for both privacy tiers, matching the upstream read-permission gate for callers without UPDATE permission.
 
-- **ConnectRPC / gRPC — `/peeringdb.v1.*`** (`internal/grpcserver/`, `gen/peeringdb/v1/`) — All 13 entity types expose `Get`, `List`, and `Stream` RPCs.
+- **ConnectRPC / gRPC -- `/peeringdb.v1.*`** (`internal/grpcserver/`, `gen/peeringdb/v1/`) -- All 13 entity types expose `Get`, `List`, and `Stream` RPCs.
   `cmd/peeringdb-plus/main.go` registers each service with one `registerService` call and the otelconnect interceptor (`connectOTelOpts`: spans only, no `rpc.server.*` metrics).
   Server reflection (`grpcreflect.NewHandlerV1`/`V1Alpha`) and a health check are on the same mux, so both `grpcurl` and gRPC health clients work against the running server.
   The health checker (`newSyncHealthChecker`, `cmd/peeringdb-plus/grpc_health.go`) reads the sync worker state on each `Check` call.
@@ -598,7 +599,7 @@ All six surfaces are mounted on the same mux in `cmd/peeringdb-plus/main.go` and
   After that it returns `SERVING`.
   An unknown service name returns `NOT_FOUND`.
 
-- **MCP — `/mcp`** (`internal/mcpserver/`) — MCP 2026-07-28 sessionless requests and legacy handshakes over Streamable HTTP, with read-only tools, resources, and prompts.
+- **MCP -- `/mcp`** (`internal/mcpserver/`) -- MCP 2026-07-28 sessionless requests and legacy handshakes over Streamable HTTP, with read-only tools, resources, and prompts.
   It reuses the protocol-neutral services in `internal/catalog/`.
   `internal/agentdocs/` serves the installable skill, well-known discovery files, MCP server card, and `llms.txt`.
   Origin-specific files are generated per request so self-hosted deployments advertise their own origin.
@@ -643,11 +644,11 @@ The inversion is the non-obvious part: **the sync worker writes the full dataset
 
 The pieces:
 
-1. **Request context stamping** (`internal/privctx/` — `privctx.Tier`, `privctx.WithTier`, `privctx.TierFrom`).
+1. **Request context stamping** (`internal/privctx/` -- `privctx.Tier`, `privctx.WithTier`, `privctx.TierFrom`).
    A dedicated HTTP middleware (`internal/middleware/privacy_tier.go`) inspects the incoming request, reads `PDBPLUS_PUBLIC_TIER` from config, and stamps a `privctx.Tier` value on the request context.
    The middleware sits between Logging and Readiness in the chain, so every one of the six API surfaces inherits the tier via `r.Context()`.
 
-2. **Row-level — ent Privacy policy** (`entgo.io/ent/privacy`, feature `privacy` enabled in `ent/entc.go`).
+2. **Row-level -- ent Privacy policy** (`entgo.io/ent/privacy`, feature `privacy` enabled in `ent/entc.go`).
    The POC entity (`ent/schema/poc.go`, with `Policy()` in sibling file `ent/schema/poc_policy.go`) has a `Policy()` method whose query rule admits a row only when its `visible` value is in `privctx.Tier.AdmittedVisibilities()` for the context tier: `Public` for the Public tier, `Public` and `Users` for the Users tier.
    No tier admits `Private`, because upstream shows it only to members of the owning organization.
    A NULL `visible` counts as the column default, `Public`.
@@ -663,7 +664,7 @@ The pieces:
    `/rest/v1/networks?sort=pocs.count` returns 400, and the OpenAPI enum does not list the field.
    A new filter or sort that reads `pocs` in a subquery must apply `AdmittedVisibilities()`, or the API must not offer it.
 
-3. **Field-level — `privfield.Redact`** (`internal/privfield/`).
+3. **Field-level -- `privfield.Redact`** (`internal/privfield/`).
    `Redact[T any](ctx, visible string, value T) (out T, omit bool)` is the single source of truth for per-field redaction.
    It admits the same visibility values as the row policy (`privctx.Tier.AdmittedVisibilities()`), so the row gate and the field gate cannot disagree.
    Every API serializer that exposes a gated field calls `Redact`; unstamped contexts fail-closed to `TierPublic`.
@@ -703,7 +704,7 @@ The pieces:
    A WARN line (`public tier override active`) fires whenever `PDBPLUS_PUBLIC_TIER=users`.
    Read-path spans carry an OTel attribute `pdbplus.privacy.tier` with value `public` or `users`, usable as a Grafana dashboard filter.
 
-### Sync write vs anonymous read — sequence diagram
+### Sync write vs anonymous read -- sequence diagram
 
 ```mermaid
 sequenceDiagram
@@ -740,7 +741,7 @@ Field-level redaction is per-surface (each serializer calls `privfield.Redact` a
 Operator control surface:
 
 - `PDBPLUS_PEERINGDB_API_KEY` -- set to enable authenticated sync; absence is still supported (no `Users`-tier rows reach the DB, the filter is a no-op).
-- `PDBPLUS_PUBLIC_TIER=users` — elevate anonymous callers to Users-tier for private-instance deployments.
+- `PDBPLUS_PUBLIC_TIER=users` -- elevate anonymous callers to Users-tier for private-instance deployments.
   Logged with WARN at startup; `pdbplus.privacy.tier=users` on read spans.
 
 See [CONFIGURATION.md](./CONFIGURATION.md#privacy--tiers) and [DEPLOYMENT.md](./DEPLOYMENT.md#authenticated-peeringdb-sync-recommended) for the operator-facing rollout.
@@ -750,9 +751,10 @@ See [CONFIGURATION.md](./CONFIGURATION.md#privacy--tiers) and [DEPLOYMENT.md](./
 Sync uses soft-delete rather than hard-delete across all 13 entity types, with one exception: it deletes a `poc` tombstone after 30 days, as upstream does (see below).
 Tombstones (`status='deleted'`) come from upstream PeeringDB's explicit signal, with one derived exception (see [Netixlan cascade of deleted networks](#netixlan-cascade-of-deleted-networks)).
 The `?since=N` matrix returns the live rows and the `deleted` rows (per 2.83.0 `peeringdb_server/rest.py:719-750`).
-`internal/sync/upsert.go` lands the upstream-supplied status verbatim — a deleted row is just an ordinary upsert whose `status` column is `deleted`, carrying upstream's own `updated` timestamp.
+`internal/sync/upsert.go` lands the upstream-supplied status verbatim.
+A deleted row is just an ordinary upsert whose `status` column is `deleted`, carrying upstream's own `updated` timestamp.
 There is **no inference-by-absence**: rows missing from a partial response are left untouched, never tombstoned.
-The tombstones of rows that upstream deleted before the first sync come from the [history sweep](#history-sweep). (The earlier `markStaleDeleted*` family and `internal/sync/delete.go` were removed for exactly this reason — absence-based inference mis-classified rows omitted from partial responses and dropped children whose upstream-deleted parents had never been synced.)
+The tombstones of rows that upstream deleted before the first sync come from the [history sweep](#history-sweep). (The earlier `markStaleDeleted*` family and `internal/sync/delete.go` were removed because inferring deletion from absence misclassified rows omitted from partial responses and dropped children whose upstream-deleted parents had never been synced.)
 
 A deleted `poc` is stored without contact data.
 `upsertPocs` sets `name`, `phone`, `email` and `url` to `""` on a row with `status='deleted'` (`peeringdb.Poc.BlankDeletedContact`), whatever upstream sends.
@@ -1039,7 +1041,7 @@ These cases stay open:
 
 `internal/unifold` is the single source of truth for diacritic-insensitive folding.
 Sixteen `<field>_fold` shadow columns are spread across 6 entity types (`organization`, `network`, `facility`, `internetexchange`, `carrier`, `campus`), declared via the `foldMixin` in sibling files (`{type}_fold.go`).
-Each `_fold` column carries `entgql.Skip(SkipAll)` and `entrest.WithSkip(true)` annotations so the shadow never leaks onto GraphQL, REST, or proto wire surfaces — they are server-side plumbing only.
+Each `_fold` column carries `entgql.Skip(SkipAll)` and `entrest.WithSkip(true)` annotations so the shadow never leaks onto GraphQL, REST, or proto wire surfaces.
 
 The sync upsert path (`internal/sync/upsert.go`) chains `.Set<Field>Fold(unifold.Fold(x.<Field>))` setters as a trailing block on the create builder of each affected entity.
 An incremental upsert rewrites a row, and its `_fold` columns, only when the upstream `updated` value advanced.
@@ -1053,7 +1055,7 @@ When `folded == true`, `buildContains` and `buildStartsWith` route to `<field>_f
 Filter keys with `__` separators (e.g. `?org__name__contains=acme`) traverse from the requested entity to a related entity.
 Two paths resolve the target field:
 
-- **Path A (allowlist)** — `internal/pdbcompat/allowlist_gen.go`, regenerated by `cmd/pdb-compat-allowlist` from `schema.PrepareQueryAllows` declared in `ent/schema/pdb_allowlists.go`.
+- **Path A (allowlist)** -- `internal/pdbcompat/allowlist_gen.go`, regenerated by `cmd/pdb-compat-allowlist` from `schema.PrepareQueryAllows` declared in `ent/schema/pdb_allowlists.go`.
   A comment above each entry cites the upstream `peeringdb_server/serializers.py:<line>` that the entry derives from, usually `<Serializer>.prepare_query`, or `related_fields` / `queryable_relations` when the serializer has no `prepare_query` list.
   The citations are for audit.
 - **Path B (ent-edge introspection)** -- `internal/pdbcompat/introspect.go` walks codegen-time static maps (`LookupEdge` / `ResolveEdges` / `TargetFields`) instead of runtime `client.Schema.Tables` -- the `cmd/pdb-compat-allowlist` step emits the maps from the same schema source as Path A, avoiding init-order coupling.
@@ -1076,7 +1078,8 @@ Its filters rebuild the string that upstream stores, the values in choice-list o
 
 ## LiteFS primary/replica detection
 
-LiteFS uses an *inverted* lease file: the presence of `/litefs/.primary` indicates a *replica* (the file contains the primary's hostname), and its *absence* indicates the *primary* (`internal/litefs/primary.go` — `PrimaryFile` constant).
+LiteFS uses an *inverted* lease file: the presence of `/litefs/.primary` indicates a *replica* (the file contains the primary's hostname).
+If the file is absent, `IsPrimaryWithFallback` checks the mount and configured fallback as described below.
 
 `IsPrimaryWithFallback(path, envKey)` (`internal/litefs/primary.go`) checks four conditions in order:
 
@@ -1088,7 +1091,7 @@ LiteFS uses an *inverted* lease file: the presence of `/litefs/.primary` indicat
 
 Startup fails if `PDBPLUS_IS_PRIMARY` is set but does not parse as a boolean (`litefs.ValidateEnvFallback`).
 
-Primary status is checked *live* on every scheduler tick (`cmd/peeringdb-plus/main.go` — `isPrimaryFn`), so LiteFS-driven promotions and demotions take effect without a process restart.
+Primary status is checked *live* on every scheduler tick (`cmd/peeringdb-plus/main.go` -- `isPrimaryFn`), so LiteFS-driven promotions and demotions take effect without a process restart.
 The sync worker's scheduler also handles role transitions: promoted replicas begin running sync cycles, and demoted primaries stop.
 During a sync cycle the worker checks the role every second and cancels the cycle if the node is demoted.
 
@@ -1100,7 +1103,7 @@ LiteFS runs as a separate FUSE process whose mount point is inspected by the det
 
 ### Fleet topology
 
-The app runs under two Fly process groups — `primary` (2 machines, `lhr` and a lease standby in `fra`, `shared-cpu-2x`/512 MB, each with a persistent `litefs_data` volume) and `replica` (7 machines, other regions, `shared-cpu-1x`/256 MB, ephemeral rootfs).
+The app runs under two Fly process groups, `primary` (2 machines, `lhr` and a lease standby in `fra`, `shared-cpu-2x`/512 MB, each with a persistent `litefs_data` volume) and `replica` (7 machines, other regions, `shared-cpu-1x`/256 MB, ephemeral rootfs).
 The process group also selects the LiteFS lease candidates: `litefs.yml`'s `lease.candidate: ${FLY_PROCESS_GROUP == "primary"}` is the sole source of truth for "which machine may become primary", and `litefs.IsCandidate` mirrors it (`TestLiteFSConfigLease`).
 The process groups exist to scope `[[vm]]` sizing and `[[mounts]]` to the primary-only tier (per `fly.toml`'s `[[mounts]] processes = ["primary"]` constraint).
 Replicas cold-sync the SQLite DB from primary over LiteFS HTTP on boot; `/readyz` fail-closes during hydration so Fly Proxy excludes them until ready.
@@ -1112,7 +1115,7 @@ See `docs/DEPLOYMENT.md` § Asymmetric fleet for the operator runbook.
 OTel is set up once at startup in `internal/otel/provider.go` (`Setup`).
 Three signal providers are configured via the OpenTelemetry autoexport package, which reads standard `OTEL_*` env vars to select exporters (OTLP, stdout, none):
 
-- **`TracerProvider`** — Sampler is `sdktrace.ParentBased(NewPerRouteSampler(...))`.
+- **`TracerProvider`** -- Sampler is `sdktrace.ParentBased(NewPerRouteSampler(...))`.
   Per-route ratios live in `internal/otel/provider.go` (`defaultSamplerInput`) and the dispatch is in `internal/otel/sampler.go` (`perRouteSampler`); see the Sampling Matrix below.
   The known-app-route ratio honours `PDBPLUS_OTEL_SAMPLE_RATE` (default `1.0`).
   Unknown-path traces drop to 1% to limit the volume from scanners.
@@ -1140,8 +1143,8 @@ Per-route sampling is configured in `internal/otel/sampler.go` (`perRouteSampler
 | Route prefix | Ratio | Rationale |
 |--------------|-------|-----------|
 | `/.`, `/wp-` | 0.001 | Paths that scanners probe (`.env`, `.git/`, `.aws/`, `.kube/`, `.htpasswd`, `.npmrc`, `wp-admin`, `wp-login.php`). Also matches `/.well-known/`. |
-| `/healthz`, `/readyz`, `/grpc.health.v1.Health/` | 0.01 | Fly health probes — 1% sample is enough for liveness debugging without dominating Tempo volume. Before per-route sampling, `/healthz` was ~99% of HTTP trace volume. |
-| `/api/`, `/rest/v1/`, `/peeringdb.v1.`, `/graphql` | `PDBPLUS_OTEL_SAMPLE_RATE` (default 1.0) | Primary API surfaces — full sampling for debugging by default. The env var is the operator's incident-time dampener for known-app-route volume; it no longer drives the unknown-path floor. |
+| `/healthz`, `/readyz`, `/grpc.health.v1.Health/` | 0.01 | Fly health probes. A 1% sample suffices for liveness debugging without dominating Tempo volume. Before per-route sampling, `/healthz` was ~99% of HTTP trace volume. |
+| `/api/`, `/rest/v1/`, `/peeringdb.v1.`, `/graphql` | `PDBPLUS_OTEL_SAMPLE_RATE` (default 1.0) | API routes use full sampling by default. Adjust this variable to reduce trace volume during incidents. Unknown routes have a separate sampling floor. |
 | `/ui/` | 0.5 | Browser traffic; halved per the telemetry audit. |
 | `/static/`, `/favicon.ico` | 0.01 | Static assets; rare debugging value. |
 | (default: unknown paths, internal spans) | 0.01 | Deny-by-default for unknown URL paths (scanner protection, hardcoded). Internal spans without a `url.path` attribute also use it. To raise this floor, edit `defaultSamplerInput` in `internal/otel/provider.go`. |
@@ -1154,14 +1157,15 @@ The agent-skill files and the MCP server card under `/.well-known/` match the `/
 This prevents orphaned spans where a sampled-in parent calls a sampled-out endpoint.
 
 Longest-prefix-wins applies inside the sampler: future paths like `/api/auth/foo` would inherit the `/api/` ratio (1.0) by default, but adding a more-specific `/api/auth/` entry with a lower ratio would let that subpath drop independently.
-Boundary rule: prefixes that end in an alphanumeric character (e.g. `/api`) require `/` after them; prefixes that end in a non- alphanumeric character (e.g. `/peeringdb.v1.` or `/static/`) accept any next character — needed for ConnectRPC's dot-terminated package prefixes.
+Boundary rule: prefixes that end in an alphanumeric character (e.g. `/api`) require `/` after them; prefixes that end in a non-alphanumeric character (e.g. `/peeringdb.v1.` or `/static/`) accept any next character.
+ConnectRPC uses this rule for its dot-terminated package prefixes.
 
 Span batching uses the OTel SDK batch-processor defaults (5s schedule delay, 512 max export batch size): `internal/otel/provider.go` calls `sdktrace.WithBatcher(spanExporter)` without overriding either, so both remain operator-tunable via the standard `OTEL_BSP_SCHEDULE_DELAY` / `OTEL_BSP_MAX_EXPORT_BATCH_SIZE` autoexport env vars.
 
 - **`MeterProvider`** -- Exposes standard `http.server.*` metrics (from otelhttp) and custom sync metrics bound at package init in `internal/otel/metrics.go` (`BindInstruments`; instruments created before `SetMeterProvider` delegate to the real provider once main wires it):
-  - `pdbplus.sync.duration` (histogram) — buckets 1/5/10/30/60/120/300 seconds.
+  - `pdbplus.sync.duration` (histogram) -- buckets 1/5/10/30/60/120/300 seconds.
   - `pdbplus.sync.operations` (counter): attributes `status` (`success`, `failed`) and `mode` (`full`, `incremental`).
-  - `pdbplus.sync.type.objects` (counter) — per-type object counts.
+  - `pdbplus.sync.type.objects` (counter) -- per-type object counts.
     The worker adds the counts of a cycle only after its transaction commits.
     A cycle that rolls back adds nothing.
   - `pdbplus.sync.type.deleted` (counter): rows that sync marks deleted itself, by `type`.
@@ -1170,7 +1174,7 @@ Span batching uses the OTel SDK batch-processor defaults (5s schedule delay, 512
   - `pdbplus.sync.fk_backfill` (counter): FK backfill attempts by `result`.
   - `pdbplus.sync.lock_retries` (counter): retries of short primary writes after a SQLite lock error, by `op` (see [Lock-error retry of short writes](#lock-error-retry-of-short-writes)).
   - `pdbplus.peeringdb.requests` and `pdbplus.peeringdb.retries` (counters) and `pdbplus.peeringdb.rate_limit_wait_ms` (histogram): upstream calls.
-  - `pdbplus.role.transitions` (counter) — LiteFS promote/demote events.
+  - `pdbplus.role.transitions` (counter) -- LiteFS promote/demote events.
   - `pdbplus.csp.reports` (counter): CSP violation reports by `directive` (a known directive name, else `other`).
   - `pdbplus.build.info` (gauge, `InitBuildInfoGauge`): the value 1 with the attribute `service.version`, on every machine.
   - `pdbplus.data.type.count` (gauge, `InitObjectCountGauges`): object count per type, from an atomic cache that each successful sync updates, so no request runs a live `COUNT(*)`.
@@ -1191,7 +1195,7 @@ Span batching uses the OTel SDK batch-processor defaults (5s schedule delay, 512
   The ConnectRPC interceptor records no `rpc.server.*` metrics (`otelconnect.WithoutMetrics()`); `http.server.request.duration` covers ConnectRPC latency, with one `http.route` value per service.
 
   **Resource attributes.**
-  `internal/otel/provider.go` `buildResourceFiltered` emits the OTel resource via two filtered constructors — `buildResource` (full) for traces / logs, `buildMetricResource` (omits `service.instance.id` and `service.version`) for metrics.
+  `internal/otel/provider.go` `buildResourceFiltered` emits the OTel resource via two filtered constructors -- `buildResource` (full) for traces / logs, `buildMetricResource` (omits `service.instance.id` and `service.version`) for metrics.
   Grafana Cloud's hosted OTLP receiver only promotes a small allowlist of OTel semconv resource attrs to Prometheus labels (`service.*`, `cloud.*`, `host.*`, `k8s.*`); custom keys outside that allowlist are silently dropped on the metrics path:
 
   | Env var | Resource attr | semconv key | Metrics? | Traces / logs? |
@@ -1223,7 +1227,7 @@ Span batching uses the OTel SDK batch-processor defaults (5s schedule delay, 512
   The join needs one machine for each `service_namespace` and `cloud_region`, as in the current fleet (the metric series of two such machines would collide anyway, because the metric resource has no `service.instance.id`).
   `service.namespace` (2-cardinality: primary / replica) and `cloud.region` (8-cardinality) stay on metrics because they answer the operator's actual breakdown questions; the dashboard's `process_group` template variable depends on `service.namespace`.
 
-- **`LoggerProvider`** — The stdlib `log/slog` logger is wrapped in a *dual handler* (`pdbotel.NewDualLogger` in `internal/otel/logger.go`) that writes to stdout *and* bridges records into the OTel log pipeline simultaneously.
+- **`LoggerProvider`** -- The stdlib `log/slog` logger is wrapped in a *dual handler* (`pdbotel.NewDualLogger` in `internal/otel/logger.go`) that writes to stdout *and* bridges records into the OTel log pipeline simultaneously.
   Setting it as the default with `slog.SetDefault` means every `slog.Info/Warn/Error` call throughout the codebase emits both a human-readable stdout line and an OTel log record without per-call adaptation.
   The OTel branch is filtered by `PDBPLUS_LOG_LEVEL` (default `INFO`); the stdout handler stays at INFO independently.
 
@@ -1245,7 +1249,7 @@ The ceiling is enforced by a pre-flight `SELECT COUNT(*) × typical_row_bytes` h
 ```
 
 Operators tune via the `PDBPLUS_RESPONSE_MEMORY_LIMIT` env var (`docs/CONFIGURATION.md`).
-A unit suffix is mandatory (`KB`/`MB`/`GB`/`TB`); the literal value `0` disables the check (local development only — do NOT disable in prod).
+A unit suffix is mandatory (`KB`/`MB`/`GB`/`TB`); the literal value `0` disables the check (local development only).
 The default sits under the 256 MB replica cap with margin so the order under pressure is: 413 → dashboard alert → operator action, never OOM-kill.
 
 ### The three moving parts
@@ -1253,7 +1257,7 @@ The default sits under the 256 MB replica cap with margin so the order under pre
 | File | Responsibility |
 |---|---|
 | `internal/pdbcompat/stream.go` | Hand-rolled JSON token writer. `StreamListResponse(ctx, w, meta, rowsIter)` emits `{"meta":…,"data":[…]}` with per-row `json.Marshal` and periodic `http.Flusher.Flush()` (every 100 rows). No full-result `[]any` materialisation on the wire. |
-| `internal/pdbcompat/rowsize.go` | Hardcoded `map[string]RowSize{Depth0, Depth2}` calibrated from `bench_row_size_test.go` then doubled. Conservative by design — false-positive 413s are preferred over OOM. Recalibrated every major release; drift >20% triggers a refresh. |
+| `internal/pdbcompat/rowsize.go` | Hardcoded `map[string]RowSize{Depth0, Depth2}` calibrated from `bench_row_size_test.go` then doubled. The extra margin reduces the risk of an out-of-memory failure. Recalibrated every major release; drift >20% triggers a refresh. |
 | `internal/pdbcompat/budget.go` | `CheckBudget(count, entity, depth, budgetBytes) (BudgetExceeded, bool)` multiplies `count × TypicalRowBytes(entity, depth)`. Over-budget requests get 413 via `writeBudgetError` BEFORE the row data is fetched; the body carries `max_rows = budget / per_row` and `budget_bytes` so clients can re-slice their request. |
 
 ### Per-entity worst-case sizing
@@ -1318,24 +1322,29 @@ Every admitted request therefore also charges its estimate into a process-wide `
 Lists charge the `CheckBudget` figure directly.
 `?depth=` lists charge the largest-chunk estimate (`listDepthEstimate`, `internal/pdbcompat/detail_budget.go`), which uses the same `childSets` table as the detail estimate.
 The render factor `listDepthRenderFactor` (4) is measured by `TestListDepthRenderFactor`.
-Detail requests participate too: the flat 413 check bills only the typical expanded row, but at depth ≥ 2 the pool charge is count-based — child `COUNT(*)` × child Depth0 per embedded `_set` (`internal/pdbcompat/detail_budget.go`) — so a hub-organisation detail (thousands of embedded networks) cannot stack with other large responses.
+For detail requests, the 413 check uses the typical expanded row size.
+At depth 2 and above, the pool estimate also uses the count of each embedded `_set` multiplied by the child's depth-0 size (`internal/pdbcompat/detail_budget.go`).
+This accounts for detail responses with thousands of embedded networks.
 A detail request with filter keys checks the row first (one primary-key query); a filter miss returns `404` before the 413 check and charges nothing.
 
 ### Telemetry
 
-- **OTel span attribute** `pdbplus.response.heap_delta_bytes` — process `runtime.MemStats.HeapInuse` delta, sampled once at handler entry and once via `defer` at exit.
-  `ReadMemStats` stops the world briefly.
-  The contract permits two reads per request, at entry and deferred exit, and records one delta.
-  Never read it per row.
-  The sampler lives in `internal/pdbcompat/telemetry.go` (`memStatsHeapInuseBytes` + `recordResponseHeapDelta`) and is called via `defer` in `dispatch` right after the Registry lookup, covering both the list and detail paths, so every terminal path (200 success, 400 bad-id/filter-error, 404, 413 budget-exceeded, 500 query-error, 503 pool-exhausted) fires exactly once.
-  **Caveat:** `HeapInuse` is process-global, so under concurrent requests a single delta also reflects other in-flight requests' allocations and any intervening GC.
-  Treat it as process-heap churn observed in aggregate (p50/p95/p99), NOT as one request's allocation — per-request attribution would need per-goroutine heap accounting the Go runtime does not provide.
+- **OTel span attribute** `pdbplus.response.heap_delta_bytes` records the change in process-wide `runtime.MemStats.HeapInuse`.
+  After the registry lookup, `dispatch` samples the heap and defers the exit sample.
+  Both helpers, `memStatsHeapInuseBytes` and `recordResponseHeapDelta`, live in `internal/pdbcompat/telemetry.go`.
+  List and detail requests record one delta on success (200) and on errors (400, 404, 413, 500, and 503).
+  `ReadMemStats` briefly pauses execution, so the handler takes only those two samples.
+
+  Concurrent allocations and garbage collection affect both samples.
+  Use p50, p95, and p99 to track aggregate changes in process heap usage.
+
 - **Prometheus histogram** `pdbplus_response_heap_delta_bytes{endpoint,entity}` with buckets 512 B, 1 KiB, 4 KiB, 16 KiB, 64 KiB, 256 KiB, 1 MiB, 4 MiB, 16 MiB, 64 MiB, 256 MiB and 512 MiB.
   The 128 MiB default budget falls between the 64 MiB and 256 MiB boundaries.
   `endpoint` is the raw request path (`r.URL.Path`), so each detail ID adds a new label value.
   Bound at package init in `internal/otel/metrics.go`.
   Bytes is the canonical Prom unit.
   Grafana formats KiB / MiB at render time via the "bytes" field unit.
+
 - **Grafana**: panel id 36 (response heap delta, p50/p95/p99 by endpoint) at the bottom of the sustained-heap watch row in `deploy/grafana/dashboards/pdbplus-overview.json`.
   It is the companion to the sync-cycle peak heap/RSS panels.
   The top tier shows per-cycle peaks, and the bottom tier shows per-request deltas.

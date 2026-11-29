@@ -21,7 +21,7 @@ import (
 // TestConnectHandlerOpts_ReadMaxBytes verifies that the shared ConnectRPC
 // handler options cap inbound message size. The HTTP-level MaxBytesBody
 // middleware deliberately skips /peeringdb.v1.* paths (streaming), so
-// connect.WithReadMaxBytes is the ONLY body bound on these endpoints —
+// connect.WithReadMaxBytes is the ONLY body bound on these endpoints --
 // without it a single oversized (or gzip-bombed) unary POST buffers fully
 // in heap and can OOM a 256 MB replica.
 func TestConnectHandlerOpts_ReadMaxBytes(t *testing.T) {
@@ -47,7 +47,7 @@ func TestConnectHandlerOpts_ReadMaxBytes(t *testing.T) {
 
 	t.Run("OversizedBodyRejected", func(t *testing.T) {
 		t.Parallel()
-		// 2 MB body — double the 1 MB cap. Size is enforced before
+		// 2 MB body -- double the 1 MB cap. Size is enforced before
 		// unmarshalling, so the padding content never matters.
 		body := `{"pad":"` + strings.Repeat("a", 2<<20) + `"}`
 		resp, err := http.Post(listURL, "application/json", bytes.NewReader([]byte(body))) //nolint:noctx // test helper

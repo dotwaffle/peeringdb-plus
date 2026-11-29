@@ -79,7 +79,7 @@ func newTestServerWithTier(t testing.TB, c *ent.Client, tier privctx.Tier) *http
 }
 
 // httpGet does a GET against srv and returns (status, body). Transport
-// errors fail the test via t.Fatal — they indicate harness/server
+// errors fail the test via t.Fatal -- they indicate harness/server
 // breakage, not behavioural regression.
 func httpGet(t testing.TB, srv *httptest.Server, path string) (int, []byte) {
 	t.Helper()
@@ -151,7 +151,7 @@ func decodeDataArray(t testing.TB, body []byte) []map[string]any {
 }
 
 // extractIDs decodes data[].id as ints. Missing or non-numeric ids
-// fail the test — they indicate a broken serializer, which is itself
+// fail the test -- they indicate a broken serializer, which is itself
 // a regression worth catching.
 func extractIDs(t testing.TB, body []byte) []int {
 	t.Helper()

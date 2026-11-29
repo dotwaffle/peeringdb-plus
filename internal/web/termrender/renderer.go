@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"reflect"
 	"strings"
 
 	"github.com/charmbracelet/colorprofile"
@@ -65,17 +64,6 @@ func (r *Renderer) Write(w io.Writer, content string) error {
 // as Write.
 func (r *Renderer) Writef(w io.Writer, format string, args ...any) error {
 	return r.Write(w, fmt.Sprintf(format, args...))
-}
-
-// RenderPage renders a terminal page, dispatching to entity-specific renderers
-// via the registered function map. Falls back to a generic stub for unrecognized types.
-func (r *Renderer) RenderPage(w io.Writer, title string, data any) error {
-	if data != nil {
-		if fn, ok := renderers[reflect.TypeOf(data)]; ok {
-			return fn(data, w, r)
-		}
-	}
-	return r.renderStub(w, title)
 }
 
 // renderStub renders a placeholder for entity types not yet fully implemented.

@@ -85,7 +85,7 @@ var internetExchangeListFilters = []filterFn[pb.ListInternetExchangesRequest]{
 }
 
 // internetExchangeStreamFilters mirrors internetExchangeListFilters but omits
-// the id entry — Stream uses SinceID handled by generic.StreamEntities.
+// the id entry -- Stream uses SinceID handled by generic.StreamEntities.
 var internetExchangeStreamFilters = []filterFn[pb.StreamInternetExchangesRequest]{
 	validatingFilter("org_id",
 		func(r *pb.StreamInternetExchangesRequest) *int64 { return r.OrgId },

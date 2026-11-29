@@ -25,18 +25,18 @@ import (
 // across all child types per production observation 2026-04-26).
 //
 // Per-cycle dedup cache prevents repeat fetches for the same (type, id)
-// pair within one sync — if 200 child rows reference the same missing
+// pair within one sync -- if 200 child rows reference the same missing
 // parent, we issue exactly ONE backfill fetch and let the in-cache
 // short-circuit handle the next 199.
 //
 // Per-cycle cap (PDBPLUS_FK_BACKFILL_MAX_REQUESTS_PER_CYCLE, default 20)
 // prevents runaway upstream traffic when many distinct parents are
-// missing — cap-hit logs WARN with result=ratelimited and the remaining
+// missing -- cap-hit logs WARN with result=ratelimited and the remaining
 // child rows fall through to the legacy drop-and-record-orphan path.
 // Operators set the cap to 0 to disable backfill entirely (legacy
 // behavior); a non-zero cap is the steady-state default.
 
-// fkBackfillKey is the dedup-cache key — typeName + id pair, per-cycle scope.
+// fkBackfillKey is the dedup-cache key -- typeName + id pair, per-cycle scope.
 type fkBackfillKey struct {
 	Type string
 	ID   int
@@ -88,7 +88,7 @@ func (w *Worker) fkBackfillParent(ctx context.Context, tx *ent.Tx, childType, pa
 // HTTP request per ⌈len(ids)/100⌉ chunk via peeringdb.Client.FetchByIDs
 // and upserts the returned rows. Recursive grandparent backfill walks
 // each fetched row's own FKs, groups missing IDs per parent type, and
-// recursively calls fkBackfillBatch — so a chunk of 50 carrierfacs
+// recursively calls fkBackfillBatch -- so a chunk of 50 carrierfacs
 // missing 50 carriers each missing 50 distinct orgs collapses to
 // exactly 2 batched HTTP requests (carriers, then orgs), bounded by
 // the per-cycle dedup cache.
@@ -106,7 +106,7 @@ func (w *Worker) fkBackfillParent(ctx context.Context, tx *ent.Tx, childType, pa
 //     BEFORE the cap check (so previously-tried IDs do not re-consume
 //     cap budget).
 //   - Cap is per-HTTP-request (v1.18.5): fkBackfillRequestCount is
-//     bumped by ⌈len(idsToFetch)/peeringdb.FetchByIDsBatchSize⌉ — the
+//     bumped by ⌈len(idsToFetch)/peeringdb.FetchByIDsBatchSize⌉ -- the
 //     actual number of underlying HTTP requests this batch will issue
 //     through the rate-limited transport. SEMANTIC SHIFT from the
 //     earlier per-row cap, which was a weak circuit breaker once
@@ -114,7 +114,7 @@ func (w *Worker) fkBackfillParent(ctx context.Context, tx *ent.Tx, childType, pa
 //     bounds upstream HTTP traffic, which is the actual surface
 //     protected by upstream's API_THROTTLE_REPEATED_REQUEST and our
 //     local rate limiter. Default 20 requests/cycle (≈40s of upstream
-//     pressure at 30 req/min auth) — generous but firm.
+//     pressure at 30 req/min auth) -- generous but firm.
 //     The dashboard interpretation of fk_backfill{result=hit} does not
 //     change: still one hit per inserted row.
 //   - Deadline check fires WITHOUT issuing any HTTP request once
@@ -124,7 +124,7 @@ func (w *Worker) fkBackfillParent(ctx context.Context, tx *ent.Tx, childType, pa
 //
 // childType is the metric "type" attribute. Single-row callers and the
 // chunk pre-pass pass the originating child type ("net", "carrierfac",
-// …) — in the pre-pass every row in the chunk shares it. Only the
+// …) -- in the pre-pass every row in the chunk shares it. Only the
 // recursive grandparent path passes the "recursive" sentinel, because
 // no child row triggered that lookup.
 //
@@ -136,7 +136,7 @@ func (w *Worker) fkBackfillParent(ctx context.Context, tx *ent.Tx, childType, pa
 //
 // Returns the IDs successfully inserted by this call (NOT including
 // recursive grandparents). Callers who need a per-ID success answer
-// should re-check via fkHasParent / dbHasRecord — the wrapper above
+// should re-check via fkHasParent / dbHasRecord -- the wrapper above
 // does exactly that.
 func (w *Worker) fkBackfillBatch(ctx context.Context, tx *ent.Tx, parentType string, ids []int, childType string) []int {
 	if len(ids) == 0 {
@@ -200,7 +200,7 @@ func (w *Worker) fkBackfillBatch(ctx context.Context, tx *ent.Tx, parentType str
 		return nil
 	}
 
-	// 4. Mark all to-fetch IDs in tried BEFORE the HTTP — preserves the
+	// 4. Mark all to-fetch IDs in tried BEFORE the HTTP -- preserves the
 	//    dedup invariant even if the HTTP fails partway through.
 	for _, id := range idsToFetch {
 		w.fkBackfillTried[fkBackfillKey{Type: parentType, ID: id}] = struct{}{}
@@ -210,7 +210,7 @@ func (w *Worker) fkBackfillBatch(ctx context.Context, tx *ent.Tx, parentType str
 
 	// 5. ONE batched fetch per ⌈N/100⌉ chunk via the rate-limited
 	//    transport. Single-ID callers (the fkBackfillParent wrapper)
-	//    still issue exactly ONE HTTP request — no behavioural change
+	//    still issue exactly ONE HTTP request -- no behavioural change
 	//    for the legacy hot path.
 	raws, fetchErr := w.pdbClient.FetchByIDs(ctx, parentType, idsToFetch)
 	if fetchErr != nil {
@@ -267,7 +267,7 @@ func (w *Worker) fkBackfillBatch(ctx context.Context, tx *ent.Tx, parentType str
 
 	// Recurse one parent type at a time, sorted IDs for deterministic
 	// URL shape (test assertions on id__in= rely on stable ordering).
-	// childType="recursive" — the recursion is parent-driven, no child
+	// childType="recursive" -- the recursion is parent-driven, no child
 	// row triggered it; the sentinel keeps the metric's type label
 	// non-empty so dashboards don't render a blank series.
 	for _, gpType := range slices.Sorted(maps.Keys(gpMissing)) {
@@ -276,7 +276,7 @@ func (w *Worker) fkBackfillBatch(ctx context.Context, tx *ent.Tx, parentType str
 	}
 
 	// 7. Upsert each parent row; record per-row hit/error. Per-row
-	//    upsert failures do NOT abort the batch — one bad row should
+	//    upsert failures do NOT abort the batch -- one bad row should
 	//    not cascade-drop the rest of the chunk.
 	//
 	//    Before upserting, re-validate that every REQUIRED (non-null)
@@ -457,7 +457,7 @@ func (w *Worker) nullMissingOptionalFKs(ctx context.Context, tx *ent.Tx, typeNam
 // parentFKsOf decodes the upstream JSON for one row and returns the
 // list of (FK field, parent type, parent id) tuples for required FKs.
 // Returns nil for entity types with no parent FKs (e.g. org), or when
-// JSON decoding fails (caller proceeds without recursive backfill —
+// JSON decoding fails (caller proceeds without recursive backfill --
 // the parent upsert still happens via the existing path).
 func parentFKsOf(parentType string, raw []byte) []parentFKRef {
 	spec, ok := parentFKSpec[parentType]
@@ -523,8 +523,8 @@ func (w *Worker) firstMissingRequiredFK(ctx context.Context, tx *ent.Tx, parentT
 // prefetchMissingParents is the chunk-level pre-pass, called ONCE per
 // chunk from syncIncremental (via the prefetch hook) before the
 // per-type fkFilter closures fire. Given the chunk's required parent
-// FK references — produced by the per-type fkRefs accessors on the
-// typed decode, so no second JSON pass over the raw rows — it groups
+// FK references -- produced by the per-type fkRefs accessors on the
+// typed decode, so no second JSON pass over the raw rows -- it groups
 // missing-parent IDs per parent type and issues ONE batched
 // fkBackfillBatch call per parent type. So a chunk of 50 carrierfacs
 // missing 30 distinct carriers + 25 distinct facs collapses to
@@ -537,7 +537,7 @@ func (w *Worker) firstMissingRequiredFK(ctx context.Context, tx *ent.Tx, parentT
 // any parent already loaded by this pre-pass.
 //
 // Errors from individual fkBackfillBatch calls are logged inside the
-// batch path and do NOT abort the chunk — the legacy per-row path
+// batch path and do NOT abort the chunk -- the legacy per-row path
 // remains as a fallback for any IDs the pre-pass couldn't recover
 // (the dedup cache will short-circuit them after they've been
 // attempted).
@@ -556,7 +556,7 @@ func (w *Worker) prefetchMissingParents(ctx context.Context, tx *ent.Tx, chunkTy
 	// nullOptionalFK gates and skip the pre-pass entirely. Without this,
 	// every chunk with missing parents would flow into fkBackfillBatch,
 	// where a zero budget records every id as result="ratelimited" and
-	// emits a per-chunk "fk backfill cap reached" WARN — falsely
+	// emits a per-chunk "fk backfill cap reached" WARN -- falsely
 	// suggesting cap pressure when the operator deliberately turned
 	// backfill off.
 	if w.fkBackfillRequestCap <= 0 {
@@ -577,7 +577,7 @@ func (w *Worker) prefetchMissingParents(ctx context.Context, tx *ent.Tx, chunkTy
 		}
 		set[fk.ID] = struct{}{}
 	}
-	// Sequential per parent type — concurrent fetches would fight the
+	// Sequential per parent type -- concurrent fetches would fight the
 	// rate limiter and add zero throughput. Sorted parent-type
 	// iteration for deterministic call ordering (test assertions on
 	// recorded URL sequences depend on it).
@@ -585,7 +585,7 @@ func (w *Worker) prefetchMissingParents(ctx context.Context, tx *ent.Tx, chunkTy
 		ids := slices.Sorted(maps.Keys(missing[parentType]))
 		// Every row in the chunk is of chunkType, so the batched path
 		// carries the same metric "type" attribute as the per-row path.
-		// (This pre-pass handles most backfills since v1.18.5 — an empty
+		// (This pre-pass handles most backfills since v1.18.5 -- an empty
 		// label here made dashboards grouping by type show one unlabeled
 		// series absorbing the majority of activity.)
 		w.fkBackfillBatch(ctx, tx, parentType, ids, chunkType)

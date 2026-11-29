@@ -80,7 +80,7 @@ func TestFold_NoPanic(t *testing.T) {
 	}
 	for _, in := range inputs {
 		// Contract: Fold must not panic on any input. We do not assert
-		// the output value — see TestFold for behavioural cases.
+		// the output value, see TestFold for behavioural cases.
 		_ = Fold(in)
 	}
 }

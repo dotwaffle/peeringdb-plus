@@ -1,5 +1,5 @@
 // Cursor tests. Mirrors the structure of
-// initialcounts_test.go — both files exercise raw-SQL paths against the
+// initialcounts_test.go -- both files exercise raw-SQL paths against the
 // underlying *sql.DB outside ent.
 
 package sync
@@ -90,7 +90,7 @@ func TestEntityTablesMatchSchema(t *testing.T) {
 
 // TestEntityTablesCoverSyncSteps locks the closed-set invariant: every type
 // emitted by canonicalStepOrder has a row in entityTables. If a 14th type
-// is added, this fails fast in the same package — the analogue of
+// is added, this fails fast in the same package -- the analogue of
 // TestInitialObjectCounts_KeyParityWithSyncSteps for the cursor side.
 func TestEntityTablesCoverSyncSteps(t *testing.T) {
 	t.Parallel()

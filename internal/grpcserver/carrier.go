@@ -51,7 +51,7 @@ var carrierListFilters = []filterFn[pb.ListCarriersRequest]{
 		fieldEQString(carrier.FieldLogo)),
 }
 
-// carrierStreamFilters mirrors carrierListFilters but omits the id entry —
+// carrierStreamFilters mirrors carrierListFilters but omits the id entry --
 // Stream uses SinceID handled by generic.StreamEntities.
 var carrierStreamFilters = []filterFn[pb.StreamCarriersRequest]{
 	validatingFilter("org_id",

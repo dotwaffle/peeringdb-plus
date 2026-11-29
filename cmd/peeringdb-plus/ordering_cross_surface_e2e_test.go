@@ -1,4 +1,4 @@
-// Package main ordering_cross_surface_e2e_test.go —
+// Package main ordering_cross_surface_e2e_test.go --
 // cross-surface ordering + entrest override + nested _set
 // end-to-end verification.
 //
@@ -12,12 +12,12 @@
 //
 // Three top-level tests:
 //
-//   - TestOrdering_CrossSurface  — compound default + tie-break parity across entrest and ConnectRPC, id order on pdbcompat
-//   - TestEntrestDefaultOrder    — override contract (no sort = compound default; explicit ?sort= honoured)
-//   - TestEntrestNestedSetOrder  — nested eager-loaded edge arrays sort by (-updated)
+//   - TestOrdering_CrossSurface  -- compound default + tie-break parity across entrest and ConnectRPC, id order on pdbcompat
+//   - TestEntrestDefaultOrder    -- override contract (no sort = compound default; explicit ?sort= honoured)
+//   - TestEntrestNestedSetOrder  -- nested eager-loaded edge arrays sort by (-updated)
 //
 // The test boots ONLY the three list-capable surfaces (pdbcompat,
-// entrest, ConnectRPC) — /ui and /graphql are out-of-scope for the
+// entrest, ConnectRPC) -- /ui and /graphql are out-of-scope for the
 // ordering contract. The fixture deliberately avoids buildMiddlewareChain so
 // we don't pull in readiness/CSP/compression concerns that have
 // nothing to do with the ordering assertion.
@@ -72,13 +72,13 @@ func buildOrderingFixture(t *testing.T) *orderingFixture {
 
 	mux := http.NewServeMux()
 
-	// pdbcompat (/api/*) — Register binds all 13 types to /api/<type>.
-	// Budget=0 disables the pre-flight budget check — this test
+	// pdbcompat (/api/*) -- Register binds all 13 types to /api/<type>.
+	// Budget=0 disables the pre-flight budget check -- this test
 	// targets cross-surface ordering parity, not memory guardrails.
 	compatHandler := pdbcompat.NewHandler(client, 0)
 	compatHandler.Register(mux)
 
-	// entrest (/rest/v1/*). No middleware wrap needed here — the
+	// entrest (/rest/v1/*). No middleware wrap needed here -- the
 	// ordering assertion doesn't depend on CORS/error-shape/field-redact
 	// layers (those live above the sort, not below it).
 	restSrv, err := rest.NewServer(client, &rest.ServerConfig{BasePath: "/rest/v1"})
@@ -87,9 +87,9 @@ func buildOrderingFixture(t *testing.T) *orderingFixture {
 	}
 	mux.Handle("/rest/v1/", restSrv.Handler())
 
-	// ConnectRPC — only register the services this test exercises
+	// ConnectRPC -- only register the services this test exercises
 	// (NetworkService is sufficient for the cross-surface + override
-	// assertions; nested _set is checked via entrest only —
+	// assertions; nested _set is checked via entrest only --
 	// pdbcompat and grpcserver nested eager-loads are unaffected).
 	rpcServer := connect.NewServer()
 	peeringdbv1connect.RegisterNetworkServiceHandler(rpcServer, &grpcserver.NetworkService{Client: client, StreamTimeout: 30 * time.Second})
@@ -236,7 +236,7 @@ func idSliceEqual(a, b []int) bool {
 }
 
 // =============================================================================
-// TestOrdering_CrossSurface — compound default + tie-break parity across
+// TestOrdering_CrossSurface -- compound default + tie-break parity across
 // entrest and ConnectRPC for Network (the representative entity; the
 // compound ORDER BY is identical across all 13), plus the id order of
 // pdbcompat on the same seed.
@@ -248,7 +248,7 @@ func TestOrdering_CrossSurface(t *testing.T) {
 	base := time.Date(2026, 4, 19, 12, 0, 0, 0, time.UTC)
 
 	// ---------------------------------------------------------------
-	// Sub-test 1: compound default — 3 rows with distinct `updated`.
+	// Sub-test 1: compound default -- 3 rows with distinct `updated`.
 	// entrest and ConnectRPC must return the same (-updated) DESC
 	// order. pdbcompat returns id order.
 	// ---------------------------------------------------------------
@@ -280,7 +280,7 @@ func TestOrdering_CrossSurface(t *testing.T) {
 	})
 
 	// ---------------------------------------------------------------
-	// Sub-test 2: TieBreakCreated — 2 rows share `updated` but differ
+	// Sub-test 2: TieBreakCreated -- 2 rows share `updated` but differ
 	// by `created`. entrest and ConnectRPC must fall through to
 	// (-created). pdbcompat returns id order.
 	// ---------------------------------------------------------------
@@ -332,7 +332,7 @@ func TestOrdering_CrossSurface(t *testing.T) {
 	})
 
 	// ---------------------------------------------------------------
-	// Sub-test 3: TieBreakID — 2 rows share both `updated` and
+	// Sub-test 3: TieBreakID -- 2 rows share both `updated` and
 	// `created`. entrest and ConnectRPC must fall through to (-id).
 	// pdbcompat returns id order.
 	// ---------------------------------------------------------------
@@ -384,7 +384,7 @@ func TestOrdering_CrossSurface(t *testing.T) {
 }
 
 // =============================================================================
-// TestEntrestDefaultOrder — override contract. entrest under the
+// TestEntrestDefaultOrder -- override contract. entrest under the
 // compound-default template must:
 //   - default (no ?sort=) -> (-updated, -created, -id)
 //   - ?sort=id&order=asc  -> ascending id (override honoured)
@@ -432,7 +432,7 @@ func TestEntrestDefaultOrder(t *testing.T) {
 }
 
 // =============================================================================
-// TestEntrestNestedSetOrder — entrest's
+// TestEntrestNestedSetOrder -- entrest's
 // auto-eager-load calls applySorting<Type> on nested edge arrays, so
 // /rest/v1/networks responses MUST carry nested `edges.network_ix_lans`
 // arrays in (-updated) DESC order. This locks in the default-ordering
@@ -441,7 +441,7 @@ func TestEntrestDefaultOrder(t *testing.T) {
 //
 // Note on URL shape: entrest auto-eagerloads via schema annotations
 // (entrest.WithEagerLoad(true) on the Network.network_ix_lans edge at
-// ent/schema/network.go:202). There's no `?depth=N` param — nested
+// ent/schema/network.go:202). There's no `?depth=N` param -- nested
 // arrays are always present on /rest/v1/networks responses.
 // =============================================================================
 
@@ -560,7 +560,7 @@ func TestEntrestNestedSetOrder(t *testing.T) {
 		}
 
 		// Timestamp monotonicity check: updated must strictly descend.
-		// This is the invariant asserted at the contract level — ids
+		// This is the invariant asserted at the contract level -- ids
 		// happen to correlate because of how we seeded, but the real
 		// contract is "DESC by updated". Guard against a future seed
 		// refactor that breaks the id/updated correlation.

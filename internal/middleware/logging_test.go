@@ -121,7 +121,7 @@ func TestLogging_Attributes(t *testing.T) {
 }
 
 // TestLogging_QueryAttribute verifies the request query string is recorded on
-// the access log (as `query`) when present and omitted when absent — the fix
+// the access log (as `query`) when present and omitted when absent -- the fix
 // for /api traffic being uninspectable from url.path alone.
 func TestLogging_QueryAttribute(t *testing.T) {
 	t.Parallel()

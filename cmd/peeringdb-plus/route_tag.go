@@ -35,7 +35,7 @@ const syntheticUserAgentPrefix = "synthetic-monitoring-agent/"
 // middleware.PrivacyTier) calls r.WithContext(...) which creates a NEW
 // *http.Request struct (per net/http/request.go:368-376
 // `r2 := *r; r2.ctx = ctx`). The mux populates Pattern on that NEW r2,
-// not on otelhttp's local r — so otelhttp's NATIVE Pattern-read returns
+// not on otelhttp's local r -- so otelhttp's NATIVE Pattern-read returns
 // empty, and the labeler-add path here is the only source of http.route
 // in the metric attribute set on production-shaped chains. The shared
 // *Labeler pointer in ctx (installed via context.WithValue at

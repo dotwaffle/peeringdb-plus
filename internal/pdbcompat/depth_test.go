@@ -265,7 +265,7 @@ func TestDepth(t *testing.T) {
 	// `prefetch_related` (rest.py:774-777) to fire and embed every per-type
 	// `_set` collection plus the parent FK objects (`org` for net/fac/ix/
 	// carrier/campus). This is the canonical generalisation of commit
-	// 0d39654 — the IX `fac_set` fix at `?depth=2` — extended to fire on
+	// 0d39654 -- the IX `fac_set` fix at `?depth=2` -- extended to fire on
 	// every detail URL regardless of explicit depth.
 	t.Run("default_detail_uses_depth_two", func(t *testing.T) {
 		t.Parallel()
@@ -315,7 +315,7 @@ func TestDepth(t *testing.T) {
 		for _, setField := range []string{"net_set", "fac_set", "ix_set", "carrier_set", "campus_set"} {
 			val, ok := obj[setField]
 			if !ok {
-				t.Errorf("default detail (depth=2 implicit): %q missing — upstream embeds it on every bare detail URL", setField)
+				t.Errorf("default detail (depth=2 implicit): %q missing -- upstream embeds it on every bare detail URL", setField)
 				continue
 			}
 			arr, ok := val.([]any)
@@ -332,7 +332,7 @@ func TestDepth(t *testing.T) {
 	// default_detail_net_uses_depth_two extends the same upstream-parity
 	// invariant to the Network detail surface: bare /api/net/<id> must
 	// embed poc_set, netfac_set, netixlan_set, AND the expanded org
-	// object (the four keys this debug session was opened to fix —
+	// object (the four keys this debug session was opened to fix --
 	// observed missing on /api/net/15169 against the deployed mirror
 	// post-0d39654).
 	t.Run("default_detail_net_uses_depth_two", func(t *testing.T) {
@@ -368,7 +368,7 @@ func TestDepth(t *testing.T) {
 		for _, setField := range []string{"poc_set", "netfac_set", "netixlan_set"} {
 			val, ok := obj[setField]
 			if !ok {
-				t.Errorf("default detail net: %q missing — upstream embeds on bare URL", setField)
+				t.Errorf("default detail net: %q missing -- upstream embeds on bare URL", setField)
 				continue
 			}
 			if _, ok := val.([]any); !ok {
@@ -377,7 +377,7 @@ func TestDepth(t *testing.T) {
 		}
 		orgVal, ok := obj["org"]
 		if !ok {
-			t.Error("default detail net: expanded org missing — upstream embeds on bare URL")
+			t.Error("default detail net: expanded org missing -- upstream embeds on bare URL")
 		} else if orgObj, ok := orgVal.(map[string]any); !ok {
 			t.Error("default detail net: org is not an object")
 		} else if _, hasID := orgObj["id"]; !hasID {
@@ -735,8 +735,8 @@ func TestDepth(t *testing.T) {
 // TestDepth_DefaultExpansion_RemainingEntities extends depth=2 expansion-shape
 // coverage to the eight getters TestDepth's org/net/ix/netfac subtests don't
 // reach. Each getXWithDepth in depth.go has DISTINCT edge-loading code
-// (different WithX calls and _set keys), so a per-entity bug — a wrong edge,
-// a missing _set, an unexpanded FK — would otherwise go uncaught. Reuses
+// (different WithX calls and _set keys), so a per-entity bug -- a wrong edge,
+// a missing _set, an unexpanded FK -- would otherwise go uncaught. Reuses
 // setupDepthTestData, which seeds exactly one row of every type.
 func TestDepth_DefaultExpansion_RemainingEntities(t *testing.T) {
 	t.Parallel()
@@ -844,12 +844,12 @@ func TestDepth_DefaultExpansion_RemainingEntities(t *testing.T) {
 // TestDepth_UpstreamParityShape locks the depth=2 nested-serialization fixes
 // that bring single-object detail responses in line with upstream PeeringDB
 // (validated against live www.peeringdb.com/api payloads, 2026-06-04):
-//  1. nested reverse-set elements drop the parent back-reference FK — a
+//  1. nested reverse-set elements drop the parent back-reference FK -- a
 //     netixlan embedded under a net carries no net_id;
 //  2. an embedded FK object (the `org` on net/ix/fac/...) carries its own
 //     reverse relations as bare ID lists, not full objects;
 //  3. the Facility serializer does NOT embed netfac/ixfac/carrierfac reverse
-//     sets at depth=2 — it expands only its org and campus FK objects.
+//     sets at depth=2 -- it expands only its org and campus FK objects.
 func TestDepth_UpstreamParityShape(t *testing.T) {
 	t.Parallel()
 	_, mux := setupDepthTestData(t)
@@ -989,7 +989,7 @@ func TestDepth_UpstreamParityShape(t *testing.T) {
 	// nested_ix_under_ixlan_carries_id_list_sets: a singular FK object embedded
 	// one level down (the `ix` under an ixlan) carries its own reverse relations
 	// as bare ID lists, matching upstream's recursive depth budget. (Previously
-	// we stopped one level short and rendered it flat — fixed for parity.)
+	// we stopped one level short and rendered it flat -- fixed for parity.)
 	t.Run("nested_ix_under_ixlan_carries_id_list_sets", func(t *testing.T) {
 		t.Parallel()
 		obj := detail(t, mux, "ixlan", firstID(t, "ixlan"))
@@ -1019,7 +1019,7 @@ func TestDepth_UpstreamParityShape(t *testing.T) {
 // leaf/join entities: each singular FK object they embed (poc.net,
 // netixlan.{net,ixlan}, netfac.{net,fac}, ixfac.{ix,fac}, carrierfac.carrier,
 // ixpfx.ixlan) is rendered as a full object carrying its OWN reverse relations
-// as bare ID lists plus its own forward FK as a flat object — exactly as
+// as bare ID lists plus its own forward FK as a flat object -- exactly as
 // upstream's depth budget does (verified against live payloads 2026-06-08).
 // Previously these FK objects were rendered flat (no reverse sets), the
 // intentional v1.19.3 bounded divergence now removed for full parity.
@@ -1129,7 +1129,7 @@ func TestDepth_LeafSecondLevelParity(t *testing.T) {
 // TestDepth_IxLanNetSetParity locks the IXLan reverse-relation surface to
 // upstream. Upstream IXLanSerializer (2.83.0 serializers.py:4252-4257) exposes ONE
 // reverse collection: net_set = nested(NetworkSerializer, through="netixlan_set",
-// getter="network") — a list of flat Network objects reached through the
+// getter="network") -- a list of flat Network objects reached through the
 // netixlan join (one per active join row, no dedup). There is NO netixlan_set
 // on the ixlan surface. We previously exposed the raw netixlan join rows under
 // netixlan_set and omitted net_set entirely (verified against live payloads).
@@ -1418,7 +1418,7 @@ func TestDepth_DepthOne(t *testing.T) {
 				t.Errorf("org depth=1: %s must be an ID list (got %T / objects)", sk, d1[sk])
 			}
 		}
-		// depth=2 keeps full objects — proves depth=1 != depth=2.
+		// depth=2 keeps full objects -- proves depth=1 != depth=2.
 		if arr, _ := d2["net_set"].([]any); len(arr) > 0 {
 			if _, isObj := arr[0].(map[string]any); !isObj {
 				t.Error("org depth=2 net_set must be full objects (regression: depth=1 and depth=2 collapsed)")
@@ -1454,7 +1454,7 @@ func TestDepth_DepthOne(t *testing.T) {
 		if _, has := net["poc_set"]; has {
 			t.Error("netixlan depth=1: net must be FLAT (no poc_set at depth=1)")
 		}
-		// depth=2 DOES carry the set — proves the levels differ.
+		// depth=2 DOES carry the set -- proves the levels differ.
 		d2 := get(t, "netixlan", id, "?depth=2")
 		if d2net, _ := d2["net"].(map[string]any); d2net != nil {
 			if _, has := d2net["poc_set"]; !has {
@@ -1500,7 +1500,7 @@ func TestDepth_DepthOne(t *testing.T) {
 
 // TestDepth_FacCampusNullParity locks upstream's FacilitySerializer.campus
 // behaviour: campus is a related field (2.83.0 serializers.py:1963, related_fields
-// 2087, list_exclude 2089) — absent on the bare/list row but present at detail
+// 2087, list_exclude 2089) -- absent on the bare/list row but present at detail
 // depth, emitting `campus: null` for a campus-less facility rather than omitting
 // the key. Verified against live www.peeringdb.com payloads (up_fac_d1 carries
 // campus; a carrierfac's campus-less fac carries campus:null).

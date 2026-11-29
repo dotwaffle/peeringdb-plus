@@ -311,27 +311,32 @@ The production fleet has 9 machines: the `primary` group in `lhr` and `fra`, and
 `fly.toml` does not.
 The `PdbPlusFleetMachineCountLow` alert expects this fleet.
 
-**Scratch directory on the volume:** `fly.toml` sets `PDBPLUS_SCRATCH_DIR=/var/lib/litefs/scratch`.
-Each sync cycle on the lease holder stages the fetched rows in a scratch SQLite file in this directory.
-A full cycle writes about 100 MB there.
-Fly.io limits the root file system to 2000 IOPS and 8 MiB/s.
-A volume has higher limits, for example 4000 IOPS and 16 MiB/s on a `shared-cpu-1x` VM.
-`/var/lib/litefs` is also the LiteFS data directory (`data.dir` in `litefs.yml`).
-LiteFS 0.5 uses only `dbs/`, `clusterid`, and `id` in that directory, so it does not read or remove the scratch files.
-The directory is outside the `/litefs` FUSE mount, so LiteFS does not replicate the scratch files.
-A crashed process leaves its scratch file, so the primary removes stale scratch files at scheduler start, or in its first cycle when the start sweep did not run.
-The sweep needs an exclusive `flock` lock on `.pdbplus-scratch.lock` in the directory.
-Each process that stages a cycle there holds a shared lock, so the sweep never removes the live file of another process.
-LiteFS writes the database to the same volume, and Fly.io extends the volume only when it is 80 percent full.
-Before each cycle, the worker checks that the directory has at least 512 MiB of free space.
-With less free space, the cycle stages in `/tmp` on the root file system, and the worker logs the WARN `scratch dir low on free space, staging in the temp dir`.
-On the 1 GB volume, the check fails at about 45 percent use.
-Auto-extend acts only at 80 percent use, so it does not stop the fallback.
-When the WARN repeats, extend the volume with `fly volumes extend`.
-The gauge `pdbplus_scratch_free_bytes` shows the free space, and the alert `PdbPlusPrimaryVolumeLow` fires after 30 minutes below 512 MiB.
-The span attribute `pdbplus.sync.scratch_dir` names the directory that the cycle used.
-The `[env]` block applies to both groups.
-Replicas are not lease candidates, so they never run the sync worker.
+Before each sync, the worker checks for 512 MiB of free space in the scratch directory.
+Below that threshold, it stages the cycle in `/tmp` and logs the warning `scratch dir low on free space, staging in the temp dir`.
+If the warning repeats, extend the volume with `fly volumes extend`.
+On a 1 GB volume, the worker switches to `/tmp` at about 45 percent usage.
+Fly auto-extend starts at 80 percent usage.
+
+Check `pdbplus_scratch_free_bytes` for available space.
+The `PdbPlusPrimaryVolumeLow` alert fires after 30 minutes below 512 MiB.
+The `pdbplus.sync.scratch_dir` span attribute records the directory used for the cycle.
+
+`fly.toml` sets `PDBPLUS_SCRATCH_DIR=/var/lib/litefs/scratch` for both process groups.
+The `replica` group cannot acquire the lease.
+Only the lease holder stages rows.
+A full cycle stages about 100 MB in a scratch SQLite file.
+Fly limits the root file system to 2000 IOPS and 8 MiB/s.
+A volume on a `shared-cpu-1x` VM supports 4000 IOPS and 16 MiB/s.
+
+LiteFS uses the same volume for its database.
+In its data directory, `/var/lib/litefs`, LiteFS 0.5 manages only `dbs/`, `clusterid`, and `id`.
+It leaves the scratch directory alone.
+Scratch files are outside the `/litefs` FUSE mount and do not replicate.
+
+The primary removes scratch files left by a crash when the scheduler starts.
+If the startup sweep did not run, the first cycle performs it.
+Each process staging a cycle holds a shared lock on `.pdbplus-scratch.lock`.
+The sweep requires an exclusive lock, which protects other processes' active files.
 
 **Volume-only-on-primary contract:** `[[mounts]]` in `fly.toml` is scoped to `processes = ["primary"]`.
 Only the two machines of the `primary` group have a volume.
@@ -489,7 +494,13 @@ Runtime health:
 
 ### Sync memory watch
 
-Every sync cycle, the worker tracks the per-cycle `runtime.MemStats.HeapInuse` high-water mark (sampled after the Phase A fetch and after each type's Phase B upsert, *before* the forced GC that follows a type of 1000 or more rows reclaims the spike) and reads (on Linux) `/proc/self/status` VmHWM, attaches both as OTel span attrs (`pdbplus.sync.peak_heap_bytes`, `pdbplus.sync.peak_rss_bytes`) on the `sync-full` / `sync-incremental` span, and fires `slog.Warn("heap threshold crossed", ...)` when either breaches its configured threshold.
+The worker samples `runtime.MemStats.HeapInuse` after the Phase A fetch and after each type's Phase B upsert.
+For types with at least 1000 rows, it samples before forcing garbage collection.
+On Linux it also reads peak RSS (`VmHWM`) from `/proc/self/status`.
+
+The `sync-full` and `sync-incremental` spans record the peaks as `pdbplus.sync.peak_heap_bytes` and `pdbplus.sync.peak_rss_bytes`.
+If either value exceeds its configured threshold, the worker logs the warning `heap threshold crossed`.
+
 Both values are per-cycle: the worker resets the heap peak at the start of each cycle, and resets VmHWM by writing `5` to `/proc/self/clear_refs`.
 The RSS peak includes the API-serving load during the cycle.
 When the reset fails, the worker logs `failed to reset peak RSS, peak_rss_bytes is the process peak` once, and VmHWM stays the peak since the process started.

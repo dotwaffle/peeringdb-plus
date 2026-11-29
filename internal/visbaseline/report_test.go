@@ -14,7 +14,7 @@ import (
 // fixedTime is the deterministic GeneratedAt stamp used across golden tests.
 var fixedTime = time.Date(2026, 4, 16, 12, 34, 56, 0, time.UTC)
 
-// buildEmptyReport builds a zero-delta Report for the "poc" type — used by
+// buildEmptyReport builds a zero-delta Report for the "poc" type -- used by
 // the golden-empty tests.
 func buildEmptyReport() Report {
 	return Report{
@@ -187,7 +187,7 @@ func TestWriteMarkdownColumnsRequired(t *testing.T) {
 }
 
 func TestWriteMarkdownNoRawValues(t *testing.T) {
-	// The Report itself carries no raw values — but as a belt-and-braces
+	// The Report itself carries no raw values -- but as a belt-and-braces
 	// check, synthesise a Report whose FieldDelta names look like PII and
 	// confirm the emitter never constructs the leaked string.
 	rep := Report{
@@ -309,7 +309,7 @@ func TestWriteJSONGoldenSimple(t *testing.T) {
 }
 
 func TestWriteMarkdownSortsFieldsAlpha(t *testing.T) {
-	// Give a Report with deliberately unsorted fields — the builder in Diff
+	// Give a Report with deliberately unsorted fields -- the builder in Diff
 	// sorts them, but this asserts the emitter does not reorder back.
 	rep := Report{
 		SchemaVersion: ReportSchemaVersion,

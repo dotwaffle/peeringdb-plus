@@ -66,7 +66,7 @@ func TestOpen_Pragmas(t *testing.T) {
 }
 
 // TestOpen_TracedSQL verifies the otelsql-wrapped path (traceSQL=true) opens a
-// working handle — the instrumentation is transparent to query execution.
+// working handle -- the instrumentation is transparent to query execution.
 // (Span emission is exercised live with PDBPLUS_OTEL_SQL=1, not here, to avoid
 // mutating the global TracerProvider from a parallel test.)
 func TestOpen_TracedSQL(t *testing.T) {

@@ -22,7 +22,7 @@ import (
 
 // TestSync_IncrementalNoCursorFallsBackToBareList asserts that
 // incremental sync with no prior cursor (fresh DB) falls through to the
-// bare /api/<type> path — NOT the v1.18.2 ?since=1 bootstrap that
+// bare /api/<type> path -- NOT the v1.18.2 ?since=1 bootstrap that
 // tripped upstream's API_THROTTLE_REPEATED_REQUEST throttle and was
 // reverted in v1.18.3. Historical-delete capture is deferred to a
 // proper multi-cycle bootstrap design (v1.19+); the FK backfill catches
@@ -67,7 +67,7 @@ func TestSync_IncrementalNoCursorFallsBackToBareList(t *testing.T) {
 
 	captured := *urls.Load()
 	if len(captured) == 0 {
-		t.Fatal("no URLs captured — sync didn't hit the test server")
+		t.Fatal("no URLs captured -- sync didn't hit the test server")
 	}
 	// No URL may contain since= when the cursor is zero and the snapshot
 	// is empty (v1.18.3 contract).
@@ -139,7 +139,7 @@ func tombstoneTestOrgRow(id int, status string, updated time.Time) map[string]an
 // tombstoneTestServer stubs upstream for the tombstone-window tests: the
 // bare /api/org list returns only the status='ok' org 1 (upstream filters
 // bare lists to ok rows), and /api/org?since= returns the window's
-// deletion event for org 2 — or a 500 when failSince is set.
+// deletion event for org 2 -- or a 500 when failSince is set.
 func tombstoneTestServer(sawSince *atomic.Bool, failSince bool, deletedAt time.Time) *httptest.Server {
 	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		typeName := strings.TrimPrefix(r.URL.Path, "/api/")
@@ -185,7 +185,7 @@ func seedTombstoneTestOrgs(t *testing.T, client *ent.Client, updated time.Time) 
 // ?since= fetch on top of the bare snapshot and lands the window's
 // tombstones. Bare lists carry only status='ok' rows (upstream filters
 // them), and committing the snapshot advances the derived MAX(updated)
-// cursor past the pre-cycle window — so without this fetch, upstream
+// cursor past the pre-cycle window -- so without this fetch, upstream
 // deletes occurring between the last incremental cycle and a forced-full
 // cycle (default: daily) were permanently lost (2026-06-10 audit).
 func TestSync_FullModeFetchesTombstoneWindow(t *testing.T) {
@@ -235,7 +235,7 @@ func TestSync_FullModeFetchesTombstoneWindow(t *testing.T) {
 
 // TestSync_FullModeTombstoneWindowFailureFailsCycle asserts the fail-loud
 // contract: when the tombstone-window fetch fails, the cycle must fail
-// rather than commit the snapshot — committing would advance the derived
+// rather than commit the snapshot -- committing would advance the derived
 // cursor past deletes that were never seen, making the loss permanent.
 func TestSync_FullModeTombstoneWindowFailureFailsCycle(t *testing.T) {
 	t.Parallel()

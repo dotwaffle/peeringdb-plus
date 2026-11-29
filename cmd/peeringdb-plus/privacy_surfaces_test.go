@@ -1,4 +1,4 @@
-// Package main privacy_surfaces_test.go — per-surface privacy
+// Package main privacy_surfaces_test.go -- per-surface privacy
 // list-count regression tests against the canonical seed.Full fixture.
 //
 // This test is complementary to
@@ -11,18 +11,18 @@
 //
 // Coverage (one sub-test per surface × scenario):
 //
-//   - pdbcompat /api/poc        — list count (exactly 1 row, id=500, visible="Public")
-//   - pdbcompat /api/poc/9000   — detail returns 404
-//   - entrest /rest/v1/pocs     — list count (exactly 1 row, id=500)
-//   - entrest /rest/v1/pocs/9000 — detail returns 404
-//   - GraphQL pocs(first: 10)   — totalCount == 1, single node id "500"
-//   - ConnectRPC ListPocs       — len(resp.Pocs) == 1, id == 500
-//   - ConnectRPC GetPoc(9000)   — connect.CodeNotFound
-//   - /ui/asn/13335             — rendered HTML does not contain Users POC name/email
-//   - /ui/fragment/net/10/contacts — rendered HTML does not contain Users POC name/email
+//   - pdbcompat /api/poc        -- list count (exactly 1 row, id=500, visible="Public")
+//   - pdbcompat /api/poc/9000   -- detail returns 404
+//   - entrest /rest/v1/pocs     -- list count (exactly 1 row, id=500)
+//   - entrest /rest/v1/pocs/9000 -- detail returns 404
+//   - GraphQL pocs(first: 10)   -- totalCount == 1, single node id "500"
+//   - ConnectRPC ListPocs       -- len(resp.Pocs) == 1, id == 500
+//   - ConnectRPC GetPoc(9000)   -- connect.CodeNotFound
+//   - /ui/asn/13335             -- rendered HTML does not contain Users POC name/email
+//   - /ui/fragment/net/10/contacts -- rendered HTML does not contain Users POC name/email
 //
 // All requests go through buildMiddlewareChain (the real production
-// middleware chain) via httptest.NewServer — direct handler invocation
+// middleware chain) via httptest.NewServer -- direct handler invocation
 // via httptest.NewRecorder is explicitly avoided because it
 // bypasses the privacy-tier middleware.
 package main
@@ -49,7 +49,6 @@ import (
 
 	"github.com/dotwaffle/peeringdb-plus/ent"
 	"github.com/dotwaffle/peeringdb-plus/ent/enttest"
-	"github.com/dotwaffle/peeringdb-plus/ent/rest"
 	pbv1 "github.com/dotwaffle/peeringdb-plus/gen/peeringdb/v1"
 	"github.com/dotwaffle/peeringdb-plus/gen/peeringdb/v1/peeringdbv1connect"
 	"github.com/dotwaffle/peeringdb-plus/graph"
@@ -79,14 +78,14 @@ type surfacesFixture struct {
 // buildPrivacySurfacesFixture wires the 5-surface mux (GraphQL, entrest,
 // pdbcompat, /ui/, ConnectRPC PocService) around a seed.Full-populated
 // ent client, then wraps the mux in buildMiddlewareChain with
-// DefaultTier=TierPublic — this is what an anonymous caller sees in
+// DefaultTier=TierPublic -- this is what an anonymous caller sees in
 // production. The fixture pattern mirrors buildE2EFixture
 // (e2e_privacy_test.go) but swaps the ephemeral 1-POC seed for seed.Full
 // so list-count assertions run against the canonical mixed-visibility
 // corpus (1 Public POC + 2 Users POCs).
 //
 // Duplicating ~80 lines rather than refactoring buildE2EFixture into a
-// parameterised helper was intentional per the plan — a cross-test
+// parameterised helper was intentional per the plan -- a cross-test
 // refactor would couple the two test files, and this test's fixture
 // shape (seed.Full instead of a hand-rolled org/net/poc triple) differs
 // enough that a shared helper would need an options pattern for limited
@@ -126,24 +125,20 @@ func buildPrivacySurfacesFixture(t *testing.T) *surfacesFixture {
 	// easy to diff.
 	mux := http.NewServeMux()
 
-	// GraphQL (POST /graphql). Only POST — the GET playground is not
+	// GraphQL (POST /graphql). Only POST -- the GET playground is not
 	// exercised here.
 	resolver := graph.NewResolver(client, rawDB)
 	gqlHandler := pdbgql.NewHandler(resolver)
 	mux.Handle("POST /graphql", gqlHandler)
 
-	// entrest (/rest/v1/). Wrap with the same middleware.RESTError +
-	// middleware.RESTFieldRedact pair as production main.go so response
-	// shapes match the wire (CORS comes from the outer chain only, as in
-	// production).
-	restSrv, err := rest.NewServer(client, &rest.ServerConfig{BasePath: "/rest/v1"})
+	restHandler, err := newRESTHandler(client)
 	if err != nil {
-		t.Fatalf("create REST server: %v", err)
+		t.Fatalf("create REST handler: %v", err)
 	}
-	mux.Handle("/rest/v1/", middleware.RESTError(middleware.RESTFieldRedact(restSrv.Handler())))
+	mux.Handle("/rest/v1/", restHandler)
 
 	// pdbcompat (/api/…).
-	// Budget=0 disables the pre-flight budget check — this test
+	// Budget=0 disables the pre-flight budget check -- this test
 	// targets privacy-surface leak regression, not memory guardrails.
 	compatHandler := pdbcompat.NewHandler(client, 0)
 	compatHandler.Register(mux)
@@ -152,7 +147,7 @@ func buildPrivacySurfacesFixture(t *testing.T) *surfacesFixture {
 	webHandler := web.NewHandler(web.NewHandlerInput{Client: client, DB: rawDB})
 	webHandler.Register(mux)
 
-	// ConnectRPC PocService. Only the Poc service — the scope here
+	// ConnectRPC PocService. Only the Poc service -- the scope here
 	// is POCs; bringing up the other 12 services would pad setup without
 	// adding coverage.
 	otelInterceptor, err := otelconnect.NewServerInterceptor(connectOTelOpts()...)
@@ -242,7 +237,7 @@ func surfacesPostJSON(t *testing.T, url, jsonBody string) ([]byte, int) {
 
 // snipBody returns up to 1 KB of a response body, with an ellipsis
 // marker if truncated. Used in failure messages so privacy regressions
-// aren't silent — a "wrong count" is easy to debug when the actual rows
+// aren't silent -- a "wrong count" is easy to debug when the actual rows
 // are in the error output.
 func snipBody(body []byte) string {
 	const limit = 1024
@@ -482,7 +477,7 @@ func TestPrivacySurfaces(t *testing.T) {
 	// Surface 5: /ui/
 	//
 	// The /ui/asn/{asn} page renders the network detail and includes a
-	// POC count (not full POC content — see internal/web/query_network.go).
+	// POC count (not full POC content, see internal/web/query_network.go).
 	// Asserting name/email absence on that page is trivially satisfied
 	// because the template never includes those fields. We also exercise
 	// /ui/fragment/net/{netID}/contacts, which IS where POC rows render,
@@ -495,7 +490,7 @@ func TestPrivacySurfaces(t *testing.T) {
 		if status != http.StatusOK {
 			t.Fatalf("GET %s: status=%d, want 200; body=%s", url, status, snipBody(body))
 		}
-		// Sanity: the network name must be present — otherwise the
+		// Sanity: the network name must be present -- otherwise the
 		// wrong page rendered and the "no Users POC leak" assertion is
 		// meaningless.
 		if !strings.Contains(string(body), fix.seed.Network.Name) {
@@ -532,7 +527,7 @@ func TestPrivacySurfaces(t *testing.T) {
 			t.Fatalf("Users POC email %q leaked into /ui/ contacts fragment HTML on network %d",
 				usersPocEmail, networkID)
 		}
-		// Also cover r.UsersPoc2 (different network) — it should never
+		// Also cover r.UsersPoc2 (different network) -- it should never
 		// appear on r.Network's fragment regardless of privacy state.
 		if strings.Contains(string(body), usersPoc2Name) {
 			t.Fatalf("Cross-network Users POC2 name %q leaked into /ui/ contacts fragment for network %d",

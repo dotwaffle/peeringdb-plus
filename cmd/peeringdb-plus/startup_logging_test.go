@@ -13,7 +13,7 @@ import (
 // captureHandler records every slog.Record the logger receives. It exists as
 // a per-package shim because the logger type crosses package boundaries, so
 // each test package maintains its own handler (mirrors the pattern in
-// internal/middleware/logging_test.go). Safe for parallel use — Handle takes
+// internal/middleware/logging_test.go). Safe for parallel use -- Handle takes
 // the mutex.
 type captureHandler struct {
 	mu      sync.Mutex

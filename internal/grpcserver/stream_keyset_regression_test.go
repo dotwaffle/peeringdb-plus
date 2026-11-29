@@ -16,7 +16,7 @@ import (
 // the keyset cursor formerly carried only (updated, id). Within an equal-
 // `updated` group ordered by `created` DESC, resuming on id alone at a batch
 // boundary silently DROPS rows whose `created` is older but whose id is higher
-// than the boundary row — and can duplicate others.
+// than the boundary row -- and can duplicate others.
 //
 // The seed below makes `created` and `id` disagree: every row shares one
 // `updated` timestamp, but `created` decreases as `id` increases (id=1 is the
@@ -25,7 +25,7 @@ import (
 // tiebreaker that the two-key cursor resumed on points the opposite way, so a
 // boundary-straddling group exposed the drop.
 //
-// streamBatchSize is a hard const (500), so the test seeds 1001 rows — enough
+// streamBatchSize is a hard const (500), so the test seeds 1001 rows -- enough
 // that the single equal-`updated` group straddles two batch boundaries. The
 // stream MUST return all 1001 rows exactly once in id-ascending order.
 //
@@ -41,7 +41,7 @@ func TestStreamKeysetCarriesCreated(t *testing.T) {
 	// One shared `updated` so the whole table is a single equal-updated group,
 	// forcing the (-created, -id) secondary keys to drive the order. `created`
 	// strictly decreases as id increases, so created-DESC == id-ASC and the
-	// id-DESC tiebreaker disagrees — the exact shape that drops rows under a
+	// id-DESC tiebreaker disagrees -- the exact shape that drops rows under a
 	// two-key (updated, id) cursor.
 	updated := time.Date(2026, 1, 15, 12, 0, 0, 0, time.UTC)
 	createdBase := time.Date(2026, 1, 15, 0, 0, 0, 0, time.UTC)
@@ -95,7 +95,7 @@ func TestStreamKeysetCarriesCreated(t *testing.T) {
 	for id := int64(1); id <= total; id++ {
 		switch seen[id] {
 		case 1:
-			// present exactly once — correct.
+			// present exactly once -- correct.
 		case 0:
 			missing = append(missing, id)
 		default:

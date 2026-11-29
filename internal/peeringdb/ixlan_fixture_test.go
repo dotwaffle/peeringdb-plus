@@ -44,7 +44,7 @@ func TestIxLan_FixtureRoundTrip_HasURLField(t *testing.T) {
 		}
 	}
 	if populated == 0 {
-		t.Fatalf("expected at least one ixlan row with IXFIXPMemberListURL populated; none found across %d rows — decoder did not pick up the json tag", len(env.Data))
+		t.Fatalf("expected at least one ixlan row with IXFIXPMemberListURL populated; none found across %d rows -- decoder did not pick up the json tag", len(env.Data))
 	}
 	t.Logf("populated URL rows: %d / %d", populated, len(env.Data))
 }

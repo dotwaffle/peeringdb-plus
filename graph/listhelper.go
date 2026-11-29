@@ -67,7 +67,7 @@ func listResolve[Q gqlListQuery[Q, P, E], P ~func(*sql.Selector), E any](
 
 // wherePredicate adapts a possibly-nil gqlgen where-input into the
 // predicate thunk listResolveInput.whereP expects. The nil check must
-// happen on the concrete pointer type — inside listResolve the input
+// happen on the concrete pointer type -- inside listResolve the input
 // would be a non-nil interface wrapping a nil pointer.
 func wherePredicate[P any, W any, PW interface {
 	*W
@@ -79,9 +79,9 @@ func wherePredicate[P any, W any, PW interface {
 	return where.P
 }
 
-// connResolve applies the shared relay-connection guardrails — the
+// connResolve applies the shared relay-connection guardrails -- the
 // MaxLimit page-size check and the defaultFirst bound on otherwise
-// unbounded queries — then delegates to the entity's entgql paginator.
+// unbounded queries -- then delegates to the entity's entgql paginator.
 // The paginate closure receives the (possibly defaulted) first value;
 // everything else it needs is captured from the resolver's scope.
 func connResolve[C any](first, last *int, paginate func(first *int) (*C, error)) (*C, error) {

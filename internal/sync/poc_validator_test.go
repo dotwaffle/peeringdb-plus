@@ -16,7 +16,7 @@ import (
 // row. If a future regression re-introduces NotEmpty() on poc.role
 // (e.g., the cmd/pdb-schema-generate isTombstoneVulnerableField gate
 // is accidentally reverted), this test fails immediately on the
-// validator chain — without needing to spin up the httptest fake-upstream
+// validator chain -- without needing to spin up the httptest fake-upstream
 // sync harness. Runtime: <100ms vs. seconds for the httptest version.
 //
 // Context: a 2026-04-26 investigation confirmed name="" tombstones for

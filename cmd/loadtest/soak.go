@@ -17,7 +17,7 @@ import (
 // req/s with burst 1.
 //
 // concurrency goroutines share the limiter; each loops:
-//  1. limiter.Wait(ctx) — blocks until a token is available
+//  1. limiter.Wait(ctx) -- blocks until a token is available
 //  2. pick a random Endpoint from eps (math/rand/v2)
 //  3. Hit() → append Result to the shared Report
 //  4. terminate when ctx is Done OR the soak deadline fires
@@ -87,7 +87,7 @@ func runSoak(ctx context.Context, cfg Config, duration time.Duration, concurrenc
 }
 
 // isRateLimiterDone reports whether err from limiter.Wait represents
-// graceful termination — either ctx cancelled / deadline exceeded,
+// graceful termination -- either ctx cancelled / deadline exceeded,
 // or rate.Limiter's "would exceed context deadline" sentinel that
 // fires when no more tokens will arrive before the soak window ends.
 // Both mean "no more work", not "broken limiter".

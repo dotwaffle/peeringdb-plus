@@ -13,7 +13,7 @@ import (
 // query text, not the number of ROWS the query materializes. A depth-15
 // query nesting unpaginated edge lists (internetExchanges → ixLans →
 // networkIxLans → network → networkIxLans → …) cost ~15 units under the
-// old limit of 500 yet multiplied row counts per hop into the millions —
+// old limit of 500 yet multiplied row counts per hop into the millions --
 // an OOM-kill on 256 MB replicas.
 //
 // ComplexityLimits assigns each list field a multiplier so the computed
@@ -32,7 +32,7 @@ import (
 // a full first:1000 page of networks with all scalar fields costs ~50k;
 // one internet exchange's full member list (ixLans → networkIxLans, all
 // fields) costs ~30k; first:1000 exchanges each expanding their full
-// member list costs ~30M and is rejected — that shape materializes the
+// member list costs ~30M and is rejected -- that shape materializes the
 // entire netixlan table plus duplicates and is exactly the replica-OOM
 // case. Clients needing bulk data should paginate the top-level
 // connection instead of fanning out nested lists.
@@ -44,7 +44,7 @@ const ComplexityLimit = 1_000_000
 const (
 	weightFew             = 4  // org.*, ix.ixLans, ixlan.ixPrefixes, net.pocs, campus.facilities, fac.{ix,carrier}Facilities
 	weightModerate        = 16 // net.{networkIxLans,networkFacilities}, ix.ixFacilities, carrier.carrierFacilities, fac.networkFacilities
-	weightIxlanMemberList = 64 // ixlan.networkIxLans — heavy tail (large IXes have 1000+ members)
+	weightIxlanMemberList = 64 // ixlan.networkIxLans -- heavy tail (large IXes have 1000+ members)
 )
 
 // pageCost returns the row multiplier for a Relay connection, mirroring
@@ -80,7 +80,7 @@ func ComplexityLimits() ComplexityRoot {
 
 	var c ComplexityRoot
 
-	// Unpaginated entity edge lists — the multiplicative fan-out hops.
+	// Unpaginated entity edge lists -- the multiplicative fan-out hops.
 	c.Organization.Networks = scale(weightFew)
 	c.Organization.Facilities = scale(weightFew)
 	c.Organization.InternetExchanges = scale(weightFew)

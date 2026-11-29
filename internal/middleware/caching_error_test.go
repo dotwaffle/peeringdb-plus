@@ -12,7 +12,7 @@ import (
 // TestCaching_ErrorResponsesNotCacheable locks the 2026-06-10 audit fix:
 // the caching middleware sets Cache-Control/ETag BEFORE dispatching, so
 // without the cacheStripWriter every 400/404/413/500 inherited the
-// public, hour-plus Cache-Control and the sync ETag — a shared cache
+// public, hour-plus Cache-Control and the sync ETag -- a shared cache
 // replaying a transient error for a full sync interval.
 func TestCaching_ErrorResponsesNotCacheable(t *testing.T) {
 	t.Parallel()
@@ -50,8 +50,8 @@ func TestCaching_ErrorResponsesNotCacheable(t *testing.T) {
 
 // TestCaching_HealthEndpointsSkipped asserts /healthz and /readyz are on
 // the no-store skip list in production wiring (mirrored here): a cached
-// health verdict — or a 304 short-circuit that skips the probes entirely
-// — defeats the endpoint's purpose.
+// health verdict -- or a 304 short-circuit that skips the probes entirely
+// -- defeats the endpoint's purpose.
 func TestCaching_HealthEndpointsSkipped(t *testing.T) {
 	t.Parallel()
 
@@ -64,7 +64,7 @@ func TestCaching_HealthEndpointsSkipped(t *testing.T) {
 		rec := httptest.NewRecorder()
 		req := httptest.NewRequest(http.MethodGet, path, nil)
 		// A conditional request matching the current ETag must STILL
-		// reach the handler — no 304 short-circuit for health checks.
+		// reach the handler -- no 304 short-circuit for health checks.
 		req.Header.Set("If-None-Match", "*")
 		mw(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 			handlerRan = true

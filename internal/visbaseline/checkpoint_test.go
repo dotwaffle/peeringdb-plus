@@ -204,7 +204,7 @@ func TestDefaultStatePathNoCacheDir(t *testing.T) {
 }
 
 // TestCheckpointPromptSafeDefaults asserts EOF input returns Restart
-// (the safe default — on a corrupted state or empty pipe, start over).
+// (the safe default -- on a corrupted state or empty pipe, start over).
 func TestCheckpointPromptSafeDefaults(t *testing.T) {
 	t.Parallel()
 
@@ -245,7 +245,7 @@ func TestCheckpointPromptAcceptsRestart(t *testing.T) {
 }
 
 // TestCheckpointContainsNoPayload asserts the serialised state has only the
-// whitelisted top-level and tuple keys — checkpoint-leak mitigation.
+// whitelisted top-level and tuple keys -- checkpoint-leak mitigation.
 func TestCheckpointContainsNoPayload(t *testing.T) {
 	t.Parallel()
 
@@ -394,7 +394,7 @@ func TestCheckpointAdvanceMarksTupleDone(t *testing.T) {
 	}
 }
 
-// TestCheckpointCleanupStatePath asserts CleanupStatePath is idempotent —
+// TestCheckpointCleanupStatePath asserts CleanupStatePath is idempotent --
 // removing a missing file is not an error.
 func TestCheckpointCleanupStatePath(t *testing.T) {
 	t.Parallel()

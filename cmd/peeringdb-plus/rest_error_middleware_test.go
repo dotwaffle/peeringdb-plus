@@ -12,8 +12,6 @@ import (
 	"entgo.io/ent/dialect"
 
 	"github.com/dotwaffle/peeringdb-plus/ent/enttest"
-	"github.com/dotwaffle/peeringdb-plus/ent/rest"
-	"github.com/dotwaffle/peeringdb-plus/internal/middleware"
 )
 
 // problemBody mirrors internal/httperr.ProblemDetail for decode assertions.
@@ -27,7 +25,7 @@ type problemBody struct {
 
 // TestRESTErrorMiddleware_EntrestIntegration drives a real entrest server
 // through the middleware and asserts the out-of-bounds per_page message
-// reaches the client as problem Detail — the regression that motivated the
+// reaches the client as problem Detail -- the regression that motivated the
 // buffered-body rework (previously Detail was always empty).
 func TestRESTErrorMiddleware_EntrestIntegration(t *testing.T) {
 	t.Parallel()
@@ -37,16 +35,16 @@ func TestRESTErrorMiddleware_EntrestIntegration(t *testing.T) {
 	client := enttest.Open(t, dialect.SQLite, dsn)
 	t.Cleanup(func() { client.Close() })
 
-	restSrv, err := rest.NewServer(client, &rest.ServerConfig{})
+	restHandler, err := newRESTHandler(client)
 	if err != nil {
 		t.Fatalf("create REST server: %v", err)
 	}
-	ts := httptest.NewServer(middleware.RESTError(restSrv.Handler()))
+	ts := httptest.NewServer(restHandler)
 	t.Cleanup(ts.Close)
 
-	resp, err := http.Get(ts.URL + "/networks?per_page=0")
+	resp, err := http.Get(ts.URL + "/rest/v1/networks?per_page=0")
 	if err != nil {
-		t.Fatalf("GET /networks?per_page=0: %v", err)
+		t.Fatalf("GET /rest/v1/networks?per_page=0: %v", err)
 	}
 	defer resp.Body.Close()
 

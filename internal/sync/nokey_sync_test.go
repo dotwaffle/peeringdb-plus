@@ -1,6 +1,6 @@
 package sync
 
-// nokey_sync_test.go — end-to-end integration test
+// nokey_sync_test.go -- end-to-end integration test
 // proving that running the sync worker with no PeeringDB API key, against
 // a fake upstream serving the anonymous fixtures, produces a DB
 // with zero visible="Users" POC rows, and that a subsequent anonymous read
@@ -22,7 +22,7 @@ package sync
 //     * Worker.Sync runs with an anonymous peeringdb.Client.
 //     * DB invariant: Poc.Query().Where(poc.Visible("Users")).Count() == 0.
 //     * Sanity: Poc.Query().Count() > 0 (the fake upstream/sync wiring is
-//       actually delivering data — a silent break would yield zero total
+//       actually delivering data -- a silent break would yield zero total
 //       rows and mask the Users assertion).
 //     * Proof of anonymity: the fake upstream counts Authorization headers
 //       observed across every request, and the assertion requires exactly
@@ -33,8 +33,8 @@ package sync
 //       privctx.TierPublic on every incoming request.
 //     * GET /api/poc?limit=50.
 //     * Returned row count must equal the DB row count (Limit 50, bypass
-//       ctx) — the filter is a no-op because the DB holds only Public rows.
-//     * No row in the response may have visible="Users" — belt-and-braces.
+//       ctx) -- the filter is a no-op because the DB holds only Public rows.
+//     * No row in the response may have visible="Users" -- belt-and-braces.
 
 import (
 	"encoding/json"
@@ -85,7 +85,7 @@ func TestNoKeySync(t *testing.T) {
 	// --- Phase A wiring -------------------------------------------------
 
 	// Load the 13 anon fixtures at test start. A missing
-	// fixture is fatal — this catches sparse-checkout misconfiguration,
+	// fixture is fatal -- this catches sparse-checkout misconfiguration,
 	// partial worktrees, and accidental removal. We never silently
 	// fall back to empty-data for types the plan promises to cover.
 	//
@@ -98,7 +98,7 @@ func TestNoKeySync(t *testing.T) {
 		path := filepath.Join(fixtureDir, typeName, "page-1.json")
 		b, err := os.ReadFile(path)
 		if err != nil {
-			t.Fatalf("read anon fixture %s: %v (anon fixtures missing — check sparse checkout / worktree state)", path, err)
+			t.Fatalf("read anon fixture %s: %v (anon fixtures missing -- check sparse checkout / worktree state)", path, err)
 		}
 		fixtures[typeName] = b
 	}
@@ -124,7 +124,7 @@ func TestNoKeySync(t *testing.T) {
 		objType := parts[0]
 
 		// Full-sync mode issues `/api/{type}?depth=0` with no skip
-		// param — the skip branch below only matters if the client
+		// param -- the skip branch below only matters if the client
 		// switches to paginated mode (SyncModeIncremental). Return an
 		// empty-data envelope to terminate pagination on any skip != 0.
 		skip := r.URL.Query().Get("skip")
@@ -136,7 +136,7 @@ func TestNoKeySync(t *testing.T) {
 
 		body, ok := fixtures[objType]
 		if !ok {
-			// Unknown type — return an empty-data envelope so the
+			// Unknown type -- return an empty-data envelope so the
 			// worker records zero rows for that type and moves on.
 			// This also covers `/api/` (the index), which the sync
 			// worker never requests but which belt-and-braces guards
@@ -156,7 +156,7 @@ func TestNoKeySync(t *testing.T) {
 
 	// Anonymous peeringdb client: NewClient without WithAPIKey means
 	// no Authorization header is ever added (see
-	// internal/peeringdb/client.go:131 — the `if c.apiKey != ""` guard).
+	// internal/peeringdb/client.go:131 -- the `if c.apiKey != ""` guard).
 	// Rate limit defanged so the test runs in milliseconds rather than
 	// the production 20-req/min pace.
 	pdbClient := peeringdb.NewClient(srv.URL, slog.Default())
@@ -185,7 +185,7 @@ func TestNoKeySync(t *testing.T) {
 	//
 	// This test file is explicitly exempted from the
 	// TestSyncBypass_SingleCallSite audit (see bypass_audit_test.go
-	// line 116 — `_test.go` files are skipped). The exemption exists
+	// line 116 -- `_test.go` files are skipped). The exemption exists
 	// because tests legitimately need to inspect DB contents free of
 	// policy filtering to verify the policy's behaviour.
 	bypass := privacy.DecisionContext(t.Context(), privacy.Allow)
@@ -203,19 +203,19 @@ func TestNoKeySync(t *testing.T) {
 		t.Fatalf("count all POCs: %v", err)
 	}
 	if totalCount == 0 {
-		// Zero rows would mask the Users assertion — 0 == 0 trivially.
+		// Zero rows would mask the Users assertion -- 0 == 0 trivially.
 		// A real break here means the fake upstream, the FK-orphan
 		// filter, or the upsert path has regressed. The exact survivor
 		// count is intentionally NOT asserted: the anon fixtures may
 		// contain POC rows whose parent Networks are missing from the
 		// net fixture (or filtered out as orphans themselves), and the
 		// expected count drifts with every fixture refresh.
-		t.Fatalf("no POCs synced at all — fake upstream or sync wiring broken")
+		t.Fatalf("no POCs synced at all -- fake upstream or sync wiring broken")
 	}
 	t.Logf("no-key sync persisted %d POC rows, 0 Users-tier", totalCount)
 
 	if got := authHeaderCount.Load(); got != 0 {
-		t.Fatalf("worker sent %d Authorization headers — must be 0 for anonymous sync (proof-of-anonymity)", got)
+		t.Fatalf("worker sent %d Authorization headers -- must be 0 for anonymous sync (proof-of-anonymity)", got)
 	}
 
 	// --- Phase B: surface read through pdbcompat -----------------------
@@ -226,13 +226,13 @@ func TestNoKeySync(t *testing.T) {
 	// stamp here is sufficient to exercise the surface's interaction
 	// with the ent privacy policy for this test.
 	//
-	// We deliberately do NOT wire the full buildMiddlewareChain here —
+	// We deliberately do NOT wire the full buildMiddlewareChain here --
 	// the surface-level privacy tests own that coverage. This test's
 	// contract is narrower: "the row set the surface returns is
 	// exactly the row set the worker persisted, given no Users rows
 	// exist to filter".
 	mux := http.NewServeMux()
-	// Budget=0 disables the pre-flight budget check — this test
+	// Budget=0 disables the pre-flight budget check -- this test
 	// exercises surface-level post-sync anonymous row parity, not
 	// memory guardrails.
 	pdbcompat.NewHandler(client, 0).Register(mux)
@@ -265,14 +265,14 @@ func TestNoKeySync(t *testing.T) {
 	}
 
 	// The TierPublic response must be identical (in row count) to the
-	// equivalent bypass query — the filter is a no-op when the DB
+	// equivalent bypass query -- the filter is a no-op when the DB
 	// holds only Public rows.
 	dbPocs, err := client.Poc.Query().Limit(50).All(bypass)
 	if err != nil {
 		t.Fatalf("query DB POCs (bypass): %v", err)
 	}
 	if len(env.Data) != len(dbPocs) {
-		t.Fatalf("surface returned %d rows, DB has %d (bypass, limit=50) — privacy filter is NOT a no-op on Public-only data",
+		t.Fatalf("surface returned %d rows, DB has %d (bypass, limit=50) -- privacy filter is NOT a no-op on Public-only data",
 			len(env.Data), len(dbPocs))
 	}
 

@@ -20,13 +20,13 @@ package schemaannot
 // gen.Graph walk time and emits internal/pdbcompat/allowlist_gen.go.
 //
 // Fields are stored verbatim (e.g. "org__name", "ixlan__ix__fac_count")
-// — the codegen tool splits on "__" when populating AllowlistEntry.Via.
+// -- the codegen tool splits on "__" when populating AllowlistEntry.Via.
 type PrepareQueryAllowAnnotation struct {
 	Fields []string
 }
 
 // Name returns the stable annotation name consulted by the codegen tool
-// when walking gen.Graph. Do NOT rename — grep-ability across ent
+// when walking gen.Graph. Do NOT rename -- grep-ability across ent
 // schema files, cmd/pdb-compat-allowlist, and generated output is
 // load-bearing.
 func (PrepareQueryAllowAnnotation) Name() string { return "PrepareQueryAllow" }
@@ -55,7 +55,7 @@ func WithPrepareQueryAllow(fields ...string) PrepareQueryAllowAnnotation {
 // a whole edge; upstream's field-level entries (<fk>__<field>) have no
 // counterpart.
 // Attached to an edge (e.g. network.social_media), it signals the
-// codegen tool to mark the edge as un-traversable — Path B
+// codegen tool to mark the edge as un-traversable -- Path B
 // introspection will skip it regardless of whether it matches the
 // <fk>__<field> shape.
 //

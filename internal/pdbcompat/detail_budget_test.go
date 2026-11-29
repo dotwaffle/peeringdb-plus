@@ -78,7 +78,7 @@ func TestDetailInflightEstimate_CountsChildren(t *testing.T) {
 		t.Errorf("depth=2 estimate = %d, want %d", got, want)
 	}
 
-	// depth=1 renders sets as ID lists — flat expanded figure only.
+	// depth=1 renders sets as ID lists -- flat expanded figure only.
 	if got, want := detailInflightEstimate(ctx, client, peeringdb.TypeOrg, 1, 1), int64(TypicalRowBytes(peeringdb.TypeOrg, 1)); got != want {
 		t.Errorf("depth=1 estimate = %d, want %d (flat, no child counts)", got, want)
 	}
@@ -398,7 +398,7 @@ func TestServeDetail_ConcurrentBudgetPool(t *testing.T) {
 		t.Errorf("with pool nearly full: status %d, want 503", code)
 	}
 
-	// Once the other response releases, details are admitted again —
+	// Once the other response releases, details are admitted again --
 	// proving the rejection path refunded its charge.
 	h.inflightBytes.Add(-estimate)
 	if code := get(); code != http.StatusOK {

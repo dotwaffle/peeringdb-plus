@@ -132,7 +132,7 @@ func init() {
 
 	// List/count pairing invariant: every entity that exposes a List closure
 	// MUST also expose a Count closure. serveList's pre-flight budget
-	// check in handler.go is gated on `tc.Count != nil` — a missing Count
+	// check in handler.go is gated on `tc.Count != nil` -- a missing Count
 	// would silently bypass the 413 guardrail and put the process back at
 	// OOM risk on an unbounded list. wireEntity registers both halves from
 	// one wiring entry, so this can only trip if a Registry entry is
@@ -198,7 +198,7 @@ type listQuery[Q any, P, O ~func(*sql.Selector), E any] interface {
 
 // entityWiring declares one entity's list/count/get registration for
 // wireEntity. The four type parameters name the entity's generated ent
-// types explicitly at each wiring site — verbose, but it keeps every
+// types explicitly at each wiring site -- verbose, but it keeps every
 // entry greppable by concrete type.
 type entityWiring[Q listQuery[Q, P, O, E], P, O ~func(*sql.Selector), E any] struct {
 	name     string
@@ -228,7 +228,7 @@ func wireEntity[Q listQuery[Q, P, O, E], P, O ~func(*sql.Selector), E any](w ent
 		if s := applySince(opts); s != nil {
 			preds = append(preds, P(s))
 		}
-		// upstream 2.83.0 rest.py:719-750 status matrix — appended LAST
+		// upstream 2.83.0 rest.py:719-750 status matrix -- appended LAST
 		// so no client-supplied filter can widen the visible status set.
 		preds = append(preds, P(applyStatusMatrix(live, w.isCampus, opts.Since != nil)))
 		return preds

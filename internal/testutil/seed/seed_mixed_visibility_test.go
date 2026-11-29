@@ -1,4 +1,4 @@
-// Package seed_test — regression tests for seed.Full's
+// Package seed_test -- regression tests for seed.Full's
 // mixed-visibility contract.
 //
 // These tests lock in the mixed-visibility fixture that the
@@ -75,7 +75,7 @@ func TestFull_PublicCountsUnchanged(t *testing.T) {
 // TestFull_PrivacyFilterShapes asserts the core contract at the
 // ent-query layer: an anonymous-tier context sees 1 POC; a Users-tier
 // context (and the sync bypass) sees all 3. This is effectively a
-// privacy-policy smoke test scoped to the seed fixture — if this fails,
+// privacy-policy smoke test scoped to the seed fixture -- if this fails,
 // the per-surface visibility assertions will fail en masse.
 func TestFull_PrivacyFilterShapes(t *testing.T) {
 	t.Parallel()

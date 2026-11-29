@@ -34,7 +34,7 @@ func seedPocWithVisible(tb testing.TB, client *ent.Client, id int, visible strin
 }
 
 // seedPocAndClearVisible creates a Poc via bypass and then clears the
-// visible column to NULL via a second Update call — bypassing the
+// visible column to NULL via a second Update call -- bypassing the
 // schema Default("Public") which fires on insert but not on explicit
 // ClearVisible. Used by the NULL-defence test.
 func seedPocAndClearVisible(tb testing.TB, client *ent.Client, id int) int {
@@ -44,7 +44,7 @@ func seedPocAndClearVisible(tb testing.TB, client *ent.Client, id int) int {
 	_, err := client.Poc.Create().
 		SetID(id).
 		SetRole("NOC").
-		SetVisible("Public"). // initial — immediately cleared below
+		SetVisible("Public"). // initial -- immediately cleared below
 		SetCreated(ts).
 		SetUpdated(ts).
 		Save(bypass)
@@ -160,7 +160,7 @@ func TestPocPolicy_AdmitsNullVisibleToTierPublic(t *testing.T) {
 
 // TestPocPolicy_EdgeTraversalFilters: traversing the
 // Network→Pocs edge (via poc.HasNetworkWith) must apply the same policy
-// — this exercises the typed PocQueryRuleFunc adapter on edge-derived
+// -- this exercises the typed PocQueryRuleFunc adapter on edge-derived
 // query builders, not just root-level Get()/Query() calls.
 func TestPocPolicy_EdgeTraversalFilters(t *testing.T) {
 	t.Parallel()

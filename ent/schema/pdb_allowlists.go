@@ -16,11 +16,11 @@ import "github.com/dotwaffle/peeringdb-plus/internal/pdbcompat/schemaannot"
 //
 // Consumed by cmd/pdb-compat-allowlist at codegen time to emit
 // internal/pdbcompat/allowlist_gen.go. Keys are PeeringDB type strings
-// ("net", "fac", etc. — the Registry/URL namespace), matching the map
+// ("net", "fac", etc. -- the Registry/URL namespace), matching the map
 // keys emitted in the generated file.
 //
 // Keys use TraversalKey tokens (equivalent to PeeringDB type names
-// like "netfac", "netixlan") — NOT the ent edge Go names
+// like "netfac", "netixlan") -- NOT the ent edge Go names
 // ("network_facilities", "network_ix_lans"). The runtime parser resolves
 // entries via LookupEdge, which indexes Edges[] by TraversalKey; a
 // Go-name key would be silently ignored.
@@ -33,7 +33,7 @@ import "github.com/dotwaffle/peeringdb-plus/internal/pdbcompat/schemaannot"
 // ent/schema/poc_policy.go for the original sibling-file precedent.
 //
 // When adding a new allowlist entry, cite the upstream serializers.py
-// line it derives from — the citations are load-bearing for future
+// line it derives from -- the citations are load-bearing for future
 // audits against upstream revisions.
 var PrepareQueryAllows = map[string]schemaannot.PrepareQueryAllowAnnotation{
 	// Path A allowlist mirrored from upstream
@@ -42,7 +42,7 @@ var PrepareQueryAllows = map[string]schemaannot.PrepareQueryAllowAnnotation{
 	// the asn kwarg as net_set__asn=X (lines 4980-4983). Relation-filter
 	// surface derives from queryable_relations auto-introspection (Path B).
 	// We enumerate the commonly-used reverse-FK aliases.
-	// DROP: distance — spatial search (convert_to_spatial_search, lines
+	// DROP: distance -- spatial search (convert_to_spatial_search, lines
 	// 4985-4990), out of scope for this traversal surface.
 	"org": {
 		Fields: []string{
@@ -57,7 +57,7 @@ var PrepareQueryAllows = map[string]schemaannot.PrepareQueryAllowAnnotation{
 	// Path A allowlist mirrored from upstream
 	// peeringdb_server/serializers.py:3708 NetworkSerializer.prepare_query
 	// (secondary cite: serializers.py:3765
-	// NetworkSerializer.finalize_query_params — legacy info_type → info_types
+	// NetworkSerializer.finalize_query_params -- legacy info_type → info_types
 	// rewrite). The get_relation_filters seeds (ixlan, ix, netixlan,
 	// netfac, fac) are relation keys with their own status rules
 	// (relationSeeds in internal/pdbcompat/relation_filter.go), which
@@ -91,7 +91,7 @@ var PrepareQueryAllows = map[string]schemaannot.PrepareQueryAllowAnnotation{
 	// internal/pdbcompat/relation_filter.go). org__* derives from
 	// select_related("org"). ixpfx__prefix is a PDB-surface alias for
 	// the prefixes of the exchange's LANs.
-	// DROP: capacity — special aggregator filter (Model.filter_capacity
+	// DROP: capacity -- special aggregator filter (Model.filter_capacity
 	// line 4546), not a relation field.
 	"ix": {
 		Fields: []string{
@@ -152,7 +152,7 @@ var PrepareQueryAllows = map[string]schemaannot.PrepareQueryAllowAnnotation{
 	// internal/pdbcompat/relation_filter.go). We also expose the 2-hop
 	// ixlan__ix__{name,id} paths implied by the eager-load chain
 	// select_related("ixlan", "ixlan__ix", "ixlan__ix__org") at line 4155.
-	// DROP: whereis — not a relation filter (IP-in-prefix search via
+	// DROP: whereis -- not a relation filter (IP-in-prefix search via
 	// Model.whereis_ip, lines 4165-4166); out of scope for this traversal
 	// surface.
 	"ixpfx": {
@@ -209,9 +209,9 @@ var PrepareQueryAllows = map[string]schemaannot.PrepareQueryAllowAnnotation{
 
 	// Path A allowlist derived from upstream
 	// peeringdb_server/serializers.py:2576 CarrierFacilitySerializer (no
-	// prepare_query classmethod — inherits ModelSerializer default plus
+	// prepare_query classmethod -- inherits ModelSerializer default plus
 	// queryable_relations auto-introspection). Paired upstream anchor:
-	// serializers.py:2712 CarrierSerializer.prepare_query — same FK
+	// serializers.py:2712 CarrierSerializer.prepare_query -- same FK
 	// reach-set as Carrier ↔ Facility via this junction table.
 	// Meta.related_fields = ["carrier", "facility"] (implicit, parallels
 	// IxFacility and NetworkFacility junction-table conventions).

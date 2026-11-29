@@ -22,7 +22,7 @@ func TestGraphQLAPI_GatedURLNotFilterable(t *testing.T) {
 		t.Fatal("expected a validation error: the redaction-gated ixfIxpMemberListURL must not be filterable via IxLanWhereInput")
 	}
 
-	// The output field is still selectable — only its value is redacted at the
+	// The output field is still selectable -- only its value is redacted at the
 	// resolver; the field stays in the IxLan type.
 	res = postGraphQL(t, srv.URL,
 		`{ ixLans { edges { node { id ixfIxpMemberListURL } } } }`)
@@ -30,7 +30,7 @@ func TestGraphQLAPI_GatedURLNotFilterable(t *testing.T) {
 		t.Fatalf("selecting the gated output field should still succeed, got: %v", res.Errors)
 	}
 
-	// The _visible companion remains filterable (upstream parity — only the
+	// The _visible companion remains filterable (upstream parity -- only the
 	// URL value is gated).
 	res = postGraphQL(t, srv.URL,
 		`{ ixLans(where: {ixfIxpMemberListURLVisible: "Public"}) { edges { node { id } } } }`)

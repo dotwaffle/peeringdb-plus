@@ -10,7 +10,7 @@ import (
 )
 
 // TestCheckBudget_UnderBudget confirms a modest request fits comfortably
-// under a generous budget and returns ok=true WITH populated diagnostics —
+// under a generous budget and returns ok=true WITH populated diagnostics --
 // serveList charges info.EstimatedBytes into the in-flight pool on the
 // success path, so a zero estimate would silently disable global
 // admission. Also a regression guard against accidental off-by-one in the
@@ -62,11 +62,11 @@ func TestCheckBudget_OverBudget(t *testing.T) {
 }
 
 // TestCheckBudget_ZeroBudgetDisabled confirms budgetBytes=0 disables the
-// check entirely — mirroring the SyncMemoryLimit "0 means disabled" semantic.
+// check entirely -- mirroring the SyncMemoryLimit "0 means disabled" semantic.
 func TestCheckBudget_ZeroBudgetDisabled(t *testing.T) {
 	t.Parallel()
-	// Absurd count at maximum depth — would be billions of bytes under
-	// a real budget — but budget=0 bypasses the check.
+	// Absurd count at maximum depth -- would be billions of bytes under
+	// a real budget -- but budget=0 bypasses the check.
 	info, ok := CheckBudget(1_000_000_000, peeringdb.TypeOrg, 2, 0)
 	if !ok {
 		t.Fatalf("CheckBudget ok = false with budget=0, want true (disabled)")
@@ -85,7 +85,7 @@ func TestCheckBudget_MaxRowsComputation(t *testing.T) {
 		t.Fatalf("TypicalRowBytes returned non-positive perRow = %d", perRow)
 	}
 	budget := int64(4 * perRow) // room for exactly 4 rows
-	// Request 100 rows — must breach.
+	// Request 100 rows -- must breach.
 	info, ok := CheckBudget(100, peeringdb.TypeNet, 0, budget)
 	if ok {
 		t.Fatalf("CheckBudget ok = true, want false (100 rows exceed %d-byte budget)", budget)

@@ -15,15 +15,16 @@ The server speaks HTTP/1.1 and h2c (HTTP/2 cleartext) on the same listener so th
 
 ## Authentication
 
-Most endpoints are **unauthenticated and read-only** — they expose the same public data that PeeringDB itself publishes.
+Most endpoints are **unauthenticated and read-only**.
+They expose the same public data that PeeringDB itself publishes.
 
 | Endpoint | Authentication |
 |----------|----------------|
 | Read endpoints (Web UI, GraphQL, REST, `/api/`, ConnectRPC, MCP) | None |
 | `POST /sync` | `X-Sync-Token` header must match `PDBPLUS_SYNC_TOKEN` (constant-time compare) |
-| Upstream fetch from `www.peeringdb.com` | Optional — set `PDBPLUS_PEERINGDB_API_KEY` to use an authenticated client with higher rate limits |
+| Upstream fetch from `www.peeringdb.com` | Optional. Set `PDBPLUS_PEERINGDB_API_KEY` to use an authenticated client with higher rate limits |
 
-If `PDBPLUS_SYNC_TOKEN` is empty at startup the sync endpoint logs a warning and rejects every request as `401 unauthorized` — there is no "accept anything" mode.
+If `PDBPLUS_SYNC_TOKEN` is empty at startup the sync endpoint logs a warning and rejects every request with `401 unauthorized`.
 Replica instances reject the request with a `fly-replay` header that routes the request to the primary machine on Fly.io (`503 no primary` while no machine holds the lease), or return `503 not primary` when running outside Fly.io.
 
 ## Endpoints overview
@@ -139,7 +140,7 @@ The server inspects each request through `internal/web/termrender.Detect` (`inte
 1. `?T` or `?format=plain|json|whois|short` query parameter (highest priority)
 2. `Accept` header (`text/plain` → rich terminal, `application/json` → JSON)
 3. `User-Agent` prefix: `curl/`, `Wget/`, `HTTPie/`, `xh/`, `PowerShell/`, `fetch` are treated as terminal clients and receive ANSI-colored output
-4. `HX-Request` header — htmx fragments are returned without the page shell
+4. `HX-Request` header requests an htmx fragment without the page shell
 5. Default: HTML
 
 `?nocolor` suppresses all ANSI escape codes regardless of mode.
@@ -227,7 +228,7 @@ The handler lives in `internal/graphql/handler.go`.
 | Request body | 1 MB | `http.MaxBytesReader` wrap at the route + global `MaxBytesBody` middleware |
 | Parser tokens | 15,000 per query document | `handler.Server.SetParserTokenLimit` in `internal/graphql/handler.go`; the parser also stops at 1000 nesting levels (gqlparser) |
 | Overlapping fields | Overlap cost 1,000,000 | `validationRules` in `internal/graphql/overlap.go`: an estimate of the field-merge checks (fields that share a response name, weighted by their arguments) before the `OverlappingFieldsCanBeMerged` rule runs; about 1000 copies of one field |
-| Query complexity | 1,000,000 (weighted) | `gqlgen.extension.FixedComplexityLimit(graph.ComplexityLimit)` — per-field costs weighted by row materialization via `graph.ComplexityLimits()`, not a raw field count |
+| Query complexity | 1,000,000 (weighted) | `gqlgen.extension.FixedComplexityLimit(graph.ComplexityLimit)` applies per-field costs from `graph.ComplexityLimits()`, weighted by the rows each field loads |
 | Query depth | 15 | `gqlgen-depth-limit-extension` |
 | Page size | 1000 (default 100) | `validatePageSize` and `ValidateOffsetLimit` in `graph/pagination.go` |
 
@@ -935,27 +936,48 @@ curl "https://peeringdb-plus.fly.dev/api/as_set/64500"
 
 ### Filters on a single-object GET
 
-A single-object GET applies the filter keys of a list, for example `/api/net/<id>?name=<name>` or `/api/netixlan/<id>?status=ok`.
-The keys, operators and relation keys are the same as on a list, and so are the Known Divergences rows about a filter.
-If a filter excludes the object, the response is the same `404` as for an id that does not exist (`No Network matches the given query.`), as upstream (2.83.0 `rest.py:849-855`, `:477-703`).
-A single-object GET returns live rows and pending campuses.
+A single-object GET accepts the same filter keys, operators and relation keys as a list.
+For example, use `/api/net/<id>?name=<name>` or `/api/netixlan/<id>?status=ok`.
+The same [Known Divergences](#known-divergences) apply.
+If a filter excludes the object, the mirror returns the same `404` as for a missing ID (upstream 2.83.0 `rest.py:849-855`, `:477-703`).
+For example, a network lookup returns `No Network matches the given query.` in the response body.
+
+#### Detail visibility
+
+Detail requests return live rows and pending campuses.
 Other pending rows return `404`, and `?since=` does not add deleted rows.
 PeeringDB 2.84.1 requires UPDATE permission for pending non-campus rows ([PR #2073](https://github.com/peeringdb/peeringdb/pull/2073)).
-The mirror has no organization membership or edit permissions, so both privacy tiers receive the same `404` as for a missing row.
-A relation key that checks the status of the listed row, for example `/api/campus/<id>?facility=<id>`, returns `404` for a `pending` object, as upstream.
-`?q=` is ignored.
-`?since=`, `?limit=` and `?skip=` must be integers, and `skip` must not be negative, or the response is `400`, as on a list (for a negative `skip`, a `name_search` that matches no row is the exception, see below).
-`?depth=` must also be an integer, or the response is `400`, as upstream.
-The mirror checks the values in the same order as on a list (see § Errors): the `prepare_query` keys, then `since`, `skip`, `limit` and `depth`, then `name_search` and the other filters.
-The `{id}` is parsed as `limit` is, so `/api/net/%D9%A1` and `/api/net/+1` return net `1`, as upstream.
-An `{id}` that is not an integer returns `404` (`Not found.`) after these checks, also when a filter excludes every object, as upstream: `get_object_or_404` converts the id after `get_queryset` has checked the parameters and filters (DRF `generics.py:13-21`, `:87-100`).
-An `{id}` with a `/`, or with a `.` that is not the format suffix `.json`, returns the `404` before these checks.
-Upstream reads the part after the `.` as a format suffix, so `/api/net/1.5?since=abc` is also a `404` there: it rejects the format before the parameter checks (DRF `negotiation.py:80-88`, `views.py:408-411`).
-`/api/net/1.json` returns the object, as upstream (see § Routes).
-A `limit` or `skip` above `0` returns `404` (`Not found.`), as upstream: upstream slices the query before it looks up the object.
-A `name_search` that matches no row is the exception: it returns the `404` of a filter that excludes the object, also with a negative `skip`, as upstream returns the empty result before the slice (see § Name search).
-A negative `limit` is accepted and returns the object, as upstream.
-A filter that the caller's tier cannot see does not change the result: a hidden contact is `404` whatever the filters are.
+The mirror has no organization membership or edit permissions, so both privacy tiers receive `404` for those rows.
+A relation filter that checks the listed row's status, such as `/api/campus/<id>?facility=<id>`, excludes pending rows.
+A hidden contact returns `404` regardless of the filters.
+
+#### Detail filter validation order
+
+The handler ignores `?q=`.
+It checks the `prepare_query` keys first, followed by `since`, `skip`, `limit`, and `depth`, in that order.
+It then checks `name_search` and the remaining filters (see § Errors).
+The four numeric parameters require integers.
+Invalid integers return `400`.
+A negative `skip` also returns `400`, subject to the name-search exception below.
+
+#### Detail path ID
+
+The handler parses `{id}` like `limit`.
+Both `/api/net/%D9%A1` and `/api/net/+1` return network 1.
+A noninteger ID returns `404` (`Not found.`) after parameter validation, even when a filter excludes every object.
+Upstream's `get_object_or_404` converts the ID after `get_queryset` checks the filters (DRF `generics.py:13-21`, `:87-100`).
+
+A slash in the ID or a dot with a suffix other than `.json` returns `404` before parameter validation.
+For example, `/api/net/1.5?since=abc` returns `404` because upstream checks the format suffix first (DRF `negotiation.py:80-88`, `views.py:408-411`).
+`/api/net/1.json` returns the object (see § Routes).
+
+#### Pagination on detail requests
+
+Upstream slices the query before looking up the object.
+A positive `limit` or `skip` returns `404` (`Not found.`).
+A negative `limit` returns the object.
+If `name_search` matches no rows, upstream returns the empty result before slicing.
+The mirror then returns the filter-miss `404`, even with a negative `skip` (see § Name search).
 
 ### Diacritic-insensitive matching
 
@@ -976,7 +998,7 @@ For example, `?name=Koln` and `?name__contains=koln` both match `Köln`.
 Implementation: each row carries a sibling `<field>_fold` shadow column populated at sync time via `internal/unifold.Fold` (NFKD decomposition + a ligature map).
 Filter routing happens in `internal/pdbcompat/filter.go`.
 When `tc.FoldedFields[<field>]` is `true`, `buildExact`, `buildContains`, `buildStartsWith` and `buildIn` run the predicate against `<field>_fold` with `unifold.Fold(value)` on the right-hand side.
-The shadow columns carry `entgql.Skip(SkipAll)` and `entrest.WithSkip(true)` so they are invisible to GraphQL, REST, and proto wire surfaces — they exist only to power pdbcompat folding.
+The shadow columns carry `entgql.Skip(SkipAll)` and `entrest.WithSkip(true)` so they are invisible to GraphQL, REST, and proto wire surfaces and serve only pdbcompat folding.
 See § Known Divergences for the upstream-parity comparison and § Validation Notes for why MySQL collation is *not* the upstream mechanism.
 
 ### Soft-delete tombstones
@@ -1555,7 +1577,7 @@ curl "https://peeringdb-plus.fly.dev/api/ix?country=DE&limit=50"
 # Only return id and name
 curl "https://peeringdb-plus.fly.dev/api/ix?country=DE&fields=id,name"
 
-# Networks updated since 2024-01-01 (Unix seconds) — admits tombstones
+# Networks updated since 2024-01-01 (Unix seconds), including tombstones
 curl "https://peeringdb-plus.fly.dev/api/net?since=1704067200"
 
 # Diacritic-insensitive substring match against organization names
@@ -1642,7 +1664,7 @@ Responses include an `X-Powered-By` header identifying the server as PeeringDB P
 
 ## 5. ConnectRPC / gRPC (`/peeringdb.v1.*`)
 
-Implemented in `internal/grpcserver/` using [ConnectRPC](https://connectrpc.com/) — a gRPC-compatible framework that speaks three protocols on the same endpoint:
+Implemented in `internal/grpcserver/` using [ConnectRPC](https://connectrpc.com/), a gRPC-compatible framework that speaks three protocols on the same endpoint:
 
 | Protocol | Typical client | Content types |
 |----------|----------------|---------------|
@@ -1672,7 +1694,7 @@ All 13 entity types expose the same three RPCs (`proto/peeringdb/v1/services.pro
 | `peeringdb.v1.OrganizationService` | `GetOrganization` | `ListOrganizations` | `StreamOrganizations` |
 | `peeringdb.v1.PocService` | `GetPoc` | `ListPocs` | `StreamPocs` |
 
-The URL path for every RPC is `/{fully.qualified.ServiceName}/{MethodName}` — e.g. `/peeringdb.v1.NetworkService/GetNetwork`.
+The URL path for every RPC is `/{fully.qualified.ServiceName}/{MethodName}`, for example `/peeringdb.v1.NetworkService/GetNetwork`.
 
 ### Messages
 
@@ -1723,8 +1745,8 @@ The keyset carries every sort key, so it matches the three-key ordering exactly:
 
 | Field | Semantics |
 |-------|-----------|
-| `since_id` | Filter — emits only rows with `id > since_id`. Applied as a `WHERE` predicate; **does not seed the keyset cursor** |
-| `updated_since` | Filter — emits only rows with `updated > updated_since`. Applied as a `WHERE` predicate; **does not seed the keyset cursor** |
+| `since_id` | Returns only rows with `id > since_id`. Applied as a `WHERE` predicate; **does not seed the keyset cursor** |
+| `updated_since` | Returns only rows with `updated > updated_since`. Applied as a `WHERE` predicate; **does not seed the keyset cursor** |
 
 Every stream is capped by `PDBPLUS_STREAM_TIMEOUT` (default `60s`) enforced via `context.WithTimeout` at the handler.
 Exceeding the timeout closes the stream with `DEADLINE_EXCEEDED`.
@@ -1732,11 +1754,12 @@ Exceeding the timeout closes the stream with `DEADLINE_EXCEEDED`.
 ### `pdbplus-total-count` response header
 
 On **full streams** (both `since_id` and `updated_since` unset), the handler runs a `SELECT COUNT(*)` preflight and sets the `pdbplus-total-count` response header to the total matching row count.
-On **delta streams** (either `since_id` or `updated_since` set), the COUNT preflight is skipped entirely and the `pdbplus-total-count` header is **absent** — not "present with 0" and not "present with -1".
+On **delta streams** (either `since_id` or `updated_since` set), the COUNT preflight is skipped entirely and the `pdbplus-total-count` header is **absent**.
 Clients of delta streams have no use for a full-table total and the skip avoids a needless full-table scan.
 
 The header was named `grpc-total-count` before v1.23; the `Grpc-` prefix is reserved for protocol metadata by connect-go/gRPC, so the application header moved to the `pdbplus-` prefix.
-The legacy `grpc-total-count` name is still dual-emitted for a deprecation window and will be removed in a future release — migrate clients to `pdbplus-total-count`.
+The legacy `grpc-total-count` name is still dual-emitted for a deprecation window and will be removed in a future release.
+Migrate clients to `pdbplus-total-count`.
 
 ### Errors
 
@@ -1777,7 +1800,7 @@ grpcurl -d '{"page_size": 10, "org_id": 10}' peeringdb-plus.fly.dev:443 \
 grpcurl -d '{"updated_since": "2025-01-01T00:00:00Z"}' peeringdb-plus.fly.dev:443 \
   peeringdb.v1.OrganizationService/StreamOrganizations
 
-# Connect-over-HTTP JSON — works with plain curl
+# Connect-over-HTTP JSON with curl
 curl -X POST https://peeringdb-plus.fly.dev/peeringdb.v1.NetworkService/GetNetwork \
   -H "Content-Type: application/json" \
   -d '{"id": 20}'
@@ -1850,18 +1873,20 @@ In GraphQL, `null` also means redacted: read `ixfIxpMemberListURLVisible` to tel
 ConnectRPC sends no wrapper for a NULL or empty value.
 
 The single source of truth is `internal/privfield.Redact(ctx, visible, value)`, generic over the stored type of the value.
-Every serializer calls it, and `internal/middleware.PrivacyTier` stamps the resolved tier on the request context — unstamped contexts fail-closed to `TierPublic`.
+Every serializer calls it, and `internal/middleware.PrivacyTier` stamps the resolved tier on the request context.
+An unstamped context defaults to `TierPublic`.
 
 | Surface | Mechanism |
 |---------|-----------|
 | `/api/` (pdbcompat) | `internal/pdbcompat/serializer.go` `ixLanFromEnt(ctx, l)`. When `Redact` returns `omit=true`, the URL is a nil `**string`, and the JSON struct tag `,omitempty` removes the key. When the caller may see it, the key carries the stored value, and a NULL value renders as `null` |
 | `/rest/v1/*` (entrest) | `RESTFieldRedact` (`internal/middleware/rest_redact.go`) reads every JSON response under `/rest/v1/` except `openapi.json`. When `Redact` returns `omit=true`, it deletes the key from each object that has the `_visible` companion, including ixlan objects under `edges`. It runs inside `middleware.RESTError`, so error bodies pass through unchanged |
-| `/peeringdb.v1.IxLanService/*` (ConnectRPC) | `internal/grpcserver/ixlan.go` `ixLanToProto(ctx, il)` returns `nil *wrapperspb.StringValue` — wire absence under proto3 optional |
+| `/peeringdb.v1.IxLanService/*` (ConnectRPC) | `internal/grpcserver/ixlan.go` `ixLanToProto(ctx, il)` returns `nil *wrapperspb.StringValue` (absent on the wire) |
 | `/graphql` | `graph/schema.resolvers.go` `ixLanResolver.IxfIxpMemberListURL` returns Go `nil` → GraphQL `null` |
 | `/ui/` | No render path renders the URL today; future templates must call `privfield.Redact` in the data-prep step |
 | `/mcp` | No tool returns the URL |
 
-Operators who run a private deployment can flip `PDBPLUS_PUBLIC_TIER=users` to make anonymous callers behave as authenticated users — the startup logger emits a `WARN` with `public_tier=users` so the override is visible in deploy logs.
+Operators who run a private deployment can flip `PDBPLUS_PUBLIC_TIER=users` to make anonymous callers behave as authenticated users.
+The startup logger emits a `WARN` with `public_tier=users` so the override is visible in deploy logs.
 The Users tier gets what upstream gives an authenticated user who is not a member of the owning organization: `Public` and `Users` values and `poc` rows, but not `Private` ones.
 The mirror has no organization membership, so no tier sees `Private` data.
 
@@ -1923,7 +1948,8 @@ The root bypasses the readiness middleware so service discovery still works whil
 
 Liveness probe.
 Always returns `200 OK` with a fixed JSON body as long as the process can serve HTTP.
-It does **not** check database connectivity or sync state — a failing `/healthz` means the process itself is wedged and should be restarted.
+It does **not** check database connectivity or sync state.
+A failing `/healthz` means the process itself is wedged and should be restarted.
 
 Bypasses the readiness middleware.
 
@@ -1942,7 +1968,8 @@ Otherwise it returns `503 Service Unavailable`.
 After a failed sync, `/readyz` returns `503` until the next sync attempt starts: a retry or the next scheduled cycle.
 Replicas read the same replicated `sync_status` table, so every machine returns `503` during that time.
 The Fly.io health check uses `/readyz`, so Fly Proxy stops routing to these machines until then.
-The response body is the opaque shape `{"status":"ok"}` or `{"status":"unhealthy"}` — detailed error strings are written to structured logs only (security hardening: the wire body does not leak internal failure detail).
+The response body is the opaque shape `{"status":"ok"}` or `{"status":"unhealthy"}`.
+Only the structured logs contain error details.
 
 Bypasses the readiness-gate middleware itself (so a probe can observe the unready state rather than being redirected to the syncing page).
 
@@ -1995,7 +2022,8 @@ It enforces these limits:
 | ConnectRPC `page_size` | List RPCs | `100`, maximum `1000` (a larger value is clamped) | `internal/grpcserver/pagination.go` (hardcoded) |
 | MCP `page_size` | Search and relation pages | `20`, maximum `100` | `internal/mcpserver` (hardcoded) |
 
-Upstream PeeringDB rate limits apply to the sync worker's outbound requests — setting `PDBPLUS_PEERINGDB_API_KEY` raises that ceiling.
+Upstream PeeringDB rate limits apply to the sync worker's outbound requests.
+Setting `PDBPLUS_PEERINGDB_API_KEY` raises that ceiling.
 
 Deployment-level rate limiting (e.g., Fly.io edge, Cloudflare, or a load balancer) is not configured in this repository.
 
@@ -2548,7 +2576,17 @@ Locked by `TestParity_NameSearch/DIVERGENCE_name_search_error_status`.
 
 ### Detail request server errors
 
-**Request:** A single-object GET that upstream answers with a server error: a negative `skip`, unless the request has a `name_search` that matches no row, for example `/api/net/<id>?skip=-1`; a `since` that is a number but not an integer, for example `/api/net/<id>?since=1.5`; on a list or a single-object GET, a `since` that is infinite or too large for a float, for example `?since=inf` or `?since=1e999`; a `name_search` value on `org`, `fac`, `ix`, `net`, `campus` or `carrier` that Python `int()` rejects after the digit test, for example `/api/net/<id>?name_search=%C2%B2`; a filter value that does not parse for the field type, for example `?asn__lt=abc` or `?created__lt=x`, or an empty `__in` on an integer field (`?asn__in=`); and `/api/campus/<id>?facility__in=<ids>` (or another `campus?facility` key) that matches two or more facilities of the campus
+**Request:** The following detail requests trigger an upstream server error.
+The infinite `since` case also applies to lists.
+
+| Condition | Example |
+|---|---|
+| Negative `skip`, unless `name_search` matches no rows | `/api/net/<id>?skip=-1` |
+| Numeric `since` that does not parse as an integer | `/api/net/<id>?since=1.5` |
+| Infinite `since`, or a value too large for a float | `?since=inf`, `?since=1e999` |
+| On `org`, `fac`, `ix`, `net`, `campus`, or `carrier`, `name_search` passes the digit test but Python's `int()` rejects it | `/api/net/<id>?name_search=%C2%B2` |
+| Filter value cannot parse as the field type, or an integer `__in` list is empty | `?asn__lt=abc`, `?created__lt=x`, `?asn__in=` |
+| A campus facility filter matches two or more facilities of the same campus | `/api/campus/<id>?facility__in=<ids>` |
 
 **Upstream:** Returns `500`.
 `retrieve` (2.83.0 `rest.py:849-865`) has no error handler, and DRF runs `get_queryset` outside its `404` wrapper.

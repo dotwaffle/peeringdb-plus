@@ -10,18 +10,18 @@ import (
 
 // TestSchemaAlignmentWithVisibilityDiff locks in the empirical finding that
 // the committed visibility diff.json contains only two auth-gated surfaces,
-// both already covered by existing ent fields —
+// both already covered by existing ent fields --
 //
-//  1. poc row-level visibility — ent/schema/poc.go `visible` field
+//  1. poc row-level visibility -- ent/schema/poc.go `visible` field
 //     (Public vs Users).
-//  2. ixlan.ixf_ixp_member_list_url — ent/schema/ixlan.go
+//  2. ixlan.ixf_ixp_member_list_url -- ent/schema/ixlan.go
 //     `ixf_ixp_member_list_url_visible` field.
 //
 // Any future re-capture that surfaces a new auth-gated field will fail this
 // test and force the visibility assumptions to be re-evaluated before the
 // privacy policy ships against a stale assumption.
 //
-// This is a regression guard, not a feature test — if it fails, do not "fix"
+// This is a regression guard, not a feature test -- if it fails, do not "fix"
 // it by editing the allowlist. Instead, add the appropriate <field>_visible
 // ent field per the v1.14 Key Decision.
 func TestSchemaAlignmentWithVisibilityDiff(t *testing.T) {
@@ -40,7 +40,7 @@ func TestSchemaAlignmentWithVisibilityDiff(t *testing.T) {
 	// Test 1 (happy path): schema_version matches the frozen constant.
 	t.Run("schema_version_matches", func(t *testing.T) {
 		if report.SchemaVersion != ReportSchemaVersion {
-			t.Errorf("schema_version: got %d, want %d (diff.json is stale — regenerate with pdbcompat-check)",
+			t.Errorf("schema_version: got %d, want %d (diff.json is stale -- regenerate with pdbcompat-check)",
 				report.SchemaVersion, ReportSchemaVersion)
 		}
 	})
@@ -55,7 +55,7 @@ func TestSchemaAlignmentWithVisibilityDiff(t *testing.T) {
 	t.Run("all_13_types_present", func(t *testing.T) {
 		for _, tname := range expectedTypes {
 			if _, ok := report.Types[tname]; !ok {
-				t.Errorf("missing type %q in diff.json — visibility capture is incomplete; re-run capture for all 13 types",
+				t.Errorf("missing type %q in diff.json -- visibility capture is incomplete; re-run capture for all 13 types",
 					tname)
 			}
 		}
@@ -65,7 +65,7 @@ func TestSchemaAlignmentWithVisibilityDiff(t *testing.T) {
 	// appear in the allowlist. The allowlist intentionally covers only the
 	// two pre-known auth-gated surfaces.
 	//
-	// poc entries are row-level leakage — 460 previously-hidden Users-tier
+	// poc entries are row-level leakage -- 460 previously-hidden Users-tier
 	// rows entering the result set, each carrying all 10 of their fields.
 	// These are NOT new schema fields; they are signal that poc.visible
 	// (already in ent/schema/poc.go) is the correct row-level gate.
@@ -92,7 +92,7 @@ func TestSchemaAlignmentWithVisibilityDiff(t *testing.T) {
 					continue
 				}
 				t.Errorf(
-					"unexpected auth-gated field %q.%q in testdata/visibility-baseline/diff.json — "+
+					"unexpected auth-gated field %q.%q in testdata/visibility-baseline/diff.json -- "+
 						"no schema work was planned for this. Add an ent <field>_visible field per the "+
 						"<field>_visible convention (see ent/schema/ixlan.go "+
 						"ixf_ixp_member_list_url_visible for the template).",
@@ -103,16 +103,16 @@ func TestSchemaAlignmentWithVisibilityDiff(t *testing.T) {
 	})
 
 	// Test 4 (poc row-level sanity): confirm the visible enum drifts the way
-	// we expect — anon sees only Public, auth sees Public + Users. This is
+	// we expect -- anon sees only Public, auth sees Public + Users. This is
 	// the signal that poc.visible is the correct row-level discriminator.
 	t.Run("poc_visible_drifts_public_to_users", func(t *testing.T) {
 		pocRep, ok := report.Types["beta/poc"]
 		if !ok {
-			t.Fatal("beta/poc missing from report — covered separately by all_13_types_present")
+			t.Fatal("beta/poc missing from report -- covered separately by all_13_types_present")
 		}
 		wantAnon := []string{"Public"}
 		if !slices.Equal(pocRep.VisibleValuesAnon, wantAnon) {
-			t.Errorf("poc visible_values_anon: got %v, want %v — anonymous responses should only carry Public rows",
+			t.Errorf("poc visible_values_anon: got %v, want %v -- anonymous responses should only carry Public rows",
 				pocRep.VisibleValuesAnon, wantAnon)
 		}
 		// Auth set must contain both Public AND Users. It may be ordered
@@ -122,14 +122,14 @@ func TestSchemaAlignmentWithVisibilityDiff(t *testing.T) {
 			t.Errorf("poc visible_values_auth missing \"Public\": got %v", pocRep.VisibleValuesAuth)
 		}
 		if !slices.Contains(pocRep.VisibleValuesAuth, "Users") {
-			t.Errorf("poc visible_values_auth missing \"Users\": got %v — this is the key visibility signal that "+
+			t.Errorf("poc visible_values_auth missing \"Users\": got %v -- this is the key visibility signal that "+
 				"Users-tier rows are hidden from anon responses; if absent, the capture did not include "+
 				"any Users-tier POCs and the sample is unrepresentative", pocRep.VisibleValuesAuth)
 		}
 	})
 
 	// Test 5 (non-AuthOnly visible field on poc): the `visible` field itself
-	// is a controlled enum, not an auth-gated field — so it must appear in
+	// is a controlled enum, not an auth-gated field -- so it must appear in
 	// poc.Fields with AuthOnly==false. ValueSetDrift is an optional flag
 	// (may be true or absent), so we do not assert on it here; the drift is
 	// already validated in Test 4 via VisibleValuesAnon/Auth.
@@ -145,9 +145,9 @@ func TestSchemaAlignmentWithVisibilityDiff(t *testing.T) {
 			}
 			return
 		}
-		// Field missing from Fields is acceptable — diff.go only emits the
+		// Field missing from Fields is acceptable -- diff.go only emits the
 		// "visible" entry when ValueSetDrift fires. Note it for maintainers
 		// but do not fail; Test 4 covers the drift signal directly.
-		t.Log("poc.visible not present in Fields — value-set drift synthesis did not fire; Test 4 covers the anon/auth drift directly")
+		t.Log("poc.visible not present in Fields -- value-set drift synthesis did not fire; Test 4 covers the anon/auth drift directly")
 	})
 }

@@ -3,8 +3,6 @@ package web
 import (
 	"context"
 	"fmt"
-	"strconv"
-	"strings"
 
 	"github.com/dotwaffle/peeringdb-plus/ent"
 	"github.com/dotwaffle/peeringdb-plus/internal/catalog"
@@ -134,24 +132,4 @@ func trimPage[T any](items []T, limit int) ([]T, bool) {
 		return items[:limit], true
 	}
 	return items, false
-}
-
-func parseASNQuery(q string) (int64, bool) {
-	s := strings.TrimSpace(q)
-	if len(s) >= 2 && strings.EqualFold(s[:2], "as") {
-		s = strings.TrimSpace(s[2:])
-	}
-	if s == "" {
-		return 0, false
-	}
-	for _, r := range s {
-		if r < '0' || r > '9' {
-			return 0, false
-		}
-	}
-	v, err := strconv.ParseUint(s, 10, 32)
-	if err != nil || v == 0 {
-		return 0, false
-	}
-	return int64(v), true
 }

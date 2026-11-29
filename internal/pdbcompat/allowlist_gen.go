@@ -11,7 +11,7 @@
 package pdbcompat
 
 // Allowlists maps a PeeringDB type name (e.g. "net") to its Path A
-// allowlist — the set of <fk>__<field> and <fk>__<fk>__<field> keys
+// allowlist -- the set of <fk>__<field> and <fk>__<fk>__<field> keys
 // that mirror upstream serializers.py get_relation_filters(...) lists.
 var Allowlists = map[string]AllowlistEntry{
 	"campus": {
@@ -130,7 +130,7 @@ var FilterExcludes = map[string]map[string]bool{}
 // traversal.
 //
 // The map is emitted at
-// `go generate` time from gen.Graph — no runtime client.Schema walk,
+// `go generate` time from gen.Graph -- no runtime client.Schema walk,
 // no sync.Once, no init-order coupling. Freshness is enforced by the
 // existing go-generate drift-check CI gate (same precedent as the
 // v1.15 schema hygiene drops).

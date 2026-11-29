@@ -1,6 +1,6 @@
 // Package pdbtypes is the leaf source of truth for the 13 PeeringDB
-// object types. It imports nothing, so every layer of the tree —
-// codegen tools, sync, observability, operator tooling — can share one
+// object types. It imports nothing, so every layer of the tree --
+// codegen tools, sync, observability, operator tooling -- can share one
 // canonical list instead of hand-copying it.
 //
 // Each type is named in three domains:

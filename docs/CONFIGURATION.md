@@ -260,7 +260,7 @@ These validation errors stop startup:
 | `PDBPLUS_IS_PRIMARY` | Empty, or a value that `strconv.ParseBool` accepts | `PDBPLUS_IS_PRIMARY="<v>" is not a boolean (use true/false/1/0)` |
 | Any duration, bool, float, or integer variable | Must parse | `invalid duration "<v>" for <VAR>`, and the same form for `bool`, `float`, and `integer` |
 
-`PDBPLUS_LOG_LEVEL` is **not** in this table by design -- invalid values fall back to `INFO` rather than aborting startup, because a malformed log-level string is operator-friendly and should not take production down (an explicit deviation from the fail-fast rule).
+If `PDBPLUS_LOG_LEVEL` is invalid, startup continues with the `INFO` log level.
 
 Duration-typed variables accept any value parseable by [`time.ParseDuration`](https://pkg.go.dev/time#ParseDuration) (e.g., `500ms`, `90s`, `2h30m`).
 Bool-typed variables accept the values recognized by [`strconv.ParseBool`](https://pkg.go.dev/strconv#ParseBool) (`1`/`0`, `t`/`f`, `T`/`F`, `true`/`false`, `TRUE`/`FALSE`, `True`/`False`).
@@ -534,7 +534,7 @@ The OTel span attribute `pdbplus.sync.peak_heap_bytes` (Prometheus gauge `pdbplu
 `0` disables the warn.
 Investigate a sustained breach across multiple cycles before the primary reaches its 512 MB limit.
 The default is below the 512 MB Fly VM cap, but does not guarantee a warning before an OOM kill.
-Historical baseline (2026-04-17, not a current capacity guarantee): primary peak ~84 MiB, replicas 58–59 MiB, a historical measurement only.
+On 2026-04-17, the primary peaked at about 84 MiB and the replicas at 58 to 59 MiB.
 **Bare integer only**, with no unit suffix (the variable name encodes the unit).
 
 `400MB` is rejected.

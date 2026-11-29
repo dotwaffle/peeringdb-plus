@@ -58,7 +58,7 @@ func Default10k() BenchSeedShape {
 func Seed(tb testing.TB, client *ent.Client, shape BenchSeedShape) {
 	tb.Helper()
 	ctx := context.Background()
-	// Fixed PCG seed pair — math/rand/v2 guarantees cross-version
+	// Fixed PCG seed pair -- math/rand/v2 guarantees cross-version
 	// determinism for PCG (unlike the legacy math/rand source).
 	r := rand.New(rand.NewPCG(0xCAFEBABE, 0xDEADBEEF))
 	now := time.Now().UTC()
@@ -81,7 +81,7 @@ func Seed(tb testing.TB, client *ent.Client, shape BenchSeedShape) {
 	}
 
 	// Step 2: Networks in bulk. CreateBulk is much faster than a
-	// Create loop at 10k scale and each row has ~30 columns — keep
+	// Create loop at 10k scale and each row has ~30 columns -- keep
 	// chunks under SQLite's 32,766 variable cap.
 	const netChunk = 500
 	for start := 0; start < shape.Networks; start += netChunk {
@@ -100,7 +100,7 @@ func Seed(tb testing.TB, client *ent.Client, shape BenchSeedShape) {
 				SetNameFold(unifold.Fold(name)).
 				SetAsn(64000+id).
 				SetOrgID(orgID).
-				// Required bool/string fields — zero-values are fine
+				// Required bool/string fields -- zero-values are fine
 				// for bench purposes; we just need a valid row.
 				SetAllowIxpUpdate(false).
 				SetInfoIpv6(false).
@@ -181,7 +181,7 @@ func Seed(tb testing.TB, client *ent.Client, shape BenchSeedShape) {
 		}
 	}
 
-	// Step 5: NetworkIxLans — 3 per network, random ixlan per row.
+	// Step 5: NetworkIxLans -- 3 per network, random ixlan per row.
 	// id starts at 1; net_id field and ixlan_id field populated along
 	// with their edge counterparts so ent's FK integrity holds.
 	const nixChunk = 500

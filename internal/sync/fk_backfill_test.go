@@ -260,7 +260,7 @@ func TestFKCheckParent_BackfillCapZeroDisablesBackfill(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Query().Get("id__in") != "" {
 			backfillRequests.Add(1)
-			// Even if asked, we'd reject — but it shouldn't be asked.
+			// Even if asked, we'd reject -- but it shouldn't be asked.
 		}
 		typeName := strings.TrimPrefix(r.URL.Path, "/api/")
 		skip := r.URL.Query().Get("skip")
@@ -676,7 +676,7 @@ func TestFKCheckParent_BackfillDeadlineFallsBackToDrop(t *testing.T) {
 		t.Fatalf("init status table: %v", err)
 	}
 
-	// 1ns timeout — first backfill attempt fires past deadline.
+	// 1ns timeout -- first backfill attempt fires past deadline.
 	w := sync.NewWorker(pdbClient, client, db, sync.WorkerConfig{
 		FKBackfillMaxRequestsPerCycle: 10,
 		FKBackfillTimeout:             1 * time.Nanosecond,
@@ -917,7 +917,7 @@ func newBatchedTestServer(
 // TestFKBackfill_BatchedFetch_OneRequest: a single chunk of 50 nets
 // each referencing a unique missing org_id collapses to ONE batched
 // HTTP request via the chunk pre-pass. URL shape MUST be
-// ?since=1&id__in=101,102,…,150 (sorted ascending — the pre-pass uses
+// ?since=1&id__in=101,102,…,150 (sorted ascending -- the pre-pass uses
 // slices.Sorted(maps.Keys(...)) for deterministic ordering).
 func TestFKBackfill_BatchedFetch_OneRequest(t *testing.T) {
 	t.Parallel()
@@ -1052,8 +1052,8 @@ func TestFKBackfill_BatchedFetch_ChunksAt100(t *testing.T) {
 // each referencing a unique missing carrier (carrier 1..50) and a
 // shared existing fac. Each carrier (when fetched) references a unique
 // missing org (org 1001..1050). The chunk pre-pass collapses the
-// carrier+org chain into exactly TWO batched HTTP requests — one for
-// the 50 carriers, one recursive for the 50 orgs — instead of 100
+// carrier+org chain into exactly TWO batched HTTP requests -- one for
+// the 50 carriers, one recursive for the 50 orgs -- instead of 100
 // per-row HTTP calls under the legacy fkBackfillParent path.
 func TestFKBackfill_BatchedFetch_RecursiveGrandparents(t *testing.T) {
 	t.Parallel()
@@ -1062,7 +1062,7 @@ func TestFKBackfill_BatchedFetch_RecursiveGrandparents(t *testing.T) {
 	const sharedFacID = 999
 	const sharedFacOrgID = 9999
 
-	// One pre-existing org (the fac's parent — keeps the fac valid in
+	// One pre-existing org (the fac's parent -- keeps the fac valid in
 	// the bulk path so the carrierfac chunk's pre-pass only needs to
 	// chase carriers, not facs).
 	bulkOrgs := []json.RawMessage{orgJSON(sharedFacOrgID, "Existing Org", "ok")}
@@ -1224,7 +1224,7 @@ func TestFKBackfill_BatchedFetch_RespectsDeadline(t *testing.T) {
 	if err := sync.InitStatusTable(t.Context(), db); err != nil {
 		t.Fatalf("init: %v", err)
 	}
-	// 1ns timeout — pre-flight deadline check fires before any HTTP.
+	// 1ns timeout -- pre-flight deadline check fires before any HTTP.
 	w := sync.NewWorker(pdbClient, client, db, sync.WorkerConfig{
 		FKBackfillMaxRequestsPerCycle: numNets * 2,
 		FKBackfillTimeout:             1 * time.Nanosecond,
@@ -1247,7 +1247,7 @@ func TestFKBackfill_BatchedFetch_RespectsDeadline(t *testing.T) {
 // TestFKBackfill_WithholdsParentWhenGrandparentCapped is the negative
 // regression for the dangling-FK-at-commit rollback. A single carrierfac
 // references a missing carrier 403; carrier 403 references a missing
-// org 18985. The per-cycle request cap is set to exactly 1 — just enough
+// org 18985. The per-cycle request cap is set to exactly 1 -- just enough
 // to fetch the carrier, but NOT the recursive grandparent org. After the
 // grandparent recursion hits the cap and lands nothing, step 7 of
 // fkBackfillBatch must NOT upsert carrier 403 (its required org_id FK
@@ -1289,8 +1289,8 @@ func TestFKBackfill_WithholdsParentWhenGrandparentCapped(t *testing.T) {
 			"fac":        bulkFacs,
 			"carrierfac": cfs,
 		},
-		// Both carrier and org are fetchable upstream. The cap — not
-		// upstream absence — is what starves the org recursion, so this
+		// Both carrier and org are fetchable upstream. The cap -- not
+		// upstream absence -- is what starves the org recursion, so this
 		// test isolates the cap-exhaustion path specifically.
 		map[string]func(int) json.RawMessage{
 			"carrier": func(id int) json.RawMessage {
@@ -1323,7 +1323,7 @@ func TestFKBackfill_WithholdsParentWhenGrandparentCapped(t *testing.T) {
 		t.Fatalf("sync returned error (dangling FK rolled back the cycle): %v", err)
 	}
 
-	// Exactly one backfill HTTP call was issued — the carrier. The org
+	// Exactly one backfill HTTP call was issued -- the carrier. The org
 	// recursion was capped before it could fetch.
 	calls, _, byType := rec.snapshot()
 	if calls != 1 {
@@ -1336,7 +1336,7 @@ func TestFKBackfill_WithholdsParentWhenGrandparentCapped(t *testing.T) {
 		t.Errorf("org backfill calls = %d, want 0 (cap starved the recursion)", got)
 	}
 
-	// The parent must be WITHHELD — upserting it with a dangling org_id
+	// The parent must be WITHHELD -- upserting it with a dangling org_id
 	// is exactly what caused the commit-time rollback.
 	if got, _ := client.Carrier.Query().Count(t.Context()); got != 0 {
 		t.Errorf("carrierCount = %d, want 0 (parent withheld: required grandparent missing)", got)
@@ -1345,7 +1345,7 @@ func TestFKBackfill_WithholdsParentWhenGrandparentCapped(t *testing.T) {
 	if got, _ := client.CarrierFacility.Query().Count(t.Context()); got != 0 {
 		t.Errorf("carrierfacCount = %d, want 0 (child dropped: carrier FK unsatisfied)", got)
 	}
-	// The bulk-loaded fac survives — the cycle did NOT roll back.
+	// The bulk-loaded fac survives -- the cycle did NOT roll back.
 	if got, _ := client.Facility.Query().Count(t.Context()); got != 1 {
 		t.Errorf("facCount = %d, want 1 (bulk-loaded; cycle should not have rolled back)", got)
 	}

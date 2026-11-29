@@ -27,7 +27,7 @@ import (
 //   2. Bounded retry on HTTP 429 honoring Retry-After (numeric or HTTP-date).
 //      The cap below prevents a hostile / misconfigured upstream from
 //      stalling the sync goroutine for hours; if Retry-After exceeds the
-//      cap, the transport returns *RateLimitError without sleeping —
+//      cap, the transport returns *RateLimitError without sleeping --
 //      preserving the pre-existing short-circuit for PeeringDB's
 //      1-request-per-hour unauthenticated quota.
 //   3. WAF detection on HTTP 403: response body is sniffed for the well-known
@@ -40,17 +40,17 @@ import (
 //   4. Per-status-class request counters and per-cause retry counters on
 //      pdbplus.peeringdb.{requests,retries}.
 //
-// The doWithRetry method retains application-level retry on 5xx — the split
+// The doWithRetry method retains application-level retry on 5xx -- the split
 // keeps "transport plumbing" (limiter, 429, WAF) separate from "request
 // orchestration" (5xx ladder, context honoring, header set), which matches
 // the http.RoundTripper contract: one RoundTrip == one logical request from
 // the caller's perspective, even if the transport retries internally.
 
 // retryAfterCap bounds the sleep the transport will accept on 429.
-// PeeringDB's unauth quota emits Retry-After: 2200 (~36 minutes) — far
+// PeeringDB's unauth quota emits Retry-After: 2200 (~36 minutes) -- far
 // beyond anything we want to sleep inside a sync goroutine. With the cap,
 // such headers fail fast back to the sync scheduler which retries on the
-// next interval (1h unauth / 15m auth — both larger than the cap so the
+// next interval (1h unauth / 15m auth -- both larger than the cap so the
 // next scheduled tick lands AFTER the upstream window has cleared).
 const retryAfterCap = 60 * time.Second
 
@@ -61,11 +61,11 @@ const transportMaxAttempts = 3
 
 // wafSignatures is the closed set of body substrings that classify a 403
 // as a WAF / IP-block rejection rather than an API-key auth failure.
-// Sniff the first 4 KiB only — the body is restored via NopCloser before
+// Sniff the first 4 KiB only -- the body is restored via NopCloser before
 // the response is returned to the caller, so doWithRetry can still drain
 // it normally if it chooses to.
 //
-// Order matters for grep symmetry only — the matcher is a simple loop.
+// Order matters for grep symmetry only -- the matcher is a simple loop.
 var wafSignatures = []string{
 	"AWS WAF",
 	"Request blocked",
@@ -112,7 +112,7 @@ func newRateLimitedTransport(inner http.RoundTripper, limiter *rate.Limiter, log
 
 // RoundTrip implements http.RoundTripper. The limiter is consulted before
 // every attempt (each retry counts as a separate request against the
-// rate budget — an unauth 429 sleep + retry should NOT bypass the
+// rate budget -- an unauth 429 sleep + retry should NOT bypass the
 // per-request quota). The 429 retry loop is bounded by transportMaxAttempts.
 func (t *rateLimitedTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	ctx := req.Context()
@@ -130,7 +130,7 @@ func (t *rateLimitedTransport) RoundTrip(req *http.Request) (*http.Response, err
 
 		// Clone the request per RoundTripper contract: a transport must
 		// not mutate the caller's *http.Request, and on retry we need a
-		// fresh request value (body re-reads are not relevant — the sync
+		// fresh request value (body re-reads are not relevant -- the sync
 		// fetch path issues GETs without bodies).
 		attemptReq := req.Clone(ctx)
 		resp, err := t.inner.RoundTrip(attemptReq)
@@ -208,7 +208,7 @@ func (t *rateLimitedTransport) RoundTrip(req *http.Request) (*http.Response, err
 			return resp, nil
 		}
 
-		// Success or other status — return to caller. Application-level
+		// Success or other status -- return to caller. Application-level
 		// retry on 5xx still happens in doWithRetry.
 		return resp, nil
 	}
@@ -275,7 +275,7 @@ func classifyStatus(status int) string {
 // followed by the rest of the original body. Returns the bytes read for
 // caller inspection.
 //
-// On read error, resp.Body is closed and the error is returned — the
+// On read error, resp.Body is closed and the error is returned -- the
 // caller should treat this as a transport failure.
 func readAndRestoreBody(resp *http.Response, limit int64) ([]byte, error) {
 	if resp.Body == nil {

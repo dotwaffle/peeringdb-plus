@@ -69,7 +69,7 @@ func TestPrivacyTier_StampsUsers(t *testing.T) {
 
 // TestPrivacyTier_DoesNotModifyResponse is defence-in-depth against
 // accidental header/body writes. The middleware is a pure context
-// stamper — it must not set Vary, Set-Cookie, or any other response
+// stamper -- it must not set Vary, Set-Cookie, or any other response
 // header, must not change the status code, and must not write a body.
 func TestPrivacyTier_DoesNotModifyResponse(t *testing.T) {
 	t.Parallel()
@@ -139,7 +139,7 @@ func TestPrivacyTier_UpstreamCtxValuesPreserved(t *testing.T) {
 // Matches the established in-tree pattern used by
 // internal/peeringdb/client_test.go (setupTraceTest). WithSyncer is used
 // (not the default BatchSpanProcessor) so captured spans are available
-// synchronously on End — batching would race against the test assertion.
+// synchronously on End -- batching would race against the test assertion.
 func installInMemoryTracer(t *testing.T) *tracetest.InMemoryExporter {
 	t.Helper()
 	exporter := tracetest.NewInMemoryExporter()
@@ -165,7 +165,7 @@ func findStringAttr(span tracetest.SpanStub, key string) (string, bool) {
 // TestPrivacyTier_SetsOTelAttribute covers the observability contract.
 // The PrivacyTier middleware must stamp pdbplus.privacy.tier on the
 // active HTTP server span with the canonical string form of the
-// resolved tier. Values are strictly "public" or "users" — a third
+// resolved tier. Values are strictly "public" or "users" -- a third
 // value indicates cardinality drift and fails the test.
 //
 // The test does NOT import otelhttp. A thin in-test span wrapper
@@ -238,7 +238,7 @@ func TestPrivacyTier_SetsOTelAttribute(t *testing.T) {
 			}
 
 			// Defence-in-depth: assert the attribute appears exactly
-			// once — a stray duplicate stamping from a future refactor
+			// once -- a stray duplicate stamping from a future refactor
 			// would bloat cardinality-per-span even though the value
 			// matches, and should fail the regression.
 			var count int

@@ -1,6 +1,6 @@
 // Tests for the SDK Views configured in provider.go that trim otelhttp
 // cardinality. These are unit tests against a freshly-built
-// MeterProvider wired to a ManualReader — Setup() itself is not called
+// MeterProvider wired to a ManualReader -- Setup() itself is not called
 // because it pulls in autoexport (env-driven exporter selection) and we
 // don't need a network exporter to verify View behaviour.
 package otel
@@ -17,7 +17,7 @@ import (
 )
 
 // trimViews mirrors the Views block in Setup(). Keep this list in sync
-// when you add or remove a View in provider.go — there is no SoT extraction
+// when you add or remove a View in provider.go -- there is no SoT extraction
 // because the Views are inlined inside Setup(), and the cost of mirroring
 // is one short edit per change.
 func trimViews() []sdkmetric.View {
@@ -97,7 +97,7 @@ func TestViews_DropsBodySize(t *testing.T) {
 		"http.server.response.body.size",
 	}
 	for _, name := range dropped {
-		// Histograms are the natural shape for body sizes — Drop
+		// Histograms are the natural shape for body sizes -- Drop
 		// applies regardless of instrument kind, so a single shape is
 		// enough for the assertion.
 		h, err := meter.Int64Histogram(name)
@@ -153,7 +153,7 @@ func TestViews_HTTPDurationCoarsensBuckets(t *testing.T) {
 // TestViews_HTTPDurationDropsMethodAttribute records two samples that differ
 // only by http.request.method (and a few other denied keys); after the
 // AttributeFilter strips those, the two samples must collapse into one
-// data point — proving method is no longer an axis.
+// data point -- proving method is no longer an axis.
 func TestViews_HTTPDurationDropsMethodAttribute(t *testing.T) {
 	t.Parallel()
 	mp, reader := newTestProvider(t)

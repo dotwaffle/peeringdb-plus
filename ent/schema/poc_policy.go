@@ -18,7 +18,7 @@ import (
 // strip hand-added methods. The generator only touches files named after
 // the generated type (`poc.go`), so `poc_policy.go` is invisible to it.
 // ent's codegen still picks this method up via reflection on the Poc
-// schema type — the Go file split is transparent to ent.
+// schema type -- the Go file split is transparent to ent.
 //
 // Query rule: a row is admitted when its visible value is in
 // privctx.TierFrom(ctx).AdmittedVisibilities(), or when it is NULL (see
@@ -38,7 +38,7 @@ import (
 // `visible = 'Public'` FALSE for NULL, so we OR with VisibleIsNil for
 // defence-in-depth against any future migration that leaves rows with
 // unset visibility. The schema's Default("Public") also backstops this
-// on inserts — two independent safeguards.
+// on inserts -- two independent safeguards.
 func (Poc) Policy() ent.Policy {
 	return privacy.Policy{
 		Query: privacy.QueryPolicy{

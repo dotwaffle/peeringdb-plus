@@ -16,7 +16,7 @@ import (
 // This probe proves otherwise: ent-generated code at
 // `dialect/sql/sqlgraph/graph.go:1086` guards the Limit clause with
 // `if q.Limit != 0`, so .Limit(0) is equivalent to not calling .Limit()
-// at all — both return ALL rows.
+// at all -- both return ALL rows.
 //
 // Consequence: the 13 list closures in registry_funcs.go can either pass
 // opts.Limit unconditionally OR gate on `opts.Limit > 0` (defensive).
@@ -30,7 +30,7 @@ func TestEntLimitZeroProbe(t *testing.T) {
 	client := testutil.SetupClient(t)
 
 	// Network.asn is unique+positive and name is required; spread asn/id
-	// to satisfy both constraints. No Organization FK needed — org_id is
+	// to satisfy both constraints. No Organization FK needed -- org_id is
 	// Optional+Nillable on the Network schema.
 	now := time.Now()
 	for i := 1; i <= 3; i++ {

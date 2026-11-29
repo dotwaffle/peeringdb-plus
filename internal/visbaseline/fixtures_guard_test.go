@@ -25,7 +25,7 @@ type errorReporter interface {
 // asserts every PII field's string value is one of the sentinel placeholders
 // (PlaceholderString, PlaceholderNumber, PlaceholderBool) or null.
 //
-// The test is SKIPPED when testdata/visibility-baseline/ does not exist —
+// The test is SKIPPED when testdata/visibility-baseline/ does not exist --
 // this keeps the test runnable in CI before plan 04 has committed fixtures.
 // Once fixtures land, the test enforces the no-PII invariant on every
 // `go test` run. Any regression (e.g. someone edits a fixture and forgets
@@ -109,7 +109,7 @@ func walkPII(r errorReporter, file, jsonPath string, v any, placeholders map[str
 							file, childPath)
 					}
 				case float64, bool:
-					// Non-string values on PII fields are ALSO a red flag — the
+					// Non-string values on PII fields are ALSO a red flag -- the
 					// redactor emits placeholder strings. Anything else means
 					// the fixture bypassed the redactor.
 					r.Errorf("%s: PII field %s has non-placeholder non-null value of type %T",

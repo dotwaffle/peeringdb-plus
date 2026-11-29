@@ -54,13 +54,13 @@ type RowSize struct {
 // counts and the Depth0 figures. A
 // bare /api/org/<id> at the default depth=2 bills roughly 8.6 KiB for
 // the single expanded org, so only a degenerately small budget would
-// 413 it — the check is a floor, not a bound on _set cardinality.
+// 413 it -- the check is a floor, not a bound on _set cardinality.
 var typicalRowBytes = map[string]RowSize{
 	// Depth0 calibrated 2026-04-19; Depth2 recalibrated 2026-06-08 after the
 	// depth-parity work, both from seed.Full at benchtime=20x × count=3.
 	// 2026-09-23 raised the entries that had drifted (see above).
 	// Values = ceil(2 × measured_bytes_per_op / 64) * 64.
-	peeringdb.TypeOrg:        {Depth0: 704, Depth2: 8448},  // org (Depth2 expands net/fac/ix/carrier/campus sets → largest row in the table). Depth0 bumped from 640 → 704 — seed.Full mean is 325 bytes vs bench's single-row 317, so 2× rounds up one 64-byte bucket higher.
+	peeringdb.TypeOrg:        {Depth0: 704, Depth2: 8448},  // org (Depth2 expands net/fac/ix/carrier/campus sets → largest row in the table). Depth0 bumped from 640 → 704 -- seed.Full mean is 325 bytes vs bench's single-row 317, so 2× rounds up one 64-byte bucket higher.
 	peeringdb.TypeNet:        {Depth0: 1664, Depth2: 2560}, // Depth0/Depth2 bumped one 64-byte bucket each when ixp_update_exclude joined NetworkSerializer (2.80.1 parity).
 	peeringdb.TypeFac:        {Depth0: 1344, Depth2: 3392},
 	peeringdb.TypeIX:         {Depth0: 1280, Depth2: 2688},

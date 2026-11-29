@@ -83,7 +83,7 @@ func (s *CachingState) Clear() {
 
 // Middleware returns the HTTP caching middleware factory. The returned factory
 // captures syncInterval and the pre-computed Cache-Control header value once,
-// then on every request issues exactly one atomic load of the current ETag —
+// then on every request issues exactly one atomic load of the current ETag --
 // no SHA-256, no time formatting, no DB access. If the ETag pointer is nil
 // (pre-sync state), caching headers are skipped and the request passes through
 // unchanged.
@@ -148,7 +148,7 @@ func (s *CachingState) Middleware() func(http.Handler) http.Handler {
 			// by the version-keyed ETag, or the relative text freezes
 			// at cache-creation time and misleads users for up to a
 			// full sync interval. Exact path match is sufficient for
-			// current use — prefix matching can be added if needed.
+			// current use -- prefix matching can be added if needed.
 			if slices.Contains(skipPaths, r.URL.Path) {
 				w.Header().Set("Cache-Control", "no-store")
 				next.ServeHTTP(w, r)
@@ -244,7 +244,7 @@ func computeETag(version string) string {
 // current ETag. Per RFC 9110 §13.1.2 the header carries a comma-separated
 // list of entity tags (or the "*" wildcard, which matches any ETag);
 // clients that cached several representations legitimately send
-// `W/"a", W/"b"` and expect a 304 when ANY member matches — the previous
+// `W/"a", W/"b"` and expect a 304 when ANY member matches -- the previous
 // whole-string comparison failed every multi-tag request into a full 200.
 func etagMatch(ifNoneMatch, etag string) bool {
 	ifNoneMatch = strings.TrimSpace(ifNoneMatch)

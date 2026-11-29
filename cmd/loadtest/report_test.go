@@ -17,7 +17,7 @@ import (
 // This locks the contract that p99 of {1ms × 99, 100ms × 1} reports
 // the typical-latency, with the outlier surfacing only at p100. Soak
 // reports do NOT print p100, so a single anomalous request will not
-// register on the dashboard — operators read p99 and the err count
+// register on the dashboard -- operators read p99 and the err count
 // instead. The doc comment in report.go documents this trade-off.
 func TestPercentilesFromSorted(t *testing.T) {
 	t.Parallel()

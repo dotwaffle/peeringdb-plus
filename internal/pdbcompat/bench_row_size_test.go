@@ -21,7 +21,7 @@ import (
 
 // BenchmarkRowSize measures serialized bytes per row for each entity type
 // at depth=0 (list shape) and depth=2 (detail expansion). Drives
-// calibration of typicalRowBytes — run with:
+// calibration of typicalRowBytes -- run with:
 //
 //	go test -run=NONE -bench=BenchmarkRowSize ./internal/pdbcompat -benchtime=20x -count=3
 //
@@ -95,7 +95,7 @@ func BenchmarkRowSize(b *testing.B) {
 					b.Fatalf("list %s: %v", name, err)
 				}
 				if len(rows) == 0 {
-					b.Skipf("seed produced 0 rows for %s — extend seed.Full", name)
+					b.Skipf("seed produced 0 rows for %s -- extend seed.Full", name)
 				}
 				// For depth=2 we call Get on the first id (list does not honour depth).
 				var sample any
@@ -139,7 +139,7 @@ func extractID(tb testing.TB, row any) int {
 		tb.Fatalf("unmarshal id probe: %v", err)
 	}
 	if probe.ID == 0 {
-		tb.Fatalf("row id=0 — seed must assign non-zero ids")
+		tb.Fatalf("row id=0 -- seed must assign non-zero ids")
 	}
 	return probe.ID
 }

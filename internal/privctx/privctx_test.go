@@ -36,7 +36,7 @@ func TestTier_Roundtrip(t *testing.T) {
 }
 
 // TestTierFrom_ZeroValueIsPublic asserts that an
-// un-stamped context defaults to TierPublic — the most restrictive tier,
+// un-stamped context defaults to TierPublic -- the most restrictive tier,
 // i.e. fail-safe-closed.
 func TestTierFrom_ZeroValueIsPublic(t *testing.T) {
 	t.Parallel()
@@ -62,7 +62,7 @@ func TestTierFrom_WrongTypeIsPublic(t *testing.T) {
 }
 
 // TestWithTier_ChildCtxInheritsValue verifies that derived contexts
-// (WithTimeout, WithCancel, etc.) inherit the stamped tier — required
+// (WithTimeout, WithCancel, etc.) inherit the stamped tier -- required
 // because every HTTP handler wraps the request ctx with a timeout
 // downstream of the privacy middleware.
 func TestWithTier_ChildCtxInheritsValue(t *testing.T) {

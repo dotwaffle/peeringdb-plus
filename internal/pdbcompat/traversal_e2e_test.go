@@ -14,7 +14,7 @@ import (
 // setupTraversalHandler builds a Handler over a seed.Full-populated
 // in-memory client. The E2E matrix below relies on the traversal
 // fixture rows (IDs 8000+) that seed.Full adds on top of the pre-existing
-// 13-entity baseline — assertions target specific row IDs, not smoke-level
+// 13-entity baseline -- assertions target specific row IDs, not smoke-level
 // counts.
 func setupTraversalHandler(t *testing.T) *http.ServeMux {
 	t.Helper()
@@ -71,17 +71,17 @@ func equalIntSets(a, b []int) bool {
 // TestTraversal_E2E_Matrix locks cross-entity traversal behaviour end-to-end
 // through the handler dispatch path against a seed.Full-populated client.
 // Every subtest asserts specific expected row IDs (or explicit empty set)
-// — no smoke-level "status==200 AND len(data) > 0" assertions. The seed
+// -- no smoke-level "status==200 AND len(data) > 0" assertions. The seed
 // fixtures at IDs 8000+ (org/campus/ix/ixlan/fac/3 nets) are the
 // deterministic targets for each URL shape.
 //
 // Coverage matrix (18 subtests):
 //   - Path A 1-hop: org__name on net, fac, ix, carrier (4 entity cases)
 //   - Path A 1-hop: campus__name on fac (5th 1-hop case)
-//   - Path A 2-hop: fac?ixlan__ix__fac_count__gt=0 — silent-ignored
+//   - Path A 2-hop: fac?ixlan__ix__fac_count__gt=0 -- silent-ignored
 //     (fac has no ixlan edge). Upstream ignores it too: fac has no
 //     ixlan relation (2.83.0 serializers.py:2092-2210, :970-996).
-//   - 2-hop, not allowlisted: fac?ixlan__ix__id=8001 — silent-ignored,
+//   - 2-hop, not allowlisted: fac?ixlan__ix__id=8001 -- silent-ignored,
 //     the same as upstream (same reason)
 //   - prepare_query relation keys: net?ix__id=20 and
 //     net?ix__name__contains=TestIX walk netixlan -> ixlan -> ix, as
@@ -89,16 +89,16 @@ func equalIntSets(a, b []int) bool {
 //     serializers.py:3708-3740). TestIX has no netixlan, so the second
 //     key matches no net.
 //   - Path B fallback 1-hop: net?org__city=Amsterdam (edge exists, field
-//     exists, no row matches) — expected empty set
+//     exists, no row matches): expected empty set
 //   - Unknown-field silent-ignore (5 cases): unknown local, unknown edge,
-//     known edge with unknown target field, 3-hop, 4-hop — each returns
+//     known edge with unknown target field, 3-hop, 4-hop -- each returns
 //     the unfiltered live-row set for the type (DeletedNet 8003 excluded
 //     by the status matrix)
 //   - Multi-filter composition:
 //     net?org__id=1&ix=20: both keys filter, and net 10 matches both
-//   - _fold preservation: net?name__contains=Zurich — matches
+//   - _fold preservation: net?name__contains=Zurich -- matches
 //     both fold-normalised rows
-//   - __in sentinel: net?org_id__in= — empty __in short-circuits
+//   - __in sentinel: net?org_id__in= -- empty __in short-circuits
 func TestTraversal_E2E_Matrix(t *testing.T) {
 	t.Parallel()
 	mux := setupTraversalHandler(t)
@@ -149,7 +149,7 @@ func TestTraversal_E2E_Matrix(t *testing.T) {
 		// seed.Full NetworkFacility 300 links net 10 (asn=13335). Filtering
 		// by net__asn (int field, no _fold routing) validates parent-FK
 		// column resolution on a non-org edge without depending on
-		// name_fold priming — seed.Full's baseline rows don't populate
+		// name_fold priming -- seed.Full's baseline rows don't populate
 		// the fold shadow columns.
 		{
 			name:        "path_a_1hop_netfac_net_asn",
@@ -160,7 +160,7 @@ func TestTraversal_E2E_Matrix(t *testing.T) {
 		// (entsql.Annotation{Table: "campuses"} on the
 		// Campus sibling-file mixin in ent/schema/campus_annotations.go).
 		// seed.Full creates campus 8001 "TestCampus1" (org 8001) and
-		// fac 8001 "TestFac1-Campus" with campus_id=8001 — the only fac
+		// fac 8001 "TestFac1-Campus" with campus_id=8001 -- the only fac
 		// linked to that campus. Filter resolves through Path A Allowlist
 		// for fac.campus__name and emits SQL targeting the (now correctly
 		// pluralised) "campuses" table.
@@ -169,7 +169,7 @@ func TestTraversal_E2E_Matrix(t *testing.T) {
 			url:         "/api/fac?campus__name=TestCampus1",
 			expectedIDs: []int{8001},
 		},
-		// 2-hop keys that upstream ignores too — fac has no "ixlan" edge.
+		// 2-hop keys that upstream ignores too -- fac has no "ixlan" edge.
 		// ixlan__ix__fac_count matches the Via allowlist but buildTwoHop
 		// fails LookupEdge; ixlan__ix__id is not allowlisted. Both
 		// silent-ignore and return all live facs.

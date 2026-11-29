@@ -32,7 +32,7 @@ import (
 //     (`net?org=`, `poc?network__in=`, `netfac?facility_id=`) filter
 //     the FK column, and `network__<field>` / `facility__<field>` walk
 //     the net and fac edges.
-//   - Path B fallback 1-hop via ent edges: `org__city=` on net —
+//   - Path B fallback 1-hop via ent edges: `org__city=` on net --
 //     edge exists, target field exists, but is not in the Path A
 //     allowlist. `org__status=` takes the same path.
 //   - unknown-field silent-ignore: unknown filter keys produce
@@ -391,7 +391,7 @@ func TestParity_Traversal(t *testing.T) {
 		}
 		got := slices.Clone(extractIDs(t, body))
 		slices.Sort(got)
-		// All 3 live facs returned — the filter was silently ignored,
+		// All 3 live facs returned -- the filter was silently ignored,
 		// as upstream does.
 		want := []int{100, 101, 102}
 		if !slices.Equal(got, want) {
@@ -2576,11 +2576,11 @@ func assertUnknownFieldsOTelAttr(t *testing.T, c *ent.Client) {
 		// the handler being instrumented with an OTel HTTP wrapper
 		// at registration time. The standalone parity newTestServer
 		// does NOT install that wrapper (matches the rationale in
-		// harness.go's newTestServer godoc — middleware is exercised
+		// harness.go's newTestServer godoc -- middleware is exercised
 		// elsewhere). Log instead of failing so the parity suite
 		// stays green; the authoritative attribute test lives in
 		// handler_traversal_test.go.
-		t.Logf("OTel attr `pdbplus.filter.unknown_fields` not observed in parity surface (expected — handler middleware not wired in newTestServer; authoritative test in handler_traversal_test.go covers this)")
+		t.Logf("OTel attr `pdbplus.filter.unknown_fields` not observed in parity surface (expected -- handler middleware not wired in newTestServer; authoritative test in handler_traversal_test.go covers this)")
 	}
 }
 

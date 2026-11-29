@@ -31,7 +31,7 @@ var benchDBCounter atomic.Int64
 // can share the DSN pattern testutil already uses. modernc.org/sqlite
 // registers itself as "sqlite" via its blank-import init; we add
 // "sqlite3" as an alias so enttest.Open(dialect.SQLite, "file:...") works
-// — dialect.SQLite = "sqlite3" in ent.
+// -- dialect.SQLite = "sqlite3" in ent.
 var benchDriverOnce sync.Once
 
 func registerBenchSQLiteDriver() {
@@ -149,12 +149,12 @@ func BenchmarkNameContains_100_Direct(b *testing.B) { benchNameContains(b, 100, 
 func BenchmarkNameContains_100_Shadow(b *testing.B) { benchNameContains(b, 100, true) }
 
 // BenchmarkNameContains_10000_Direct measures the non-shadow
-// path at 10k rows — this is the acceptance threshold target
+// path at 10k rows -- this is the acceptance threshold target
 // ("no slower than current NOCASE LIKE").
 func BenchmarkNameContains_10000_Direct(b *testing.B) { benchNameContains(b, 10_000, false) }
 
 // BenchmarkNameContains_10000_Shadow measures the shadow-column
-// path at 10k rows — compared against BenchmarkNameContains_10000_Direct
+// path at 10k rows -- compared against BenchmarkNameContains_10000_Direct
 // to decide whether `_fold` columns need `@index(...)` annotations in
 // the 6 ent schemas.
 func BenchmarkNameContains_10000_Shadow(b *testing.B) { benchNameContains(b, 10_000, true) }

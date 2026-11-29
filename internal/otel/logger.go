@@ -35,7 +35,7 @@ func NewDualLogger(stdout io.Writer, logProvider *sdklog.LoggerProvider) *slog.L
 
 // otelLevelFromEnv returns the slog.Level the otelslog branch should gate on.
 // Reads PDBPLUS_LOG_LEVEL; defaults to slog.LevelInfo. Invalid values fall
-// back to INFO without crashing — logging-level config is operator-friendly
+// back to INFO without crashing -- logging-level config is operator-friendly
 // (the project prefers fail-fast, but a malformed log level should not
 // take production down).
 func otelLevelFromEnv() slog.Level {

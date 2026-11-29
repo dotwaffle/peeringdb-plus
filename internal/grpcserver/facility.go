@@ -94,7 +94,7 @@ var facilityListFilters = []filterFn[pb.ListFacilitiesRequest]{
 		fieldEQString(facility.FieldOrgName)),
 }
 
-// facilityStreamFilters mirrors facilityListFilters but omits the id entry —
+// facilityStreamFilters mirrors facilityListFilters but omits the id entry --
 // Stream uses SinceID handled by generic.StreamEntities.
 var facilityStreamFilters = []filterFn[pb.StreamFacilitiesRequest]{
 	validatingFilter("org_id",

@@ -51,8 +51,8 @@ func fixCampusInflection(rs *inflect.Ruleset) {
 func main() {
 	// Fix incorrect singularization of "campus" by go-openapi/inflect.
 	// Two rulesets need patching:
-	//   1. Global inflect default — used by entrest.Pluralize (URL paths).
-	//   2. Ent's internal gen.rules — used by Edge.MutationAdd/Remove,
+	//   1. Global inflect default -- used by entrest.Pluralize (URL paths).
+	//   2. Ent's internal gen.rules -- used by Edge.MutationAdd/Remove,
 	//      graph column naming, and template funcs (Go code + templates).
 	//      entgql and entrest capture gen.Funcs["singular"] at init as a
 	//      method value bound to gen.rules, so patching gen.rules via
@@ -109,7 +109,7 @@ func main() {
 		//
 		// "privacy" enables ent's privacy package (see entgo.io/docs/privacy):
 		// per-schema Policy() methods + DecisionContext bypass. Required for
-		// the per-schema row-level visibility rules. Do NOT add "entql" — the typed
+		// the per-schema row-level visibility rules. Do NOT add "entql" -- the typed
 		// PocQueryRuleFunc adapter is sufficient; EntQL dynamic filters are
 		// not required for our row-level visibility rule.
 		entc.FeatureNames("sql/upsert", "sql/execquery", "privacy"),
@@ -121,7 +121,7 @@ func main() {
 		// which is `ent/` (this file's dir) when invoked via `go generate ./ent`.
 		//
 		// We cannot use entc.TemplateDir here because it constructs the template
-		// with only ent's default funcmap (gen.Funcs) — the upstream entrest
+		// with only ent's default funcmap (gen.Funcs) -- the upstream entrest
 		// sorting template depends on entrest-provided funcs such as
 		// `getAnnotation` and `getSortableFields` (see entrest/templates.go
 		// funcMap). entrest.FuncMaps() exports those. We build a *gen.Template

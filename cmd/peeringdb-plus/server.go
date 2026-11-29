@@ -7,9 +7,19 @@ import (
 
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 
+	"github.com/dotwaffle/peeringdb-plus/ent"
+	"github.com/dotwaffle/peeringdb-plus/ent/rest"
 	"github.com/dotwaffle/peeringdb-plus/internal/middleware"
 	"github.com/dotwaffle/peeringdb-plus/internal/privctx"
 )
+
+func newRESTHandler(client *ent.Client) (http.Handler, error) {
+	server, err := rest.NewServer(client, &rest.ServerConfig{BasePath: "/rest/v1"})
+	if err != nil {
+		return nil, err
+	}
+	return middleware.REST(server.Handler()), nil
+}
 
 // buildServer constructs the production http.Server with all timeouts
 // deliberately set. WriteTimeout is explicitly 0 because StreamEntities in
@@ -21,7 +31,7 @@ import (
 // ReadTimeout=30s mitigates slowloris body-stall attacks;
 // IdleTimeout=120s caps keep-alive idle connections.
 // Go 1.26 net/http godoc: "A zero or negative value means there will be
-// no timeout" — WriteTimeout:0 is safe for long-lived h2c streams.
+// no timeout" -- WriteTimeout:0 is safe for long-lived h2c streams.
 //
 // TestServer_NoWriteTimeoutOnStreamingPaths regression-locks every field;
 // any drift fails CI.
@@ -32,14 +42,14 @@ func buildServer(addr string, handler http.Handler, protocols *http.Protocols) *
 		Protocols:         protocols,
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
-		// WriteTimeout intentionally 0 — see buildServer doc comment.
+		// WriteTimeout intentionally 0, see buildServer doc comment.
 		WriteTimeout: 0,
 		IdleTimeout:  120 * time.Second,
 	}
 }
 
 // chainConfig bundles the inputs for buildMiddlewareChain. It is a plain
-// data struct rather than a fluent builder — the chain is locked and
+// data struct rather than a fluent builder -- the chain is locked and
 // every field is required at startup.
 type chainConfig struct {
 	Logger       *slog.Logger
@@ -52,7 +62,7 @@ type chainConfig struct {
 	// DefaultTier is the resolved PDBPLUS_PUBLIC_TIER value stamped on
 	// every inbound request context by middleware.PrivacyTier. Consumed
 	// downstream by the ent privacy policies on visibility-bearing
-	// entities (see ent/schema/poc.go). Zero value is TierPublic — the
+	// entities (see ent/schema/poc.go). Zero value is TierPublic -- the
 	// safest default if unset.
 	DefaultTier privctx.Tier
 }
@@ -86,7 +96,7 @@ const permissionsPolicy = "accelerometer=(), autoplay=(), camera=(), clipboard-r
 // CORS, MaxBytesBody or otelhttp, which the inner one cannot catch.
 //
 // RouteTag must be the innermost wrap so its `next.ServeHTTP(mux)` is the
-// real mux dispatch — only then does r.Pattern get populated, which
+// real mux dispatch -- only then does r.Pattern get populated, which
 // routeTagMiddleware reads to set the http.route metric label.
 //
 // SecurityHeaders sits between Readiness and CSP so HSTS/XCTO fire
@@ -96,7 +106,7 @@ const permissionsPolicy = "accelerometer=(), autoplay=(), camera=(), clipboard-r
 // place without touching this helper.
 //
 // PrivacyTier sits between Logging and Readiness in
-// request flow so every request ctx — including the Readiness 503 path —
+// request flow so every request ctx -- including the Readiness 503 path --
 // carries the resolved PDBPLUS_PUBLIC_TIER before any handler or ent
 // query reads it. Placing it inside Logging (rather than outside) keeps
 // Recovery/Logging free of tier coupling while still stamping the ctx
@@ -122,8 +132,8 @@ func buildMiddlewareChain(inner http.Handler, cc chainConfig) http.Handler {
 	h = middleware.Recovery(cc.Logger)(h)
 	// Public endpoint: start a fresh root span per request instead of joining
 	// any client-supplied traceparent. We serve arbitrary external callers, so
-	// inheriting their trace context would let them pick our trace-ids and —
-	// through the ParentBased sampler — dictate our sampling decision (a
+	// inheriting their trace context would let them pick our trace-ids and --
+	// through the ParentBased sampler -- dictate our sampling decision (a
 	// sampled traceparent overriding the per-route rate is a trace-volume/cost
 	// vector). The inbound span context is preserved as a link, not a parent;
 	// the global propagator (outbound propagation, baggage) is unaffected.

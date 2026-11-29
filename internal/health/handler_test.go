@@ -283,7 +283,7 @@ func TestHealth_GenericResponse(t *testing.T) {
 			wantBody:   `{"status":"unhealthy"}`,
 			logAssert: func(_ *testing.T, records []slog.Record) string {
 				// "readyz no sync completed" demoted from WARN to
-				// DEBUG — fires on every Fly health probe during the
+				// DEBUG -- fires on every Fly health probe during the
 				// 5-15min pre-first-sync window and is not
 				// operator-actionable (the 503 already drives proxy
 				// failover).
@@ -318,7 +318,7 @@ func TestHealth_GenericResponse(t *testing.T) {
 			if body != tt.wantBody {
 				t.Errorf("body = %q, want %q", body, tt.wantBody)
 			}
-			// The body must be EXACTLY one of the two generic shapes — no
+			// The body must be EXACTLY one of the two generic shapes -- no
 			// surprise fields, no "components" map.
 			if body != `{"status":"ok"}` && body != `{"status":"unhealthy"}` {
 				t.Errorf("body %q is not a recognized generic shape", body)
@@ -364,7 +364,7 @@ func TestHealth_RunningFallback_LastSyncFailed(t *testing.T) {
 		},
 		{
 			// Control: a recent SUCCESS row keeps /readyz healthy while a
-			// new cycle runs — the running-branch fallback still works.
+			// new cycle runs -- the running-branch fallback still works.
 			name:        "recent_success_then_running_is_healthy",
 			priorStatus: "success",
 			priorErr:    "",
@@ -378,7 +378,7 @@ func TestHealth_RunningFallback_LastSyncFailed(t *testing.T) {
 			db := openTestDB(t)
 			initSyncTable(t, db)
 			// Most recent completed outcome (id ordering: inserted first,
-			// lower id) — recent enough to pass the age check.
+			// lower id) -- recent enough to pass the age check.
 			insertSync(t, db, time.Now().Add(-1*time.Hour), tt.priorStatus, tt.priorErr)
 			// A newer in-flight cycle: highest id, status "running",
 			// completed_at NULL. This is what GetLastStatus returns, so

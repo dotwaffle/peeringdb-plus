@@ -23,12 +23,12 @@ var verboseMu sync.Mutex
 
 // RampConfig captures the tunable parameters of one ramp invocation.
 //
-// The context is never stored here — every
+// The context is never stored here -- every
 // helper that needs cancellation accepts ctx as the first argument.
 // All durations and ratios have plan-defined defaults set by the
 // flag parser in main.go.
 type RampConfig struct {
-	// Entity is "net" or "org" — the target entity type for both the
+	// Entity is "net" or "org" -- the target entity type for both the
 	// prefetch and the per-surface get-by-id requests.
 	Entity string
 
@@ -47,7 +47,7 @@ type RampConfig struct {
 	StepDuration time.Duration
 
 	// HoldDuration is the wall-clock time spent at the inflection
-	// concurrency after detection — long enough to gather >=1000
+	// concurrency after detection -- long enough to gather >=1000
 	// samples for a stable p99 reading.
 	HoldDuration time.Duration
 
@@ -75,7 +75,7 @@ type RampConfig struct {
 	Surfaces []Surface
 
 	// Markdown gates the per-surface markdown emission to stdout.
-	// Currently always true — left as a knob for future formats.
+	// Currently always true -- left as a knob for future formats.
 	Markdown bool
 
 	// PrefetchCount is the size of the round-robin ID list fetched
@@ -174,9 +174,9 @@ func parseSurfaces(csv string) ([]Surface, error) {
 // code paths.
 //
 // GraphQL shape choice rationale:
-//   - entity=net: networkByAsn(asn:N) — the project's most-used
+//   - entity=net: networkByAsn(asn:N) -- the project's most-used
 //     resolver, returns at most 1 row, exercises the dedicated path.
-//   - entity=org: organizationsList(where:{id:N}, limit:1) — uses
+//   - entity=org: organizationsList(where:{id:N}, limit:1) -- uses
 //     the offset/limit pagination extension; closer to operator
 //     reality than a single-row Get.
 func rampEndpointFor(surface Surface, entity string, id, asn int) Endpoint {
@@ -284,7 +284,7 @@ func runRamp(ctx context.Context, cfg Config, rcfg RampConfig, ids, asns []int, 
 		labels, reason, err := rampOneSurface(ctx, cfg, rcfg, surface, ids, asns, stdout)
 		if err != nil {
 			fmt.Fprintf(stdout, "\n### %s ramp ABORTED: %v\n\n", surface, err)
-			// continue with the next surface — one surface failing
+			// continue with the next surface -- one surface failing
 			// shouldn't take down the whole sweep
 			continue
 		}
@@ -297,7 +297,7 @@ func runRamp(ctx context.Context, cfg Config, rcfg RampConfig, ids, asns []int, 
 
 // rampOneSurface drives the ramp loop for a single surface. Returns
 // the ordered set of labelled steps (baseline, inflection,
-// inflection+1, inflection+2 — or, when no inflection fires before
+// inflection+1, inflection+2 -- or, when no inflection fires before
 // MaxConcurrency, baseline plus every measured step with the final
 // one labelled "max-concurrency") and the inflection reason
 // string, or an error if the baseline step fails or has no samples.
@@ -375,7 +375,7 @@ func rampOneSurface(ctx context.Context, cfg Config, rcfg RampConfig, surface Su
 	}
 
 	if !hit {
-		// Reached MaxConcurrency without inflection — report every
+		// Reached MaxConcurrency without inflection -- report every
 		// measured step, labelling the final one "max-concurrency"
 		// (inflection-equivalent: still useful info).
 		for i, step := range steps {
@@ -444,7 +444,7 @@ func runRampStep(ctx context.Context, cfg Config, rcfg RampConfig, surface Surfa
 		g.Go(func() error {
 			for gctx.Err() == nil {
 				// Pick id (and asn for net) round-robin via atomic
-				// counter mod len(ids). uint32 wrap is harmless —
+				// counter mod len(ids). uint32 wrap is harmless --
 				// modulo is what we want.
 				i := idx.Add(1)
 				k := int(i % uint32(len(ids))) //nolint:gosec // ID rotation index, not security-relevant

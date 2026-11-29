@@ -12,7 +12,7 @@ import (
 // TestSyncHandler_ConflictWhenRunning locks the 2026-06-10 audit fix:
 // POST /sync used to answer 202 Accepted even when the worker's CAS
 // guard would silently drop the trigger because a cycle was already in
-// flight — the operator's ?mode=full escape hatch could no-op
+// flight -- the operator's ?mode=full escape hatch could no-op
 // invisibly. The handler now probes the worker and answers 409.
 func TestSyncHandler_ConflictWhenRunning(t *testing.T) {
 	t.Parallel()

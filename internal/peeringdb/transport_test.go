@@ -37,7 +37,7 @@ func fastClient(serverURL string, logger *slog.Logger) *Client {
 
 // TestTransport_429NumericRetryAfter asserts that on 429 with a numeric
 // Retry-After within the cap, the transport sleeps for the specified
-// duration and retries — surfacing a 200 on the second attempt without
+// duration and retries -- surfacing a 200 on the second attempt without
 // returning RateLimitError to the caller.
 func TestTransport_429NumericRetryAfter(t *testing.T) {
 	t.Parallel()
@@ -221,7 +221,7 @@ func TestTransport_WAF403_NoRetry(t *testing.T) {
 }
 
 // TestTransport_NormalAuthError403_NoRetry asserts that 403 without WAF
-// signatures falls through to the API-key auth path in doWithRetry — same
+// signatures falls through to the API-key auth path in doWithRetry -- same
 // behavior as TestAuthErrorNotRetried_403 but going through the new
 // transport.
 func TestTransport_NormalAuthError403_NoRetry(t *testing.T) {
@@ -272,7 +272,7 @@ func (forbiddenErrorBodyTransport) RoundTrip(*http.Request) (*http.Response, err
 // TestTransport_WAF403_BodyReadError covers the body-read failure path during
 // WAF sniffing on a 403: readAndRestoreBody's io.ReadAll error arm (close +
 // wrap "read response body") and RoundTrip's drainErr != nil return. Both were
-// untested — the existing WAF tests all serve fully-readable 403 bodies, and
+// untested -- the existing WAF tests all serve fully-readable 403 bodies, and
 // TestFetchAll_BodyReadError replaces the whole transport and serves 200, so it
 // exercises the decode-path read error, not the WAF-sniff one.
 //
@@ -304,7 +304,7 @@ func TestTransport_WAF403_BodyReadError(t *testing.T) {
 }
 
 // TestTransport_RateLimitSequencing asserts that concurrent goroutines
-// against a 2-RPS / burst-1 limiter serialise — at least the third
+// against a 2-RPS / burst-1 limiter serialise -- at least the third
 // request must complete after ~1s of cumulative wait.
 func TestTransport_RateLimitSequencing(t *testing.T) {
 	t.Parallel()
@@ -412,7 +412,7 @@ func hasAttr(attrs []attribute.KeyValue, want attribute.KeyValue) bool {
 
 // TestTransport_BodyRestoredAfterWAFSniff asserts that on a non-WAF 403,
 // the response body returned to the caller still contains the original
-// bytes — readAndRestoreBody uses MultiReader to splice the sniffed
+// bytes -- readAndRestoreBody uses MultiReader to splice the sniffed
 // prefix back in front of the unread tail.
 func TestTransport_BodyRestoredAfterWAFSniff(t *testing.T) {
 	t.Parallel()
@@ -426,7 +426,7 @@ func TestTransport_BodyRestoredAfterWAFSniff(t *testing.T) {
 
 	client := fastClient(server.URL, slog.Default())
 
-	// Use a low-level call so we can read the raw body — FetchAll/StreamAll
+	// Use a low-level call so we can read the raw body -- FetchAll/StreamAll
 	// would discard it on the auth-error path.
 	resp, err := client.doWithRetry(t.Context(), fmt.Sprintf("%s/api/org?depth=0", server.URL))
 	// doWithRetry drains+closes the body on auth-error before returning,
@@ -529,7 +529,7 @@ func TestClassifyStatus(t *testing.T) {
 }
 
 // TestParseRetryAfter_Float sanity-checks the existing parseRetryAfter
-// helper continues to reject non-integer numeric forms — RFC 7231 says
+// helper continues to reject non-integer numeric forms -- RFC 7231 says
 // integer seconds only.
 func TestParseRetryAfter_Float(t *testing.T) {
 	t.Parallel()

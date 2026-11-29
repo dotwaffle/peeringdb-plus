@@ -14,7 +14,7 @@ import (
 // Uses klauspost/compress/gzhttp which handles Content-Encoding headers
 // and minimum size thresholds automatically. ETag suffixing
 // (gzhttp.SuffixETag) is deliberately NOT configured: our ETags are weak
-// (W/ prefix — semantic, not byte-for-byte, equivalence), so the same
+// (W/ prefix -- semantic, not byte-for-byte, equivalence), so the same
 // tag is correct for both the plain and gzipped representation and a
 // --gzip suffix would only fragment client caches.
 func Compression() func(http.Handler) http.Handler {

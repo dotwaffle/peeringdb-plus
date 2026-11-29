@@ -34,8 +34,8 @@ type monitoredSyncInput struct {
 // runSyncCycle: a goroutine polls IsPrimary and cancels the cycle context
 // the moment the node loses the LiteFS lease, aborting SyncWithRetry (and
 // its retry ladder) early. Without it, a node demoted mid-cycle would keep
-// burning upstream PeeringDB quota — concurrently with the new primary's
-// own sync — until Phase B fails against the read-only replica mount.
+// burning upstream PeeringDB quota -- concurrently with the new primary's
+// own sync -- until Phase B fails against the read-only replica mount.
 func runSyncWithDemotionMonitor(ctx context.Context, mode config.SyncMode, in monitoredSyncInput) {
 	cycleCtx, cycleCancel := context.WithCancel(ctx)
 	defer cycleCancel()

@@ -25,7 +25,7 @@ type Handler struct {
 	client *ent.Client
 	// responseMemoryLimit is the per-response byte budget consumed by
 	// the pre-flight CheckBudget gate. 0 disables the
-	// check entirely — documented local-dev / test escape hatch. See
+	// check entirely -- documented local-dev / test escape hatch. See
 	// cmd/peeringdb-plus/main.go for the Config.ResponseMemoryLimit
 	// wiring (default 128 MiB).
 	responseMemoryLimit int64
@@ -33,8 +33,8 @@ type Handler struct {
 	// inflightBytes tracks the summed estimated bytes of list AND detail
 	// responses admitted by CheckBudget and not yet finished serving.
 	// The per-request budget alone admits each request in isolation, so
-	// two concurrent near-budget dumps — each individually under the
-	// limit — could jointly materialize ~2x the budget and OOM a 256 MB
+	// two concurrent near-budget dumps -- each individually under the
+	// limit -- could jointly materialize ~2x the budget and OOM a 256 MB
 	// replica. Admission charges the estimate here (lists: the CheckBudget
 	// figure; depth>=2 details: the child-count fan-out from
 	// detailInflightEstimate) and rejects with 503 + Retry-After when the
@@ -60,7 +60,7 @@ type Handler struct {
 // responseMemoryLimit is the per-response byte budget consumed by the
 // pre-flight CheckBudget gate. Pass 0 to disable the
 // budget check (local dev / tests only; operators ship a non-zero
-// PDBPLUS_RESPONSE_MEMORY_LIMIT in prod — default 128 MiB).
+// PDBPLUS_RESPONSE_MEMORY_LIMIT in prod -- default 128 MiB).
 func NewHandler(client *ent.Client, responseMemoryLimit int64) *Handler {
 	return &Handler{
 		client:              client,
@@ -247,7 +247,7 @@ func (h *Handler) dispatch(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Allow", readAllow(typeName))
 
-	// Per-request heap-delta sampler — covers BOTH the list and detail
+	// Per-request heap-delta sampler -- covers BOTH the list and detail
 	// paths (it used to live in serveList only, leaving detail requests
 	// unobserved). Samples HeapInuse once here and once at handler exit
 	// (via defer); emits OTel span attribute
@@ -612,34 +612,13 @@ func (h *Handler) serveList(tc TypeConfig, w http.ResponseWriter, r *http.Reques
 			return
 		}
 
-		// Global admission: the per-request check above treats each
-		// request in isolation, but the budget is a process-wide memory
-		// envelope — concurrent near-budget dumps must not stack past
-		// it. Charge the estimate CheckBudget already computed (a single
-		// pricing source — recomputing count × row size here could drift
-		// from the 413 math) against the shared in-flight pool and
-		// reject with 503 + Retry-After when the pool would overflow;
-		// the charge is released when serveList returns (response fully
-		// serialized, slices unreachable).
+		// Charge the same estimate used by the per-request budget check.
 		estimate := info.EstimatedBytes
-		if pooled := h.inflightBytes.Add(estimate); pooled > h.responseMemoryLimit {
-			h.inflightBytes.Add(-estimate)
-			slog.WarnContext(r.Context(), "pdbcompat: concurrent budget pool exhausted",
-				slog.String("endpoint", r.URL.Path),
-				slog.String("type", tc.Name),
-				slog.Int64("estimated_bytes", estimate),
-				slog.Int64("pooled_bytes", pooled),
-				slog.Int64("budget_bytes", h.responseMemoryLimit),
-			)
-			w.Header().Set("Retry-After", "1")
-			writeError(w, r, apiError{
-				Status: http.StatusServiceUnavailable,
-				Detail: "server is serving other large responses; retry shortly",
-			})
+		if !h.admitInflight(w, r, tc.Name, estimate) {
 			return
 		}
 		defer h.inflightBytes.Add(-estimate)
-		// A budget count of 0 means no rows will be served —
+		// A budget count of 0 means no rows will be served --
 		// a genuinely empty match, or a ?skip= past the end of the result
 		// set. Stream the empty list now rather than calling tc.List,
 		// which would run ORDER BY + OFFSET over the whole matching set
@@ -798,20 +777,20 @@ func (h *Handler) writeListQueryError(w http.ResponseWriter, r *http.Request, tc
 // pool would exceed the budget, it writes 503 with Retry-After: 1 and
 // returns false. The caller releases the charge with
 // h.inflightBytes.Add(-estimate) when the response is written.
-func (h *Handler) admitInflight(w http.ResponseWriter, r *http.Request, tc TypeConfig, estimate int64, depth int) bool {
+func (h *Handler) admitInflight(w http.ResponseWriter, r *http.Request, entity string, estimate int64, attrs ...slog.Attr) bool {
 	pooled := h.inflightBytes.Add(estimate)
 	if pooled <= h.responseMemoryLimit {
 		return true
 	}
 	h.inflightBytes.Add(-estimate)
-	slog.WarnContext(r.Context(), "pdbcompat: concurrent budget pool exhausted",
+	attrs = append(attrs,
 		slog.String("endpoint", r.URL.Path),
-		slog.String("type", tc.Name),
-		slog.Int("depth", depth),
+		slog.String("type", entity),
 		slog.Int64("estimated_bytes", estimate),
 		slog.Int64("pooled_bytes", pooled),
 		slog.Int64("budget_bytes", h.responseMemoryLimit),
 	)
+	slog.LogAttrs(r.Context(), slog.LevelWarn, "pdbcompat: concurrent budget pool exhausted", attrs...)
 	w.Header().Set("Retry-After", "1")
 	writeError(w, r, apiError{
 		Status: http.StatusServiceUnavailable,
@@ -950,7 +929,7 @@ func (h *Handler) serveListDepth(tc TypeConfig, w http.ResponseWriter, r *http.R
 			writeBudgetExceeded(w, r, tc, cost.exceeded(len(ids), budget, tc.Name, req.depth))
 			return
 		}
-		if !h.admitInflight(w, r, tc, cost.bytes, req.depth) {
+		if !h.admitInflight(w, r, tc.Name, cost.bytes, slog.Int("depth", req.depth)) {
 			return
 		}
 		defer h.inflightBytes.Add(-cost.bytes)
@@ -1165,7 +1144,7 @@ func (h *Handler) nameSearchMisses(ctx context.Context, tc TypeConfig, lf listFi
 // serveDetail handles detail requests for a single object by ID.
 //
 // Default detail depth is 2 (matches upstream PeeringDB 2.83.0
-// peeringdb_server/serializers.py:1032-1039 — `default_depth(is_list=False)`
+// peeringdb_server/serializers.py:1032-1039 -- `default_depth(is_list=False)`
 // returns 2 for single-object GETs versus 0 for lists). This causes
 // `prefetch_related` (rest.py:774-777) to fire on every bare detail URL,
 // embedding the per-type `_set` collections + parent FK objects (`org`,
@@ -1312,8 +1291,8 @@ func (h *Handler) serveDetail(tc TypeConfig, rawID string, w http.ResponseWriter
 	// memory budget as the list path. A single object is one row, but at
 	// depth=2 it embeds the per-type _set collections + parent FK objects,
 	// so its size tracks TypicalRowBytes(<type>, depth), not the bare
-	// Depth0 figure. This is a coarse floor — it bills the typical
-	// expanded row, not the actual _set cardinality — but it keeps the
+	// Depth0 figure. This is a coarse floor -- it bills the typical
+	// expanded row, not the actual _set cardinality -- but it keeps the
 	// detail path symmetric with serveList and trips a clean 413 rather
 	// than serving under a degenerately small budget. This is also the
 	// only caller that uses the depth=2 row-size estimate: a list at
@@ -1333,32 +1312,9 @@ func (h *Handler) serveDetail(tc TypeConfig, rawID string, w http.ResponseWriter
 			return
 		}
 
-		// Global admission, mirroring serveList: the flat check above
-		// treats the request in isolation AND bills only the typical
-		// expanded row, but a depth>=2 detail embeds unbounded _set
-		// collections — a hub org expands thousands of full network
-		// objects, easily rivalling a large list response.
-		// detailInflightEstimate prices that fan-out (child COUNT(*) ×
-		// child Depth0 per embedded set) so concurrent hub-object dumps
-		// cannot stack past the process-wide envelope. 503 + Retry-After
-		// on overflow; the charge releases when serveDetail returns. The
-		// deliberate 413-vs-actual-response-size deferral is untouched:
-		// the fan-out estimate feeds only the pool, never the 413.
+		// The pool also accounts for child sets in expanded details.
 		estimate := detailInflightEstimate(r.Context(), h.client, tc.Name, id, depth)
-		if pooled := h.inflightBytes.Add(estimate); pooled > h.responseMemoryLimit {
-			h.inflightBytes.Add(-estimate)
-			slog.WarnContext(r.Context(), "pdbcompat: concurrent budget pool exhausted",
-				slog.String("endpoint", r.URL.Path),
-				slog.String("type", tc.Name),
-				slog.Int64("estimated_bytes", estimate),
-				slog.Int64("pooled_bytes", pooled),
-				slog.Int64("budget_bytes", h.responseMemoryLimit),
-			)
-			w.Header().Set("Retry-After", "1")
-			writeError(w, r, apiError{
-				Status: http.StatusServiceUnavailable,
-				Detail: "server is serving other large responses; retry shortly",
-			})
+		if !h.admitInflight(w, r, tc.Name, estimate) {
 			return
 		}
 		defer h.inflightBytes.Add(-estimate)

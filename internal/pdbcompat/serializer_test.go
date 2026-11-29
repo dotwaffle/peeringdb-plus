@@ -281,7 +281,7 @@ func TestSerializerNetworkJSON_OrgIDFieldName(t *testing.T) {
 }
 
 // TestIxPrefixFromEnt_NoNotesKey asserts that the serialized IxPrefix wire
-// shape does NOT contain a "notes" key — the field is dropped
+// shape does NOT contain a "notes" key -- the field is dropped
 // from the ent schema AND from the ixpfx wire structs to match
 // upstream PeeringDB's /api/ixpfx response shape exactly.
 //
@@ -312,7 +312,7 @@ func TestIxPrefixFromEnt_NoNotesKey(t *testing.T) {
 }
 
 // TestOrganizationJSON_NoCountKeys asserts that the peeringdb.Organization
-// wire shape does NOT contain "fac_count" or "net_count" keys — these
+// wire shape does NOT contain "fac_count" or "net_count" keys -- these
 // ent schema fields are dropped as schema-only vestigials that were
 // never in the wire struct (already clean; this test regression-locks that
 // state so a future re-add of those keys would fail loudly).

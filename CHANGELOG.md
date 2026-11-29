@@ -8,6 +8,18 @@ Release notes for v1.0 through v1.15 and for v1.17.0 through v1.18.14 are in the
 
 ## [Unreleased]
 
+## [1.45.5] - 2026-11-29
+
+### Fixed
+
+- The sync worker releases its foreign key lookup maps when a sync attempt ends, including after a rollback.
+  Previously, the worker retained these maps until the next attempt.
+
+### Changed
+
+- Clarify how detail requests handle filters and errors in the API reference.
+  The deployment guide now explains how to diagnose low scratch space and interpret sync memory warnings.
+
 ## [1.45.4] - 2026-11-29
 
 ### Security
@@ -1058,7 +1070,7 @@ Read "Changed" before you upgrade a client.
 - A client that mirrors `/api/netixlan` with `?since=` must re-fetch the full list once.
   Rows that became `not-operational` were hidden before v1.28.0.
 
-## [1.27.0] — 2026-09-07
+## [1.27.0] - 2026-09-07
 
 ### Changed
 
@@ -1076,7 +1088,7 @@ Read "Changed" before you upgrade a client.
 - Pin the CI mise installer to 2026.9.1 to avoid a missing release archive.
   Skip cache cleanup when tool setup has not created the cache directory.
 
-## [1.26.0] — 2026-08-29
+## [1.26.0] - 2026-08-29
 
 ### Added
 
@@ -1089,7 +1101,7 @@ Read "Changed" before you upgrade a client.
 - Move the toolchain to Go 1.26.7 and golangci-lint 2.13.2.
 - Bump direct Go modules: `github.com/KimMachineGun/automemlimit` 0.7.5→1.0.0 (new `memlimit.Set` entry point, same cgroup-then-system provider chain), the OpenTelemetry API/SDK 1.45.0→1.46.0 with contrib 0.70.0→0.71.0 and `sdk/log` 0.21.0→0.22.0, `modernc.org/sqlite` 1.56.0→1.57.0, and `github.com/stretchr/testify` 1.12.0→1.12.1. `github.com/lrstanley/entrest` stays at 1.0.4 because 1.1.0 requires Go 1.27. `govulncheck` reports no vulnerabilities.
 
-## [1.25.0] — 2026-07-24
+## [1.25.0] - 2026-07-24
 
 ### Added
 
@@ -1107,13 +1119,13 @@ Read "Changed" before you upgrade a client.
 
 - Correct the REST pagination and About-page documentation examples.
 
-## [1.24.1] — 2026-07-24
+## [1.24.1] - 2026-07-24
 
 ### Fixed
 
 - Correct production version stamping so the intentionally filtered Docker build context does not make every release report a false `-dirty` suffix.
 
-## [1.24.0] — 2026-07-24
+## [1.24.0] - 2026-07-24
 
 Toolchain consolidation and dependency refresh.
 There are no API or runtime behavior changes from PeeringDB 2.81.0: its intervening changes affect upstream writes, IX-F cleanup, and RIR deletion verification rather than the mirror's read contract.
@@ -1136,7 +1148,7 @@ There are no API or runtime behavior changes from PeeringDB 2.81.0: its interven
 - Remove the `go.mod` tool block and Buf's codegen-only transitive module graph.
 - Remove the custom Tailwind downloader; mise now downloads and verifies the same standalone GitHub release assets without requiring Node.js.
 
-## [1.23.0] — 2026-07-10
+## [1.23.0] - 2026-07-10
 
 Full-repository review remediation across sync reliability, API correctness, web usability, operations, tooling, and internal structure.
 
@@ -1153,7 +1165,7 @@ Full-repository review remediation across sync reliability, API correctness, web
 - Harden schema, compatibility, load-test, LiteFS, and observability tooling.
 - Consolidate repeated API, sync, GraphQL, and command wiring behind typed registries and shared helpers.
 
-## [1.22.0] — 2026-06-30
+## [1.22.0] - 2026-06-30
 
 Upstream parity refresh to PeeringDB 2.80.1, plus a maintenance sweep.
 The new `net.ixp_update_exclude` field is the only read-path addition across all 13 types since the prior ~2.77 anchor.
@@ -1161,7 +1173,7 @@ The new `net.ixp_update_exclude` field is the only read-path addition across all
 ### Added
 
 - **`ixp_update_exclude` on `/api/net`.**
-  PeeringDB 2.80.1 added this field — a JSON list of the IX-F fields a network excludes from automatic import updates (`speed`, `is_rs_peer`, `operational`) — to `NetworkSerializer`.
+  PeeringDB 2.80.1 added this field -- a JSON list of the IX-F fields a network excludes from automatic import updates (`speed`, `is_rs_peer`, `operational`) -- to `NetworkSerializer`.
   The pdbcompat `/api`, entrest REST, and GraphQL surfaces now emit it (an empty list `[]` when unset, matching upstream), and it is synced from upstream and round-trips through storage.
   ConnectRPC is unchanged: the proto surface has been frozen since v1.6.
 
@@ -1176,10 +1188,10 @@ The new `net.ixp_update_exclude` field is the only read-path addition across all
 
 - Drop the obsolete `GEMINI.md` agent-scaffolding file.
 
-## [1.21.1] — 2026-06-25
+## [1.21.1] - 2026-06-25
 
 Maintenance release: dependency and CI-tooling updates only.
-No functional or API changes, and `govulncheck` reported no vulnerabilities — this release keeps the module graph and CI actions current.
+No functional or API changes, and `govulncheck` reported no vulnerabilities -- this release keeps the module graph and CI actions current.
 
 ### Changed
 
@@ -1189,17 +1201,17 @@ No functional or API changes, and `govulncheck` reported no vulnerabilities — 
 - Update CI action pins to their latest majors: `actions/checkout` v6→v7 and `actions/cache` v5→v6.
 - Add `-v` to the production image's `go build` so compile progress is visible in build logs, making a stalled build distinguishable from a slow one.
 
-## [1.21.0] — 2026-06-10
+## [1.21.0] - 2026-06-10
 
 Fixes for all 42 confirmed findings of the 2026-06-10 full-codebase audit (4 high, 16 medium, 22 low; 3 further findings were refuted during adversarial verification).
 
 ### Security
 
 - **REST no longer leaks the tier-gated `ixf_ixp_member_list_url` through eager-loaded edges.**
-  Redaction was scoped to `/rest/v1/ix-lans*` and top-level JSON keys, but entrest eager-loads the ixlan edge on internet-exchange, ix-prefix, and network-ix-lan responses — the gated URL reached anonymous callers under `edges.*`.
+  Redaction was scoped to `/rest/v1/ix-lans*` and top-level JSON keys, but entrest eager-loads the ixlan edge on internet-exchange, ix-prefix, and network-ix-lan responses -- the gated URL reached anonymous callers under `edges.*`.
   The middleware now buffers all `/rest/v1/` responses and redacts recursively wherever the `_visible` companion appears.
 - **ConnectRPC request bodies are capped at 1 MB** via `connect.WithReadMaxBytes` (raw and decompressed).
-  The HTTP-level body cap deliberately exempts ConnectRPC paths for streaming, which had left unary endpoints unbounded — a single gzip-bombed POST could OOM a 256 MB replica.
+  The HTTP-level body cap deliberately exempts ConnectRPC paths for streaming, which had left unary endpoints unbounded -- a single gzip-bombed POST could OOM a 256 MB replica.
 - **GraphQL complexity costing is fan-out aware.**
   Default gqlgen costing charged 1 per field, so nested unpaginated edge lists could materialize millions of rows under the old limit.
   Connections now cost by requested page size and edge lists by average per-parent cardinality.
@@ -1209,7 +1221,7 @@ Fixes for all 42 confirmed findings of the 2026-06-10 full-codebase audit (4 hig
 ### Fixed
 
 - **Full-mode syncs no longer lose the tombstone window.**
-  A bare list is `status='ok'`-only and committing the snapshot advances the derived cursor, so the daily forced-full cycle silently discarded upstream deletes in the window — permanently.
+  A bare list is `status='ok'`-only and committing the snapshot advances the derived cursor, so the daily forced-full cycle silently discarded upstream deletes in the window -- permanently.
   Full staging now issues a follow-up `?since=<cursor>` fetch (tombstones win via scratch `INSERT OR REPLACE`); a window-fetch failure fails the type so the cursor never advances past unseen deletes.
 - **Full-mode syncs now reconcile completely.**
   The upsert skip gate (`excluded.updated > updated`) applied in every mode despite docs claiming otherwise, so rows mutated locally without an `updated` bump (orphan-filter FK nulls) never re-converged.
@@ -1219,7 +1231,7 @@ Fixes for all 42 confirmed findings of the 2026-06-10 full-codebase audit (4 hig
 - **pdbcompat parity restored on five fronts:** `?since=0` is inert (upstream's `if since > 0` gate), the since boundary is strictly greater, and since lists order `updated` ascending; non-numeric/negative `limit`/`skip` return 400 and the hidden 1000-row clamp is gone; bare `city`/`address1`/`state` filters are substring matches and `country` follows the 2-char-iexact rule; time filters accept ISO 8601 with upstream's date day-window semantics; string `__in` is case-insensitive and routes folded fields through the `_fold` shadow columns.
 - **Caching headers corrected:** error responses and `/healthz`/`/readyz` are `no-store` (the readiness 304 short-circuit no longer masks health flips); render paths `Add` to `Vary` instead of clobbering gzhttp's `Accept-Encoding`; web 404/500 pages set headers before the status.
 - **Replica readiness latch recovers.**
-  A replica booted before the primary's first successful sync no longer serves 503 forever — the heartbeat re-reads sync_status until ready.
+  A replica booted before the primary's first successful sync no longer serves 503 forever -- the heartbeat re-reads sync_status until ready.
 - **`unifold` folds `œ`/`Œ`, `ð`/`Ð`, and dotless `ı`** like upstream's unidecode.
   Run one full sync after deploying to converge stale `_fold` values.
 - **The served shell-completion scripts work** (`pdb asn 13335` no longer issues two URLs; zsh subcommand completion expands).
@@ -1234,20 +1246,20 @@ Fixes for all 42 confirmed findings of the 2026-06-10 full-codebase audit (4 hig
 - Incremental since-pagination stops on a short page, saving one upstream request per type per cycle.
 - Dead exported code removed (`peeringdb.FetchType`, the grpcserver stream-cursor wire codec); the `/api/` problem+json error envelope and the poc_set/fold-window divergences are now registered and test-locked in `docs/API.md § Known Divergences`.
 
-## [1.20.6] — 2026-06-08
+## [1.20.6] - 2026-06-08
 
 ### Fixed
 
 - **The `/api/` index now matches upstream PeeringDB's shape.**
   It returned a peeringdb-plus-specific `{"<type>":{"list_endpoint":"/api/<type>"},...}` with relative paths; it now emits upstream's `{"data":[{"<type>":"<absolute-url>",...}],"meta":{}}` envelope with absolute list-endpoint URLs built from the request host, so a drop-in client can follow them directly.
   Locked by `TestIndex`.
-  Upstream's 14th endpoint `as_set` (a bulk `asn → irr_as_set` dump) remains unmirrored and is omitted from the index so it never advertises a dead link — documented in `docs/API.md § Known Divergences`.
+  Upstream's 14th endpoint `as_set` (a bulk `asn → irr_as_set` dump) remains unmirrored and is omitted from the index so it never advertises a dead link -- documented in `docs/API.md § Known Divergences`.
 - **The root `/` discovery JSON reports the real build version.**
   It served a hardcoded `"version":"0.1.0"` and never consulted `internal/buildinfo`, even though `Dockerfile.prod` already injects `git describe` into it via -ldflags.
   The banner now reflects the deployed build.
-  Go's `debug.ReadBuildInfo` records only the commit, never the tag, so the tag must be injected — `buildinfo` resolves injected → `Main.Version` → `vcs.revision` → `unknown`.
+  Go's `debug.ReadBuildInfo` records only the commit, never the tag, so the tag must be injected -- `buildinfo` resolves injected → `Main.Version` → `vcs.revision` → `unknown`.
 
-## [1.20.5] — 2026-06-08
+## [1.20.5] - 2026-06-08
 
 ### Fixed
 
@@ -1270,7 +1282,7 @@ Fixes for all 42 confirmed findings of the 2026-06-10 full-codebase audit (4 hig
 - One intentional non-parity is retained and documented in `docs/API.md § Known Divergences`: anonymous `poc_set` ID lists omit non-`Public` POC ids that upstream lists at `?depth=1` (upstream hides them only on expansion).
   Matching upstream there would leak the existence of non-`Public` contacts, contradicting the row-level `poc.visible` privacy policy.
 
-## [1.20.4] — 2026-06-08
+## [1.20.4] - 2026-06-08
 
 ### Changed
 
@@ -1278,7 +1290,7 @@ Fixes for all 42 confirmed findings of the 2026-06-10 full-codebase audit (4 hig
   These roughly halve the DB-span count on every request trace and eliminate the orphan single-span traces that connection-pool lifecycle and boot-time schema-migration DB operations previously emitted with no request root.
   The `sql.conn.query` spans (carrying `db.statement`) are retained.
 
-## [1.20.3] — 2026-06-08
+## [1.20.3] - 2026-06-08
 
 ### Fixed
 
@@ -1288,7 +1300,7 @@ Fixes for all 42 confirmed findings of the 2026-06-10 full-codebase audit (4 hig
   The search-row city is now width-capped with ellipsis truncation, and the detail-header subtitle truncates to the available width.
   Both keep the full text available via a `title` tooltip; normal short locations are unaffected.
 
-## [1.20.2] — 2026-06-08
+## [1.20.2] - 2026-06-08
 
 ### Changed
 
@@ -1296,7 +1308,7 @@ Fixes for all 42 confirmed findings of the 2026-06-10 full-codebase audit (4 hig
   The flag was rendered first, so it floated at a position determined by the city text width and flags did not line up down the result list.
   Putting the city first makes the fixed-width flag the rightmost (flush-right) element, so flags align on the right edge across all rows.
 
-## [1.20.1] — 2026-06-08
+## [1.20.1] - 2026-06-08
 
 ### Changed
 
@@ -1310,7 +1322,7 @@ Fixes for all 42 confirmed findings of the 2026-06-10 full-codebase audit (4 hig
 
 - Bump `golang.org/x/sync` v0.20.0 → v0.21.0 and `modernc.org/sqlite` v1.51.0 → v1.52.0.
 
-## [1.20.0] — 2026-06-08
+## [1.20.0] - 2026-06-08
 
 ### Added
 
@@ -1327,14 +1339,14 @@ Fixes for all 42 confirmed findings of the 2026-06-10 full-codebase audit (4 hig
   Names are now resolved from the related-entity edge, and the carrier and IXP lists are sorted by the related entity's name.
   The `/api`, REST, GraphQL, and gRPC surfaces are unchanged: there the association `name` equals the facility name by upstream contract (drop-in parity).
 
-## [1.19.5] — 2026-06-04
+## [1.19.5] - 2026-06-04
 
 ### Added
 
 - **Per-query SQL tracing (`PDBPLUS_OTEL_SQL`, on by default).**
-  The shared `*sql.DB` is opened through XSAM/otelsql so every statement — ent's and the raw `sync_status` queries — emits a DB span nested under the active request/sync span, surfacing the SQL behind a request that flat traces couldn't show.
+  The shared `*sql.DB` is opened through XSAM/otelsql so every statement -- ent's and the raw `sync_status` queries -- emits a DB span nested under the active request/sync span, surfacing the SQL behind a request that flat traces couldn't show.
   On by default (the data is useful and bounded); set `PDBPLUS_OTEL_SQL=false` to disable.
-  DB-span volume is bounded by the existing sampler: API reads inherit `PDBPLUS_OTEL_SAMPLE_RATE`, and **scheduled sync cycles are no longer traced at all** (so they emit no DB spans — the historical high-volume concern), while a **manually triggered `POST /sync` is traced by default** — pass `?trace=0` to opt out.
+  DB-span volume is bounded by the existing sampler: API reads inherit `PDBPLUS_OTEL_SAMPLE_RATE`, and **scheduled sync cycles are no longer traced at all** (so they emit no DB spans -- the historical high-volume concern), while a **manually triggered `POST /sync` is traced by default** -- pass `?trace=0` to opt out.
   Implemented via two new sampler gates (`pdbplus.origin=sync` drops scheduled cycles; `pdbplus.force_sample` force-samples a manual run) and a `WithForceTrace` context flag threaded from the `/sync` handler.
 
 ### Changed
@@ -1343,32 +1355,32 @@ Fixes for all 42 confirmed findings of the 2026-06-10 full-codebase audit (4 hig
   They are dropped by the new `pdbplus.origin=sync` sampler gate so the sync path stays trace-free unless a sync is triggered manually via `POST /sync`.
   Independent of `PDBPLUS_OTEL_SQL`.
 
-## [1.19.4] — 2026-06-04
+## [1.19.4] - 2026-06-04
 
 ### Changed
 
 - **Request access log and server spans now record the query string.**
-  The `Logging` middleware logged only `method`/`path`/`status`/`duration`, and the otelhttp server span carried `url.path` but not the query — so `/api` requests were uninspectable from either surface (a trace or log entry showed `/api/net` with no hint of the filter the caller sent).
+  The `Logging` middleware logged only `method`/`path`/`status`/`duration`, and the otelhttp server span carried `url.path` but not the query -- so `/api` requests were uninspectable from either surface (a trace or log entry showed `/api/net` with no hint of the filter the caller sent).
   The middleware now adds `query` to the access log and stamps `url.query` onto the active span, for every API surface, so a request can be reconstructed from Loki or a trace alike.
   Health/readiness probes remain skipped.
 
 ### Security
 
 - **The HTTP server is now treated as a public OTel endpoint** (`otelhttp.WithPublicEndpointFn`).
-  An inbound `traceparent` previously made our server span a child of the caller's trace, letting a client choose our trace-ids and — via the ParentBased sampler — force our sampling decision (a sampled traceparent overriding the per-route rate is a trace-volume/cost vector).
+  An inbound `traceparent` previously made our server span a child of the caller's trace, letting a client choose our trace-ids and -- via the ParentBased sampler -- force our sampling decision (a sampled traceparent overriding the per-route rate is a trace-volume/cost vector).
   Each request now starts a fresh root span with its own trace-id; the inbound context is kept as a span link.
   The global W3C TraceContext + Baggage propagator is unchanged, so outbound propagation still works once a downstream service exists.
 
-## [1.19.3] — 2026-06-04
+## [1.19.3] - 2026-06-04
 
 ### Fixed
 
 - **`/api/<type>/<id>?depth=2` nested serialization now matches upstream PeeringDB.**
   A conformance comparison against live `www.peeringdb.com` surfaced three divergences in single-object depth-2 expansion, now corrected: nested reverse-set elements drop the parent back-reference FK (a netixlan embedded under a net no longer carries `net_id`); an embedded `org` carries its own reverse relations as bare ID lists (`net_set`/`fac_set`/…) instead of being flattened away; and the Facility serializer no longer embeds `netfac_set`/`ixfac_set`/ `carrierfac_set` at depth=2 (a ~28x payload reduction for dense facilities), expanding only its `org` and `campus` FK objects.
   Flat (depth-0) list/detail responses were already byte-faithful across all 13 types.
-  The one remaining bounded gap — second-level nested FK objects stay flat — is recorded under § Known Divergences in the API reference.
+  The one remaining bounded gap -- second-level nested FK objects stay flat -- is recorded under § Known Divergences in the API reference.
 
-## [1.19.2] — 2026-06-04
+## [1.19.2] - 2026-06-04
 
 ### Removed
 
@@ -1385,7 +1397,7 @@ Fixes for all 42 confirmed findings of the 2026-06-10 full-codebase audit (4 hig
 
 - **CI collapsed from four parallel Go jobs to one.**
   The separate lint / test / build / govulncheck jobs were folded into a single cached `ci` job that runs them in order (generated-code drift check → `go build` → race tests → `golangci-lint` → `govulncheck`) against one warmed module/build cache; `docker-build` stays a separate parallel job.
-  `govulncheck` is now advisory (`continue-on-error`) — a flagged vulnerability warns but does not block the merge.
+  `govulncheck` is now advisory (`continue-on-error`) -- a flagged vulnerability warns but does not block the merge.
 - **Five overview-dashboard panels reworked for honest rendering.**
   Sync Duration (p95) draws as points (sparse per-sync data, not a holey line); Sync Operations shows `round(increase())` bars (cycle counts, not a meaningless sub-0.01 ops/s rate); Request Rate by Route labels the empty-route series `(unrouted)` instead of "Value"; Latency adds p50 and excludes health/readiness probes (~92% of requests, which masked the real API tail); Objects Synced per Type rounds the edge-extrapolated counts.
 
@@ -1394,7 +1406,7 @@ Fixes for all 42 confirmed findings of the 2026-06-10 full-codebase audit (4 hig
 - **`<field>_fold` shadow columns no longer leak on the REST surface.**
   The diacritic-folding shadow columns are server-side plumbing and are skipped on the GraphQL and proto wire surfaces, but the entrest path still emitted them; they are now stripped from `/rest/v1/` responses.
 - **Sync-freshness gauge reported replica uptime, not data age.**
-  The `pdbplus.sync.freshness` value was cached and refreshed only by the sync worker's `OnSyncComplete`, which never fires on replicas (they do not run the worker), so the gauge climbed with replica uptime — a node up 22h reported 22h of staleness while serving fresh data, tripping the >2h alert fleet-wide.
+  The `pdbplus.sync.freshness` value was cached and refreshed only by the sync worker's `OnSyncComplete`, which never fires on replicas (they do not run the worker), so the gauge climbed with replica uptime -- a node up 22h reported 22h of staleness while serving fresh data, tripping the >2h alert fleet-wide.
   It now reads `sync_status` live on each metric collection (a cheap single-row local lookup), so replicas report true data age and real LiteFS replication lag.
 
 ### Internal
@@ -1404,13 +1416,13 @@ Fixes for all 42 confirmed findings of the 2026-06-10 full-codebase audit (4 hig
 - **Treewide removal of internal planning and process vocabulary** from comments, test identifiers, documentation, log/panic strings, the Grafana dashboards, and the code-generation sources.
   Behaviour- preserving; genuine external references (upstream source citations, versions, dates) are kept.
 
-## [1.19.1] — 2026-05-31
+## [1.19.1] - 2026-05-31
 
 ### Changed
 
 - **Vendored htmx bumped to 2.0.10.**
 
-## [1.19.0] — 2026-05-31
+## [1.19.0] - 2026-05-31
 
 _v1.17 and v1.18.x shipped as incremental patch work that was not catalogued here individually; see the Git tags for those releases.
 The entries below are the 2026-05-30 audit-hardening batch (merged via PR #13)._
@@ -1419,7 +1431,7 @@ The entries below are the 2026-05-30 audit-hardening batch (merged via PR #13)._
 
 - **`PDBPLUS_INCLUDE_DELETED` is now a fatal startup error.**
   The v1.16 deprecation logged a WARN and ignored the variable, promising a hard error in v1.17; that is now enforced.
-  Remove it from your environment — sync always persists deleted rows as tombstones.
+  Remove it from your environment -- sync always persists deleted rows as tombstones.
 
 ### Added
 
@@ -1459,15 +1471,15 @@ The entries below are the 2026-05-30 audit-hardening batch (merged via PR #13)._
 - Removed dead sync code (the write-only FK skipped-ID tracker and the unread `getStatus` filter) and the unused `litefs.IsPrimary` wrapper.
 - Clarified stale doc comments: the per-request heap-delta metric is process-global, the FK-backfill cap default is 20, stream cursors are session-local, and the REST writers' `http.Flusher` contract (the pass-through writer delegates `Flush`; the buffering redact writer must not).
 
-## [1.16.0] — 2026-04-19
+## [1.16.0] - 2026-04-19
 
 v1.16 is a coordinated release.
 The cross-surface default ordering, status×since matrix, `?limit=0` semantics, Unicode folding, cross-entity traversal, and memory-safe response paths ship together in a single deploy window; the upstream parity regression suite ships independently as a code-only test lock-in.
-Do not deploy the `?limit=0` change in isolation — pdbcompat `?limit=0` now returns all matching rows, and the memory-safe response paths that bound that behaviour ship alongside it.
+Do not deploy the `?limit=0` change in isolation -- pdbcompat `?limit=0` now returns all matching rows, and the memory-safe response paths that bound that behaviour ship alongside it.
 
 > **Coordinated release window:** the v1.16 behavioural changes are now complete and ready to deploy as a bundle.
-> The `limit=0` unbounded semantics are safe in prod only with the memory budget in place — do NOT ship the unbounded-limit change without the memory budget.
-> The parity regression test lock-in ships independently as a follow-up — no production deploy required; it is a CI regression gate only.
+> The `limit=0` unbounded semantics are safe in prod only with the memory budget in place -- do NOT ship the unbounded-limit change without the memory budget.
+> The parity regression test lock-in ships independently as a follow-up -- no production deploy required; it is a CI regression gate only.
 >
 > **v1.16 complete (2026-04-19):** all behavioural changes shipped.
 > Default ordering, status, limit, `__in`, Unicode, traversal, memory, and parity coverage are traced and complete.
@@ -1529,26 +1541,26 @@ Do not deploy the `?limit=0` change in isolation — pdbcompat `?limit=0` now re
 
 - **2-hop cost ceiling (<50ms/op @ 10k rows).**
   New `BenchmarkTraversal_*` in `internal/pdbcompat/bench_traversal_test.go` plus a go-test-time `TestBenchTraversal_TwoHopCeiling` gate guard the 2-hop query cost ceiling.
-  A nightly CI workflow (`.github/workflows/bench.yml`) regression-gates via benchstat — prevents a future Cartesian-join regression from landing silently.
+  A nightly CI workflow (`.github/workflows/bench.yml`) regression-gates via benchstat -- prevents a future Cartesian-join regression from landing silently.
 
 - **Memory-safe response paths on 256 MB replicas.**
-  - **Streaming JSON emission** for pdbcompat list responses — `internal/pdbcompat/stream.go` `StreamListResponse` writes `{"meta":…,"data":[…]}` token-by-token via per-row `json.Marshal` and `http.Flusher.Flush()` every 100 rows.
+  - **Streaming JSON emission** for pdbcompat list responses -- `internal/pdbcompat/stream.go` `StreamListResponse` writes `{"meta":…,"data":[…]}` token-by-token via per-row `json.Marshal` and `http.Flusher.Flush()` every 100 rows.
     Replaces the legacy full-slice `json.NewEncoder` materialisation on the `serveList` path.
   - **`PDBPLUS_RESPONSE_MEMORY_LIMIT` env var** (default 128 MiB = 256 MB replica − 80 MB Go runtime baseline − 48 MB slack).
     Gates response size via a pre-flight `SELECT COUNT(*) × typical_row_bytes` heuristic in `internal/pdbcompat/budget.go` `CheckBudget`.
     Over-budget requests receive RFC 9457 `application/problem+json` 413 with `max_rows`, `budget_bytes`, and a human-readable `detail` string BEFORE any row data is fetched.
     Unit suffix required (`KB`/`MB`/`GB`/`TB`); the literal `0` disables the check for local development.
-    No `Retry-After` — 413 is request-shape, not transient.
+    No `Retry-After` -- 413 is request-shape, not transient.
     Per-entity `typical_row_bytes` calibrated via `BenchmarkRowSize_*` and doubled for headroom (13 types × 2 depths in `internal/pdbcompat/rowsize.go`).
   - **Per-request heap-delta telemetry.**
     New OTel span attribute `pdbplus.response.heap_delta_kib` (sampled once at handler entry and once at exit via `defer`; STW ~µs, NEVER per row) plus Prometheus histogram `pdbplus_response_heap_delta_kib{endpoint,entity}`.
     Registered via `pdbotel.InitResponseHeapHistogram()`.
-    Grafana gains a "Response Heap Delta (KiB) — p50/p95/p99 by endpoint" panel (id 36) at the bottom of the sync-memory watch row in `deploy/grafana/dashboards/pdbplus-overview.json`.
+    Grafana gains a panel for response heap delta in KiB by endpoint (p50, p95, and p99, panel 36) at the bottom of the sync-memory watch row in `deploy/grafana/dashboards/pdbplus-overview.json`.
   - **`docs/ARCHITECTURE.md` § Response Memory Envelope** documents the envelope derivation, the three moving parts (stream / rowsize / budget), a per-entity worst-case sizing table with computed `max_rows` at the 128 MiB default, the request lifecycle, and the telemetry wire-up.
     `CLAUDE.md` gains a sibling § Response memory envelope convention with the maintainer checklist for adding new entity types.
 
 - **Upstream parity regression lock-in.**
-  - **`internal/pdbcompat/parity/` category-split regression suite** — 6 test files (`ordering_test.go`, `status_test.go`, `limit_test.go`, `unicode_test.go`, `in_test.go`, `traversal_test.go`) + a shared `harness_helpers_test.go`.
+  - **`internal/pdbcompat/parity/` category-split regression suite** -- 6 test files (`ordering_test.go`, `status_test.go`, `limit_test.go`, `unicode_test.go`, `in_test.go`, `traversal_test.go`) + a shared `harness_helpers_test.go`.
     31 hard-pass tests total: 27 v1.16-semantic sub-tests covering the default-ordering, status, limit, Unicode, `__in`, and traversal behaviours plus 4 harness probes.
     2 explicit `DIVERGENCE_` sub-tests lock the v1.16 silent-ignore semantic for the 3-hop `fac?ixlan__ix__fac_count__gt=0` case and the HTTP 500 outcome for the `fac?campus__name=X` case.
     15 `pdb_api_test.py`-or-synthesised citation hits, 36 `t.Parallel()` call sites, 4 `DIVERGENCE` markers.
@@ -1556,8 +1568,8 @@ Do not deploy the `?limit=0` change in isolation — pdbcompat `?limit=0` now re
   - **`cmd/pdb-fixture-port/` fixture-porting tool** reads upstream `src/peeringdb_server/management/commands/pdb_api_test.py` and emits Go fixture literals into `internal/testutil/parity/fixtures.go`.
     5560 ported rows across 6 category vars pinned to `peeringdb/peeringdb@99e92c72` (full SHA `99e92c726172ead7d224ce34c344eff0bccb3e63`) with `sha256:75c7a6fab734db7…` source-file hash recorded in the generated header.
     `--upstream-commit <sha>` override preserves the pinned SHA during snapshot-replay regeneration; `--check` flag compares current upstream against the pinned SHA and reports drift (advisory only, not blocking).
-  - **`internal/pdbcompat/parity/bench_test.go` performance lock-in** — 3 `b.Loop()`-style benchmarks: `BenchmarkParity_TwoHopTraversal` (`ixpfx?ixlan__ix__id=20`, ~580μs/op on Ryzen 5 3600), `BenchmarkParity_LimitZeroStreaming` (5000-row seeded end-to-end `stream.go` path, ~82.7ms/op), `BenchmarkParity_InFiveThousandElements` (5001-id IN via the `json_each` rewrite, ~98.6ms/op).
-    Benchstat-on-main is out of scope — benchmarks are local-run only, gated by the standard `go test -race ./...` tier.
+  - **`internal/pdbcompat/parity/bench_test.go` performance lock-in** -- 3 `b.Loop()`-style benchmarks: `BenchmarkParity_TwoHopTraversal` (`ixpfx?ixlan__ix__id=20`, ~580μs/op on Ryzen 5 3600), `BenchmarkParity_LimitZeroStreaming` (5000-row seeded end-to-end `stream.go` path, ~82.7ms/op), `BenchmarkParity_InFiveThousandElements` (5001-id IN via the `json_each` rewrite, ~98.6ms/op).
+    Benchstat-on-main is out of scope -- benchmarks are local-run only, gated by the standard `go test -race ./...` tier.
     `testing.TB` widening plumbed through `testutil.SetupClient` + 9 parity harness helpers (type-only change, every `*testing.T` call site still satisfies the interface).
   - **`docs/API.md § Known Divergences` extended** with 3 new rows (pre-soft-delete hard-delete gap parity cross-ref; pdbfe `limit=0` count-only invalid claim; depth-on-list silent-drop guardrail) plus `TestParity_*` cross-refs appended to the Since columns of the existing `fac?campus__name=X` + `fac?ixlan__ix__fac_count__gt=0` divergence rows.
   - **`docs/API.md § Validation Notes` NEW sub-section** documenting 5 invalid third-party claims about upstream behaviour with pinned `peeringdb/peeringdb@99e92c72…` SHA refs: (1) `net?country=NL` is not a valid filter (country lives on `org`), (2) `?limit=0` is unlimited not count-only, (3) default ordering is `(-updated, -created)` not `id ASC`, (4) Unicode folding is Python `unidecode` not MySQL collation, (5) filter surface is `prepare_query` + `queryable_relations` not a DRF `filterset_class`.
@@ -1573,7 +1585,7 @@ Do not deploy the `?limit=0` change in isolation — pdbcompat `?limit=0` now re
 
 - **`parseFieldOp` signature extended** in `internal/pdbcompat/filter.go`.
   Return tuple expanded from `(field, op string)` to `(relationSegments []string, finalField, op string)` so the parser can detect `<fk>__<field>` patterns before consulting Path A / Path B and enforce the 2-hop cap.
-  Internal-only — no callers exist outside `internal/pdbcompat`.
+  Internal-only -- no callers exist outside `internal/pdbcompat`.
 
 - **`ParseFilters` gains a context-aware sibling.**
   New `ParseFiltersCtx(ctx, params, tc)` threads an unknown-field accumulator via `context.Value` so the handler emits one aggregated `slog.DebugContext` call and a single OTel span attribute per request, rather than one per unknown field.
@@ -1593,11 +1605,11 @@ Do not deploy the `?limit=0` change in isolation — pdbcompat `?limit=0` now re
 - **One-time ASCII-only window for diacritic-insensitive matching.**
   Between v1.16 deploy and the first post-deploy sync cycle (≤1h with the default `PDBPLUS_SYNC_INTERVAL=1h`), rows synced before the upgrade have `<field>_fold = ''` and return no match for non-ASCII queries against `__contains` / `__startswith` on searchable text fields.
   ASCII queries continue to work via the existing non-folded columns throughout the window.
-  No manual backfill is required — the next standard sync cycle rewrites every affected row via the `OnConflict().UpdateNewValues()` path.
+  No manual backfill is required -- the next standard sync cycle rewrites every affected row via the `OnConflict().UpdateNewValues()` path.
   See [`docs/API.md` § Known Divergences](./docs/API.md#known-divergences).
 
 - **Unknown filter fields silently ignored is a feature, not a bug.**
-  Typos (`?nmae=x`), deprecated field names, and filter keys with >2 `__`-separated relation segments do not return HTTP 400 — the filter is silently dropped and the response contains the full unfiltered result set.
+  Typos (`?nmae=x`), deprecated field names, and filter keys with >2 `__`-separated relation segments do not return HTTP 400 -- the filter is silently dropped and the response contains the full unfiltered result set.
   This matches upstream PeeringDB (`rest.py:544-662`) and preserves existing client integrations that probe field names.
   Clients that want strict validation should inspect the OTel span attribute `pdbplus.filter.unknown_fields` or enable DEBUG-level logging to surface the dropped keys.
 
@@ -1607,10 +1619,11 @@ Do not deploy the `?limit=0` change in isolation — pdbcompat `?limit=0` now re
   The outgoing edges FROM Campus are correct.
   Documented one-time gap; fix scheduled as a follow-up (preferred approach: add `entsql.Annotation{Table: "campuses"}` to `ent/schema/campus.go`).
 
-- **`fac?ixlan__ix__fac_count__gt=0` (`pdb_api_test.py:2340`) is silent-ignored** — requires 3-hop traversal via `ixfac` which exceeds the documented 2-hop cap; the parity suite locks this as a documented divergence.
+- **`fac?ixlan__ix__fac_count__gt=0` (`pdb_api_test.py:2340`) is silent-ignored** -- requires 3-hop traversal via `ixfac` which exceeds the documented 2-hop cap; the parity suite locks this as a documented divergence.
   The generic 2-hop mechanism works for entity pairs with direct edges (e.g. `ixpfx?ixlan__ix__id=20`).
 
-[Unreleased]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.4...HEAD
+[Unreleased]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.5...HEAD
+[1.45.5]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.4...v1.45.5
 [1.45.4]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.3...v1.45.4
 [1.45.3]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.2...v1.45.3
 [1.45.2]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.1...v1.45.2

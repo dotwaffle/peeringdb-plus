@@ -12,7 +12,7 @@ import (
 	"testing"
 )
 
-// iterFromSlice now lives in stream.go — it is
+// iterFromSlice now lives in stream.go -- it is
 // production code driven by serveList, not a test-only helper.
 
 // iterWithError returns a RowsIter that yields rows 1..failAt-1 cleanly, then
@@ -151,7 +151,7 @@ func TestStreamListResponse_FlushCadence(t *testing.T) {
 		{name: "250-rows-3-flushes", rowCount: 250, wantFlushes: 3},
 		// 50 rows: no periodic flush; final flush only = 1.
 		{name: "50-rows-1-flush", rowCount: 50, wantFlushes: 1},
-		// Exactly 100 rows: periodic at row 100, then final flush — both fire.
+		// Exactly 100 rows: periodic at row 100, then final flush -- both fire.
 		{name: "100-rows-2-flushes", rowCount: 100, wantFlushes: 2},
 	}
 
@@ -188,7 +188,7 @@ func TestStreamListResponse_IteratorError(t *testing.T) {
 	if !errors.Is(err, sentinel) {
 		t.Fatalf("errors.Is(err, sentinel) = false; err=%v", err)
 	}
-	// We do NOT assert body is valid JSON — partial write is by design.
+	// We do NOT assert body is valid JSON -- partial write is by design.
 	// But we do assert the prelude and first two rows made it out.
 	got := rec.Body.String()
 	if !strings.HasPrefix(got, `{"meta":{},"data":[`) {

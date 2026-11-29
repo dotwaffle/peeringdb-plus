@@ -8,9 +8,14 @@ import (
 	"github.com/dotwaffle/peeringdb-plus/internal/httperr"
 )
 
+// REST redacts entity fields before RESTError formats an error response.
+func REST(next http.Handler) http.Handler {
+	return RESTError(RESTFieldRedact(next))
+}
+
 // RESTError wraps entrest error responses in RFC 9457 Problem
 // Details format. It buffers non-2xx entrest bodies, then rewrites them as
-// application/problem+json — preserving entrest's client-actionable error
+// application/problem+json -- preserving entrest's client-actionable error
 // message (e.g. "per_page 0 is out of bounds, must be >= 1") as the problem
 // Detail for 4xx responses. 5xx detail is dropped: those messages can carry
 // SQL/driver internals that must not reach anonymous callers.
@@ -94,7 +99,7 @@ func (w *restErrorWriter) Unwrap() http.ResponseWriter {
 }
 
 // Flush forwards to the underlying writer per the http.Flusher contract
-// for middleware-aware response writers — but only
+// for middleware-aware response writers -- but only
 // on the 2xx pass-through path. Once an error has been intercepted, nothing
 // has reached the underlying writer yet (the body is buffered for finish());
 // forwarding Flush would commit an implicit 200 before finish() writes the

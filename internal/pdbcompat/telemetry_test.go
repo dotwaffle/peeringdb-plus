@@ -43,7 +43,7 @@ func installInMemorySpanExporter(t *testing.T) *tracetest.InMemoryExporter {
 
 // TestMemStatsHeapInuseBytes_Positive sanity-checks that the sampler
 // returns a positive byte value on a live process. Not a rigorous
-// monotonicity test — GC between calls can legitimately shrink
+// monotonicity test -- GC between calls can legitimately shrink
 // HeapInuse.
 func TestMemStatsHeapInuseBytes_Positive(t *testing.T) {
 	t.Parallel()
@@ -134,7 +134,7 @@ func TestRecordResponseHeapDelta_RecordsHistogram(t *testing.T) {
 
 // TestRecordResponseHeapDelta_FiresOnce verifies that wrapping a handler
 // closure with `defer recordResponseHeapDelta(...)` fires EXACTLY ONE
-// span attr and ONE histogram observation — guarding against a future
+// span attr and ONE histogram observation -- guarding against a future
 // refactor accidentally double-sampling (e.g. calling both inline AND via
 // defer).
 func TestRecordResponseHeapDelta_FiresOnce(t *testing.T) {
@@ -145,7 +145,7 @@ func TestRecordResponseHeapDelta_FiresOnce(t *testing.T) {
 	handler := func(ctx context.Context) {
 		startBytes := memStatsHeapInuseBytes()
 		defer recordResponseHeapDelta(ctx, "/api/net", "net", startBytes)
-		// Simulated handler body — no telemetry calls.
+		// Simulated handler body -- no telemetry calls.
 	}
 
 	ctx, span := otel.Tracer("test").Start(context.Background(), "handler")

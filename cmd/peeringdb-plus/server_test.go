@@ -37,31 +37,31 @@ func TestServer_NoWriteTimeoutOnStreamingPaths(t *testing.T) {
 			name:  "WriteTimeout",
 			got:   srv.WriteTimeout,
 			want:  0,
-			fatal: "WriteTimeout must be 0 — StreamEntities uses per-stream context deadlines (PITFALLS.md). Do NOT 'fix' this.",
+			fatal: "WriteTimeout must be 0 -- StreamEntities uses per-stream context deadlines (PITFALLS.md). Do NOT 'fix' this.",
 		},
 		{
 			name:  "ReadHeaderTimeout",
 			got:   srv.ReadHeaderTimeout,
 			want:  10 * time.Second,
-			fatal: "ReadHeaderTimeout regression — slowloris header-stall mitigation must stay at 10s",
+			fatal: "ReadHeaderTimeout regression -- slowloris header-stall mitigation must stay at 10s",
 		},
 		{
 			name:  "ReadTimeout",
 			got:   srv.ReadTimeout,
 			want:  30 * time.Second,
-			fatal: "ReadTimeout regression — slowloris body-stall mitigation requires 30s",
+			fatal: "ReadTimeout regression -- slowloris body-stall mitigation requires 30s",
 		},
 		{
 			name:  "IdleTimeout",
 			got:   srv.IdleTimeout,
 			want:  120 * time.Second,
-			fatal: "IdleTimeout regression — keep-alive idle cap must stay at 120s",
+			fatal: "IdleTimeout regression -- keep-alive idle cap must stay at 120s",
 		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			if tc.got != tc.want {
-				t.Errorf("%s = %v, want %v — %s", tc.name, tc.got, tc.want, tc.fatal)
+				t.Errorf("%s = %v, want %v -- %s", tc.name, tc.got, tc.want, tc.fatal)
 			}
 		})
 	}
@@ -115,7 +115,7 @@ func TestServer_ReadTimeoutCutsOff(t *testing.T) {
 		defer conn.Close()
 
 		// Write a partial request line and a single header, but NOT
-		// the terminating CRLF — net/http will sit in ReadHeaderTimeout.
+		// the terminating CRLF -- net/http will sit in ReadHeaderTimeout.
 		if _, err := conn.Write([]byte("GET / HTTP/1.1\r\nHost: x\r\n")); err != nil {
 			t.Fatalf("write partial headers: %v", err)
 		}
