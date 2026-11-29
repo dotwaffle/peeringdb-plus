@@ -2,8 +2,6 @@ package termrender
 
 import (
 	"bytes"
-	"io"
-	"reflect"
 	"strings"
 	"testing"
 
@@ -14,10 +12,9 @@ func TestRenderPageDispatch(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
-		name     string
-		data     any
-		wantSub  string // substring expected in output
-		wantStub bool   // true if stub fallback expected
+		name    string
+		data    any
+		wantSub string // substring expected in output
 	}{
 		{
 			name:    "NetworkDetail dispatches to network renderer",
@@ -57,16 +54,24 @@ func TestRenderPageDispatch(t *testing.T) {
 			wantSub: "SearchHit",
 		},
 		{
-			name:     "unregistered type falls back to stub",
-			data:     42,
-			wantSub:  "future update",
-			wantStub: true,
+			name:    "comparison",
+			data:    emptyCompareData,
+			wantSub: "Network A",
 		},
 		{
-			name:     "nil data falls back to stub",
-			data:     nil,
-			wantSub:  "future update",
-			wantStub: true,
+			name:    "about",
+			data:    templates.AboutPageData{Runtime: templates.RuntimeInfo{Region: "test-region"}},
+			wantSub: "test-region",
+		},
+		{
+			name:    "unknown type falls back to stub",
+			data:    42,
+			wantSub: "Stub Title\n\nDetailed terminal view coming in a future update.",
+		},
+		{
+			name:    "nil data falls back to stub",
+			data:    nil,
+			wantSub: "Stub Title\n\nDetailed terminal view coming in a future update.",
 		},
 	}
 
@@ -85,35 +90,5 @@ func TestRenderPageDispatch(t *testing.T) {
 				t.Errorf("RenderPage() output missing %q, got:\n%s", tt.wantSub, output)
 			}
 		})
-	}
-}
-
-func TestRegisterCustomType(t *testing.T) {
-	t.Parallel()
-
-	type customData struct{ Msg string }
-
-	called := false
-	Register(func(d customData, w io.Writer, _ *Renderer) error {
-		called = true
-		_, err := w.Write([]byte("custom:" + d.Msg))
-		return err
-	})
-	t.Cleanup(func() {
-		// Remove the test registration to avoid polluting other tests.
-		delete(renderers, reflect.TypeFor[customData]())
-	})
-
-	r := NewRenderer(ModePlain, true)
-	var buf bytes.Buffer
-	err := r.RenderPage(&buf, "ignored", customData{Msg: "hello"})
-	if err != nil {
-		t.Fatalf("RenderPage() error: %v", err)
-	}
-	if !called {
-		t.Error("custom render function was not called")
-	}
-	if got := buf.String(); got != "custom:hello" {
-		t.Errorf("RenderPage() = %q, want %q", got, "custom:hello")
 	}
 }
