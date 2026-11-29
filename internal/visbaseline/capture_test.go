@@ -83,7 +83,7 @@ func TestCaptureWritesRawAnonBytes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read page 1: %v", err)
 	}
-	// Server tagged the body with the URL path — assert it round-tripped.
+	// Server tagged the body with the URL path -- assert it round-tripped.
 	if !strings.Contains(string(data), `"path":"/api/poc"`) {
 		t.Errorf("anon page-1 did not contain expected path tag: %s", data)
 	}
@@ -444,7 +444,7 @@ func TestCaptureRespectsRateLimit(t *testing.T) {
 	// visbaseline-layer retry loop logged "rate-limited, sleeping"
 	// because doWithRetry surfaced *RateLimitError on every 429.
 	// Afterward the transport (internal/peeringdb/transport.go) absorbs 429s
-	// with Retry-After ≤ 60s automatically — so a small Retry-After
+	// with Retry-After ≤ 60s automatically -- so a small Retry-After
 	// like the "1" returned by the test server above never reaches the
 	// visbaseline retry path. The two-hit count above is the
 	// load-bearing assertion (transport DID retry); the visbaseline
@@ -674,7 +674,7 @@ func TestCaptureContextCancelMidRun(t *testing.T) {
 	if !strings.Contains(err.Error(), "context deadline exceeded") {
 		t.Errorf("err = %v, want wrapping context deadline exceeded", err)
 	}
-	// Checkpoint should show progress — at least one tuple Done=true, not all.
+	// Checkpoint should show progress -- at least one tuple Done=true, not all.
 	s, err := visbaseline.LoadState(statePath)
 	if err != nil {
 		t.Fatalf("LoadState after cancel: %v", err)

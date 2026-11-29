@@ -172,7 +172,7 @@ func TestStatusMatrix(t *testing.T) {
 	t.Run("list_with_since_non_campus_returns_ok_and_deleted", func(t *testing.T) {
 		t.Parallel()
 		client := testutil.SetupClient(t)
-		// 1 ok, 1 pending, 1 deleted — all with updated in the future so
+		// 1 ok, 1 pending, 1 deleted -- all with updated in the future so
 		// they all land inside the since window.
 		seedNet(t, client, 1, 64501, "ok", t0)
 		seedNet(t, client, 2, 64502, "pending", t0.Add(1*time.Hour))
@@ -292,7 +292,7 @@ func TestStatusMatrix(t *testing.T) {
 		srv := httptest.NewServer(newMuxForOrdering(client))
 		t.Cleanup(srv.Close)
 
-		// Bare URL: upstream parity — returns all 300 rows.
+		// Bare URL: upstream parity -- returns all 300 rows.
 		n, _ := fetchDataLength(t, srv.URL+"/api/net")
 		if n != seedN {
 			t.Errorf("bare /api/net: got %d, want %d (bare URL returns all rows, matching upstream)", n, seedN)
@@ -333,9 +333,9 @@ func TestStatusMatrix(t *testing.T) {
 // wired into the list closure of EVERY one of the 13 entity types, with the
 // correct isCampus flag and live status set. The focused TestStatusMatrix
 // above proves the applyStatusMatrix function body against net + campus;
-// this table-driven test guards against a per-entity wiring omission —
+// this table-driven test guards against a per-entity wiring omission --
 // dropping the matrix predicate, flipping isCampus, or resolving the wrong
-// live set in exactly one of the 13 wireEntity registrations — which would
+// live set in exactly one of the 13 wireEntity registrations, which would
 // silently leak status=deleted tombstones (or pending rows) onto the
 // anonymous /api list surface for that one type, or hide its live rows.
 //

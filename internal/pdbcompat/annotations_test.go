@@ -50,7 +50,7 @@ func TestWithFilterExcludeFromTraversal(t *testing.T) {
 	}
 }
 
-// TestAllowlistEntry_Shape is a structural smoke test — locks
+// TestAllowlistEntry_Shape is a structural smoke test -- locks
 // AllowlistEntry field shape against silent drift. The traversal
 // allowlist codegen emits values of this type.
 func TestAllowlistEntry_Shape(t *testing.T) {

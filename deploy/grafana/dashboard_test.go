@@ -191,7 +191,7 @@ func TestDashboard_RangeSelectorsUseRateInterval(t *testing.T) {
 // metric panel (timeseries, stat, bargauge, gauge) carries a
 // non-empty description field. Documentation moved out of standalone
 // "Guide" text panels into panel-level descriptions during the
-// dashboard cleanup (commit a3a3acf) — operators get help via the
+// dashboard cleanup (commit a3a3acf) -- operators get help via the
 // (?) hover tooltip rather than guide-row screen real-estate.
 func TestDashboard_EachMetricPanelHasDescription(t *testing.T) {
 	t.Parallel()
@@ -454,16 +454,16 @@ func TestDashboard_FreshnessGaugeThresholds(t *testing.T) {
 //
 // Implementation note: the haystack is built by walking the raw JSON tree
 // (map[string]any) and concatenating every string leaf. This catches every
-// surface where a variable is valid — Expr, Datasource.UID, LegendFormat,
+// surface where a variable is valid -- Expr, Datasource.UID, LegendFormat,
 // panel Title/Description, alert annotations, links, options.content, etc.
-// — without per-field plumbing that would inevitably drift behind Grafana
+// -- without per-field plumbing that would inevitably drift behind Grafana
 // schema additions (the prior typed-struct walk missed five surfaces).
 func TestDashboard_NoOrphanTemplateVars(t *testing.T) {
 	t.Parallel()
 	d := loadDashboard(t)
 
 	if len(d.Templating.List) == 0 {
-		t.Fatal("templating.list is empty — dashboard has no template variables to validate")
+		t.Fatal("templating.list is empty -- dashboard has no template variables to validate")
 	}
 
 	// Re-parse the dashboard JSON as an untyped tree so the haystack covers
@@ -478,7 +478,7 @@ func TestDashboard_NoOrphanTemplateVars(t *testing.T) {
 	}
 
 	// Collect every string leaf in the dashboard JSON tree, except the
-	// templating.list subtree itself — a variable referencing its own
+	// templating.list subtree itself -- a variable referencing its own
 	// definition (in `query`, `current.text`, etc.) does not count as a
 	// panel-side reference and would defeat the orphan check.
 	var hay strings.Builder
@@ -493,21 +493,21 @@ func TestDashboard_NoOrphanTemplateVars(t *testing.T) {
 		// "${type_count}". Substring matching is unsound.
 		//
 		// Pattern: literal "$", then either
-		//   - "{" + name + ("}" or ":")  — brace form, possibly formatted
-		//   - name + (non-identifier byte or end-of-string) — bare form
+		//   - "{" + name + ("}" or ":")  -- brace form, possibly formatted
+		//   - name + (non-identifier byte or end-of-string) -- bare form
 		// Identifier continuation chars per Grafana variable naming: [A-Za-z0-9_].
 		name := regexp.QuoteMeta(v.Name)
 		pat := regexp.MustCompile(`\$(?:\{` + name + `[}:]|` + name + `(?:[^A-Za-z0-9_]|$))`)
 
 		if !pat.MatchString(haystack) {
-			t.Errorf("template variable %q (type=%q) is declared but no dashboard string references it (looked for $%s / ${%s} with boundary across all JSON string leaves) — orphan UI cruft", v.Name, v.Type, v.Name, v.Name)
+			t.Errorf("template variable %q (type=%q) is declared but no dashboard string references it (looked for $%s / ${%s} with boundary across all JSON string leaves) -- orphan UI cruft", v.Name, v.Type, v.Name, v.Name)
 		}
 	}
 }
 
 // collectStringLeaves walks the JSON tree v and writes every string leaf to
 // out (one per line). The path argument carries the dotted JSON path of the
-// current node and is used to skip the templating.list subtree — a variable
+// current node and is used to skip the templating.list subtree -- a variable
 // definition naturally contains its own name in `query`, `current.text`,
 // etc., and counting those as references would defeat the orphan check.
 func collectStringLeaves(v any, path string, out *strings.Builder) {

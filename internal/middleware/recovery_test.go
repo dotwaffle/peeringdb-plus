@@ -208,7 +208,7 @@ func TestRecovery_ProblemJSONBody(t *testing.T) {
 // TestRecovery_ErrAbortHandlerRepanics locks the net/http contract:
 // http.ErrAbortHandler is the sanctioned abort-this-response panic value
 // (the server suppresses its stack trace), so Recovery must re-panic it
-// untouched — no log record, no 500 write on the dead connection.
+// untouched -- no log record, no 500 write on the dead connection.
 func TestRecovery_ErrAbortHandlerRepanics(t *testing.T) {
 	t.Parallel()
 

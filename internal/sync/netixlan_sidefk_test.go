@@ -28,7 +28,7 @@ func TestFKFilter_NetworkIxLan_NullsSideFKOnMiss(t *testing.T) {
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		typeName := strings.TrimPrefix(r.URL.Path, "/api/")
-		// Suppress backfill (cap=0 in worker config below) — the test
+		// Suppress backfill (cap=0 in worker config below) -- the test
 		// asserts the SET_NULL contract, not the backfill recovery
 		// path.
 		if r.URL.Query().Get("id__in") != "" {
@@ -95,7 +95,7 @@ func TestFKFilter_NetworkIxLan_NullsSideFKOnMiss(t *testing.T) {
 		t.Fatalf("init: %v", err)
 	}
 	w := sync.NewWorker(pdbClient, client, db, sync.WorkerConfig{
-		FKBackfillMaxRequestsPerCycle: 0, // disable backfill — test SET_NULL only
+		FKBackfillMaxRequestsPerCycle: 0, // disable backfill -- test SET_NULL only
 	}, slog.Default())
 
 	if err := w.Sync(t.Context(), "full"); err != nil {
@@ -105,7 +105,7 @@ func TestFKFilter_NetworkIxLan_NullsSideFKOnMiss(t *testing.T) {
 	// netixlan 10 must SURVIVE (the row is NOT dropped).
 	got, err := client.NetworkIxLan.Get(t.Context(), 10)
 	if err != nil {
-		t.Fatalf("netixlan 10 missing — drop behavior leaked: %v", err)
+		t.Fatalf("netixlan 10 missing -- drop behavior leaked: %v", err)
 	}
 	// net_side_id should now be NULL (NetSideID is *int; nil means NULL).
 	if got.NetSideID != nil {

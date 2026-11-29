@@ -26,7 +26,7 @@ import (
 // add `_set` fields and strip back-reference keys dynamically. Adapter over
 // structToMap (search.go), which walks the cached reflect field maps in one
 // pass with json.Marshal-parity omitempty handling (no intermediate JSON
-// encoding — the former json.Marshal/Unmarshal round-trip cost 2N+1 full JSON
+// encoding -- the former json.Marshal/Unmarshal round-trip cost 2N+1 full JSON
 // passes per detail request); non-struct input degrades to an empty map so
 // the depth builders can chain unconditionally.
 // TestToMap_MatchesJSONRoundTrip locks the json.Marshal equivalence.
@@ -53,7 +53,7 @@ func isEmptyJSONValue(v reflect.Value) bool {
 		return v.IsNil()
 	default:
 		// Structs (e.g. time.Time), complex, chan, func, etc.: never
-		// "empty" for omitempty purposes — matches encoding/json.
+		// "empty" for omitempty purposes -- matches encoding/json.
 		return false
 	}
 }
@@ -75,7 +75,7 @@ func orEmptySlice[T any](v []T) []any {
 // setWithout serializes each element of an embedded reverse-relation set to a
 // map and drops the named keys. It is used to strip the back-reference parent
 // FK (e.g. net_id inside a Network's netixlan_set) from nested elements, which
-// upstream PeeringDB omits when the relation is reached through its parent — a
+// upstream PeeringDB omits when the relation is reached through its parent -- a
 // netixlan embedded under /api/net/<id>?depth=2 carries no net_id. Empty input
 // yields []any{} so the field serializes as [] rather than null.
 func setWithout[T any](items []T, dropKeys ...string) []any {
@@ -199,7 +199,7 @@ func nestedCampusMap(ctx context.Context, c *ent.Campus) (map[string]any, error)
 // down at depth=2 (e.g. the `net` under a poc/netfac/netixlan). They mirror
 // nestedOrgMap's contract: a full object whose own reverse relations are bare
 // ID lists and whose own forward FK objects are flat (their sets popped). This
-// is exactly upstream's recursive depth budget — verified against live
+// is exactly upstream's recursive depth budget -- verified against live
 // www.peeringdb.com payloads (2026-06-08). The same builders render a top-level
 // object at ?depth=1 (see the depth==1 getter branches).
 
@@ -538,7 +538,7 @@ func getIXLanWithDepth(ctx context.Context, client *ent.Client, id, depth int) (
 		// Upstream IXLanSerializer exposes net_set, NOT netixlan_set:
 		// nested(NetworkSerializer, through="netixlan_set", getter="network")
 		// (2.83.0 serializers.py:4252-4257) yields one flat Network per live
-		// netixlan join row — no dedup, join order. We resolve each join row
+		// netixlan join row -- no dedup, join order. We resolve each join row
 		// to its Network and emit the flat NetworkSerializer shape.
 		netSet := make([]any, 0, len(l.Edges.NetworkIxLans))
 		for _, nixl := range l.Edges.NetworkIxLans {
@@ -587,7 +587,7 @@ func getCarrierWithDepth(ctx context.Context, client *ent.Client, id, depth int)
 		}
 		// Upstream CarrierSerializer.carrierfac_set (2.83.0 serializers.py:2658-2662)
 		// excludes only ["fac"] (the nested Facility object, which our flat
-		// CarrierFacility serializer never emits) — carrier_id and fac_id both
+		// CarrierFacility serializer never emits) -- carrier_id and fac_id both
 		// stay on each element.
 		m["carrierfac_set"] = setWithout(carrierFacilitiesFromEnt(c.Edges.CarrierFacilities))
 		return m, nil
@@ -627,7 +627,7 @@ func getCampusWithDepth(ctx context.Context, client *ent.Client, id, depth int) 
 		}
 		// Upstream CampusSerializer.fac_set (2.83.0 serializers.py:4784-4788) excludes
 		// ["org_id","org"], so a facility nested under a campus keeps campus_id
-		// (the parent back-ref) and drops org_id — the inverse of the org case.
+		// (the parent back-ref) and drops org_id -- the inverse of the org case.
 		m["fac_set"] = setWithout(facilitiesFromEnt(c.Edges.Facilities), "org_id")
 		return m, nil
 	}

@@ -161,7 +161,7 @@ func TestAlerts_NamesPascalCasePdbPlusPrefix(t *testing.T) {
 }
 
 // TestAlerts_PromtoolCheck shells out to `promtool check rules`. promtool
-// is not in the project go.mod or `go tool` directives — it is an
+// is not in the project go.mod or `go tool` directives -- it is an
 // operator-installed external binary. Skip when absent.
 func TestAlerts_PromtoolCheck(t *testing.T) {
 	t.Parallel()
@@ -180,7 +180,7 @@ func TestAlerts_PromtoolCheck(t *testing.T) {
 }
 
 // TestAlerts_MimirtoolCheck shells out to `mimirtool rules check`.
-// Mirrors TestAlerts_PromtoolCheck — same skip-when-absent semantics.
+// Mirrors TestAlerts_PromtoolCheck -- same skip-when-absent semantics.
 func TestAlerts_MimirtoolCheck(t *testing.T) {
 	t.Parallel()
 	bin, err := exec.LookPath("mimirtool")

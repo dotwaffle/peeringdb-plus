@@ -18,7 +18,7 @@ import (
 	"github.com/dotwaffle/peeringdb-plus/internal/testutil/seed"
 )
 
-// TestParseFilters_Traversal_Table — syntactic / resolution table. Covers
+// TestParseFilters_Traversal_Table -- syntactic / resolution table. Covers
 // Path A hits, Path B hits, over-cap rejection, unknown-edge rejection,
 // and unknown-field-on-known-edge rejection.
 func TestParseFilters_Traversal_Table(t *testing.T) {
@@ -70,28 +70,28 @@ func TestParseFilters_Traversal_Table(t *testing.T) {
 			wantUnknown: []string{"ixlan__ix__fac_count__gt"},
 		},
 		{
-			name:        "unknown edge bogus__name on net — silent ignore",
+			name:        "unknown edge bogus__name on net -- silent ignore",
 			tc:          netTC,
 			params:      url.Values{"bogus__name": {"x"}},
 			wantPreds:   0,
 			wantUnknown: []string{"bogus__name"},
 		},
 		{
-			name:        "known edge, unknown target field — silent ignore",
+			name:        "known edge, unknown target field -- silent ignore",
 			tc:          netTC,
 			params:      url.Values{"org__notarealcolumn": {"x"}},
 			wantPreds:   0,
 			wantUnknown: []string{"org__notarealcolumn"},
 		},
 		{
-			name:        "3-hop over cap — silent ignore",
+			name:        "3-hop over cap -- silent ignore",
 			tc:          netTC,
 			params:      url.Values{"a__b__c__d": {"x"}},
 			wantPreds:   0,
 			wantUnknown: []string{"a__b__c__d"},
 		},
 		{
-			name:        "4-hop over cap — silent ignore",
+			name:        "4-hop over cap -- silent ignore",
 			tc:          netTC,
 			params:      url.Values{"a__b__c__d__e": {"x"}},
 			wantPreds:   0,
@@ -107,7 +107,7 @@ func TestParseFilters_Traversal_Table(t *testing.T) {
 			wantPreds: 1,
 		},
 		{
-			// Fold-routing preservation on local field — the
+			// Fold-routing preservation on local field -- the
 			// FoldedFields map on net has "name":true.
 			name:      "local _fold routing preserved",
 			tc:        netTC,
@@ -146,7 +146,7 @@ func TestParseFilters_Traversal_Table(t *testing.T) {
 
 // TestBuildTraversal_SingleHop_Integration executes a 1-hop predicate
 // against a real seeded database and asserts only the expected rows match.
-// Integration gate — the Path A/B resolution +
+// Integration gate -- the Path A/B resolution +
 // subquery construction must actually produce correct SQL end-to-end.
 func TestBuildTraversal_SingleHop_Integration(t *testing.T) {
 	t.Parallel()
@@ -158,7 +158,7 @@ func TestBuildTraversal_SingleHop_Integration(t *testing.T) {
 	// both Network (id=10) and Network2 (id=11) hang off it. A traversal
 	// filter ?org__id=1 on net should return both. Using org__id (an int
 	// field) rather than org__name avoids the FoldedFields shadow-column
-	// path — seed.Full does not populate Organization.name_fold, so a
+	// path -- seed.Full does not populate Organization.name_fold, so a
 	// name-based filter would depend on sync-path column priming that is
 	// intentionally out of scope for this unit test. The dedicated
 	// TestBuildTraversal_FoldRouting_Preserved test seeds name_fold
@@ -213,7 +213,7 @@ func TestBuildTraversal_SingleHop_Integration(t *testing.T) {
 		t.Errorf("expected 0 networks with nonexistent org, got %d", len(nets2))
 	}
 
-	// Sanity: unfiltered returns the full seed set (live networks only —
+	// Sanity: unfiltered returns the full seed set (live networks only --
 	// status=ok filters out the DeletedNet tombstone at id=8003).
 	// seed.Full adds 3 rows (id=8001 TestNet1-Zurich,
 	// id=8002 Zürich GmbH, id=8003 DeletedNet); after the status filter,
@@ -228,7 +228,7 @@ func TestBuildTraversal_SingleHop_Integration(t *testing.T) {
 }
 
 // TestBuildTraversal_TwoHop_Integration executes a 2-hop predicate against
-// seed.Full and asserts at least one row matches —
+// seed.Full and asserts at least one row matches --
 // the nested-subquery SQL shape must compose correctly across two edges.
 func TestBuildTraversal_TwoHop_Integration(t *testing.T) {
 	t.Parallel()
@@ -354,7 +354,7 @@ func TestBuildTraversal_FoldRouting_Preserved(t *testing.T) {
 }
 
 // TestBuildTraversal_SingleHop_O2M_Integration exercises the O2M branch
-// of buildSinglHop — FK on the CHILD table, not the parent.
+// of buildSinglHop -- FK on the CHILD table, not the parent.
 // Regression guard: without the OwnFK branching, these
 // queries would emit `parent.<fk> IN (SELECT child.id ...)` referencing
 // a non-existent column on the parent table and bubble up as HTTP 500.
@@ -367,7 +367,7 @@ func TestBuildTraversal_FoldRouting_Preserved(t *testing.T) {
 //   - org → networks         (parent=organizations, child=networks)
 //   - campus → facilities    (parent=campus, child=facilities)
 //
-// All rely on seed.Full — no fresh fixture rows. Each asserts (a) the
+// All rely on seed.Full -- no fresh fixture rows. Each asserts (a) the
 // generated SQL actually executes (no "no such column" error), and
 // (b) the filter returns the seeded matching row only.
 func TestBuildTraversal_SingleHop_O2M_Integration(t *testing.T) {
@@ -419,7 +419,7 @@ func TestBuildTraversal_SingleHop_O2M_Integration(t *testing.T) {
 			run: func(t *testing.T) {
 				// Seed IxLans (id=100, 101) both live under IX(id=20) and
 				// carry the default empty name. Use id filter via ix_id
-				// (see below) pattern — but since ixlan.name defaults to "",
+				// (see below) pattern -- but since ixlan.name defaults to "",
 				// a ?ixlan__name= with empty value is problematic. Use a
 				// different strategy: seed.Full is referenced elsewhere
 				// (T_SingleHop_Integration) with a more direct expectation.
@@ -460,7 +460,7 @@ func TestBuildTraversal_SingleHop_O2M_Integration(t *testing.T) {
 			run: func(t *testing.T) {
 				// Path B lookup: fac → netfac is O2M (FK fac_id lives on
 				// network_facilities). netfac has no "name" field of its
-				// own, but it has "net_id" — validate the join via net id.
+				// own, but it has "net_id" -- validate the join via net id.
 				// Actually netfac does carry fields; use "local_asn" instead
 				// to keep this purely a network-facilities match.
 				// Simpler: assert that `fac?netfac__id=<id>` matches the

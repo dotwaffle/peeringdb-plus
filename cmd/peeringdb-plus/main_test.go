@@ -45,8 +45,8 @@ func TestDiscoveryBody(t *testing.T) {
 			t.Errorf("%s = %v, want %q", key, got, want)
 		}
 	}
-	// The version must interpolate dynamically — distinct inputs yield distinct
-	// bodies — so the old static "0.1.0" banner can't silently creep back.
+	// The version must interpolate dynamically -- distinct inputs yield distinct
+	// bodies -- so the old static "0.1.0" banner can't silently creep back.
 	if strings.Contains(discoveryBody("vAAA"), "vBBB") || !strings.Contains(discoveryBody("vBBB"), "vBBB") {
 		t.Error("discoveryBody must interpolate the version argument, not hardcode it")
 	}

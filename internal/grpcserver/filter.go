@@ -2,7 +2,7 @@ package grpcserver
 
 // This file defines the type-safe, table-driven filter runner used by
 // per-entity ConnectRPC List/Stream handlers. The entry points are the
-// filterFn[REQ any] closure type and the applyFilters runner — the per-entity
+// filterFn[REQ any] closure type and the applyFilters runner -- the per-entity
 // files in this package define []filterFn[REQ] tables and invoke applyFilters
 // from their apply*ListFilters / apply*StreamFilters wrappers. No any-boxing
 // on the hot path: the REQ and V type parameters flow through the extractor /
@@ -19,7 +19,7 @@ import (
 
 // filterFn is a closure that extracts an optional field from a typed proto
 // request, validates it, and returns a sql.Selector predicate if the field
-// is set. It preserves compile-time type safety — there is no any-boxing.
+// is set. It preserves compile-time type safety -- there is no any-boxing.
 type filterFn[REQ any] func(*REQ) (func(*sql.Selector), error)
 
 // eqFilter constructs a filterFn for an equality predicate on a pointer-typed
@@ -42,7 +42,7 @@ func eqFilter[REQ, V any](
 // value before constructing the predicate. Validation failures are wrapped as
 // connect.CodeInvalidArgument with the filter name included in the error text.
 //
-// The error format is "invalid filter: <name> <validator_err>" — e.g.
+// The error format is "invalid filter: <name> <validator_err>" -- e.g.
 // "invalid filter: asn must be positive". This matches the earlier
 // per-entity error format verbatim so that existing grpcserver_test.go
 // assertions (containsStr on substrings like "asn must be positive") stay
@@ -126,7 +126,7 @@ func fieldEQFloat64(field string) func(float64) func(*sql.Selector) {
 
 // fieldInTimeRange builds a lower-bound-exclusive time predicate factory
 // matching the StreamEntities UpdatedSince semantic at generic.go:103. "In
-// range" here is the shape used by the only current consumer — a strict
+// range" here is the shape used by the only current consumer -- a strict
 // greater-than, not a BETWEEN clause.
 func fieldInTimeRange(field string) func(time.Time) func(*sql.Selector) {
 	return func(v time.Time) func(*sql.Selector) {
@@ -141,7 +141,7 @@ func fieldInTimeRange(field string) func(time.Time) func(*sql.Selector) {
 //
 // The error text deliberately omits a "value" prefix so that the
 // validatingFilter wrapper produces "invalid filter: <name> must be positive"
-// — matching the pre-consolidation per-entity error strings that existing
+// -- matching the pre-consolidation per-entity error strings that existing
 // grpcserver_test.go assertions depend on.
 func positiveInt64() func(int64) error {
 	return func(v int64) error {

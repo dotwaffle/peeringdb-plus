@@ -66,7 +66,7 @@ func NewPerRouteSampler(in PerRouteSamplerInput) sdktrace.Sampler {
 	}
 	// Sort by prefix length descending so the longest prefix wins on
 	// match. Stable order isn't needed since prefixes are unique post-
-	// normalisation (callers can't register both "/api" and "/api/" —
+	// normalisation (callers can't register both "/api" and "/api/" --
 	// they collapse to the same key).
 	slices.SortFunc(entries, func(a, b routeEntry) int {
 		return cmp.Compare(len(b.prefix), len(a.prefix))
@@ -125,7 +125,7 @@ type perRouteSampler struct {
 // drives the prefix lookup; if neither is present (internal trace), the
 // default sampler is consulted. Sync spans are gated before this lookup.
 //
-// Hot-path allocation is bounded — the entries slice is pre-sorted at
+// Hot-path allocation is bounded -- the entries slice is pre-sorted at
 // construction time and the SamplingResult is the only allocation.
 func (s *perRouteSampler) ShouldSample(params sdktrace.SamplingParameters) sdktrace.SamplingResult {
 	// Sync-trace gating comes before the route. A sync root span has no URL
@@ -163,7 +163,7 @@ func (s *perRouteSampler) ShouldSample(params sdktrace.SamplingParameters) sdktr
 //     "/api" from accidentally matching "/apifoo".
 //  2. If the prefix ends in a non-alphanumeric character (e.g.
 //     "/peeringdb.v1." for ConnectRPC, "/static/"), any next character
-//     is accepted — the prefix already includes its own boundary.
+//     is accepted -- the prefix already includes its own boundary.
 //
 // Exact match (path == prefix) is always accepted regardless of rule.
 func matchesPrefix(path, prefix string) bool {

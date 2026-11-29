@@ -127,7 +127,7 @@ func TestValidatingFilter_ValidatorErrorWrappedAsInvalidArgument(t *testing.T) {
 		t.Errorf("error code = %v, want %v", code, connect.CodeInvalidArgument)
 	}
 	msg := err.Error()
-	// Format is "invalid filter: <name> <validator_err>" — matches the
+	// Format is "invalid filter: <name> <validator_err>" -- matches the
 	// earlier per-entity error strings so existing grpcserver_test.go
 	// containsStr assertions stay green without test modification.
 	if !strings.Contains(msg, "invalid filter: testfield ") {
@@ -303,7 +303,7 @@ func TestFieldContainsFold_WrapsSQLFieldContainsFold(t *testing.T) {
 	builder := fieldContainsFold("name")
 	pred := builder("cloud")
 	q, _ := sqlitePredSQL(t, "name", pred)
-	// sql.FieldContainsFold lowercases both sides — the rendered SQL should
+	// sql.FieldContainsFold lowercases both sides -- the rendered SQL should
 	// include a LOWER(...) or similar case-insensitive comparison.
 	if !strings.Contains(strings.ToLower(q), "lower") {
 		t.Errorf("rendered query %q does not look case-insensitive", q)
@@ -316,7 +316,7 @@ func TestFieldEQBool_WrapsSQLFieldEQ(t *testing.T) {
 	builder := fieldEQBool("info_ipv6")
 
 	// ent renders `sql.FieldEQ(col, true)` as `WHERE col` (no args) and
-	// `sql.FieldEQ(col, false)` as `WHERE NOT col` — no positional arg is
+	// `sql.FieldEQ(col, false)` as `WHERE NOT col` -- no positional arg is
 	// emitted. Assert on the rendered SQL directly to exercise both
 	// branches of the closure.
 	predTrue := builder(true)
@@ -459,7 +459,7 @@ func TestNonEmptyString(t *testing.T) {
 }
 
 // =======================================================================
-// TestAllFilterFieldsExercised — reflection-based coverage gate
+// TestAllFilterFieldsExercised -- reflection-based coverage gate
 //
 // Reflects over every ListXRequest / StreamXRequest proto message
 // descriptor and asserts that the per-entity filter slice has an entry
@@ -469,7 +469,7 @@ func TestNonEmptyString(t *testing.T) {
 // This is a count-only check: closures cannot be introspected to prove
 // they extract the CORRECT field. The per-entity behavior tests in
 // grpcserver_test.go (TestListXFilters etc.) exercise every field
-// individually — the combination catches both missing entries (count
+// individually -- the combination catches both missing entries (count
 // drift) and wrong extractors (behavior test failure).
 //
 // All 13 entities are migrated and the gate enforces
@@ -492,7 +492,7 @@ var paginationFields = map[string]struct{}{
 
 // deprecatedFilterFields are proto fields that remain on the wire for
 // backward compatibility but are NOT wired into the server-side filter
-// tables — and therefore are legitimately missing from the per-entity
+// tables -- and therefore are legitimately missing from the per-entity
 // filter slices. The reflection invariant subtracts these from the
 // expected filter count so the test still catches newly added fields
 // that are missing from the filter table.
@@ -521,7 +521,7 @@ type entityFilterSpec struct {
 
 	// renderList/renderStream render every predicate the entity's filter
 	// table produces for a fully-populated request (see renderTableSQL).
-	// renderList skips the id field — Stream tables intentionally omit
+	// renderList skips the id field -- Stream tables intentionally omit
 	// it because StreamEntities paginates by since_id.
 	renderList   func(t *testing.T) []string
 	renderStream func(t *testing.T) []string
@@ -702,7 +702,7 @@ func allEntityFilterSpecs() []entityFilterSpec {
 }
 
 // countFilterableFields returns the number of proto fields on the given
-// message descriptor that are filter candidates — optional scalar fields
+// message descriptor that are filter candidates -- optional scalar fields
 // that are not pagination/metadata and not listed as deprecated for the
 // given entity. entityName keys into deprecatedFilterFields so that
 // intentionally-unwired proto fields (e.g. dropped ent schema fields on
@@ -772,7 +772,7 @@ func populateFilterFields(t *testing.T, msg protoreflect.Message, skip map[strin
 			continue
 		}
 		//nolint:exhaustive // The default t.Fatalf covers every unlisted
-		// kind — failing loudly on a new field kind is the desired signal.
+		// kind -- failing loudly on a new field kind is the desired signal.
 		switch fd.Kind() {
 		case protoreflect.StringKind:
 			msg.Set(fd, protoreflect.ValueOfString("x"))
@@ -823,7 +823,7 @@ func renderTableSQL[REQ any, PR interface {
 // TestFilterTables_ListStreamSQLParity locks each entity's List and Stream
 // filter tables to identical rendered SQL, field by field. The count-based
 // TestAllFilterFieldsExercised catches a MISSING entry but not a DIVERGENT
-// one — e.g. a Stream entry pointing fieldEQString at the wrong column, or
+// one -- e.g. a Stream entry pointing fieldEQString at the wrong column, or
 // dropping the fold variant its List sibling uses, would keep the counts
 // equal while making the same filter behave differently across the two
 // RPCs. Rendering every predicate over a fully-populated request and
@@ -839,7 +839,7 @@ func TestFilterTables_ListStreamSQLParity(t *testing.T) {
 			listSQL := spec.renderList(t)
 			streamSQL := spec.renderStream(t)
 			if len(listSQL) == 0 {
-				t.Fatal("rendered zero predicates — populated request produced no filters, parity check is vacuous")
+				t.Fatal("rendered zero predicates -- populated request produced no filters, parity check is vacuous")
 			}
 			if !slices.Equal(listSQL, streamSQL) {
 				t.Errorf("%s List vs Stream rendered filter SQL diverges:\nlist (id excluded):\n  %s\nstream:\n  %s",

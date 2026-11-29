@@ -90,7 +90,7 @@ func TestMiddleware_SecurityHeaders(t *testing.T) {
 
 // TestMiddleware_SecurityHeaders_NoPreload regression-locks the decision
 // to omit the preload directive from HSTS. Fly.io .fly.dev is a shared-
-// suffix domain incompatible with HSTS preloading — any future developer
+// suffix domain incompatible with HSTS preloading -- any future developer
 // "improving" the header by appending "; preload" fails this test
 // immediately. The assertion is a negative substring match on a sample
 // of paths covering both the browser and API families.
@@ -159,7 +159,7 @@ func TestMiddleware_SecurityHeaders_HSTSMaxAgeZero(t *testing.T) {
 	if got := rec.Header().Get("Strict-Transport-Security"); got != "" {
 		t.Errorf("HSTS header should be absent when HSTSMaxAge=0, got %q", got)
 	}
-	// XFO and XCTO should still fire — they are independent of HSTS opt-out.
+	// XFO and XCTO should still fire -- they are independent of HSTS opt-out.
 	if got := rec.Header().Get("X-Frame-Options"); got != "DENY" {
 		t.Errorf("X-Frame-Options should still be DENY when HSTSMaxAge=0, got %q", got)
 	}

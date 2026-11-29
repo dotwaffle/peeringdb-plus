@@ -81,7 +81,7 @@ func TestLocationFilterCoercion(t *testing.T) {
 		// upstream rest.py:586-595: 2-char country is iexact.
 		{"country 2char iexact", "/api/fac?country=de", []string{"FRA1"}},
 		// upstream rest.py:586-595: longer country is icontains... of the
-		// stored 2-char code, so a full name matches nothing — but a
+		// stored 2-char code, so a full name matches nothing -- but a
 		// 1-char fragment matches both rows containing it.
 		{"country fragment icontains", "/api/fac?country=B", []string{"LON1"}},
 		// Explicit operators keep generic semantics (exact stays exact).

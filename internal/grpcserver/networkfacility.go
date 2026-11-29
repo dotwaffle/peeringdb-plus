@@ -48,7 +48,7 @@ var networkFacilityListFilters = []filterFn[pb.ListNetworkFacilitiesRequest]{
 }
 
 // networkFacilityStreamFilters mirrors networkFacilityListFilters but omits
-// the id entry — Stream uses SinceID handled by generic.StreamEntities.
+// the id entry -- Stream uses SinceID handled by generic.StreamEntities.
 var networkFacilityStreamFilters = []filterFn[pb.StreamNetworkFacilitiesRequest]{
 	validatingFilter("net_id",
 		func(r *pb.StreamNetworkFacilitiesRequest) *int64 { return r.NetId },

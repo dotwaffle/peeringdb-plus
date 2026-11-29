@@ -10,7 +10,7 @@
 // fresh upstream checkout against the committed schema and surface genuine
 // field-level drift (adds/removes/type/ref/required/nullable changes); apply any
 // real drift to the curated schema by hand. Do NOT overwrite schema/peeringdb.json
-// with this tool's raw output — it would regress the curation.
+// with this tool's raw output -- it would regress the curation.
 //
 // Known limitations (acceptable for drift detection): custom DRF field classes
 // that are not serializers.<X> constructors (e.g. LegacyInfoTypeField) are not
@@ -827,7 +827,7 @@ func buildObjectTypes(serializers []SerializerInfo, models modelDefs) map[string
 				continue
 			}
 			// Field listed in Meta.fields but neither declared on the serializer
-			// nor found on the model: skip silently — it is typically a method
+			// nor found on the model: skip silently -- it is typically a method
 			// field whose getter lacks a return annotation, or an inherited
 			// helper not relevant to the wire schema.
 		}
@@ -1078,7 +1078,7 @@ type validateAPIInput struct {
 // validateAgainstAPI fetches one sample row per object type from the
 // configured PeeringDB API and compares field names against the
 // extracted schema. Types are visited in sorted order with in.Pause
-// between requests — this is a manually-run drift detector against a
+// between requests -- this is a manually-run drift detector against a
 // rate-limited third-party service, so it identifies itself with a
 // buildinfo User-Agent and paces itself instead of bursting 13 requests.
 func validateAgainstAPI(schema *Schema, in validateAPIInput) error {

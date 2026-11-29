@@ -83,7 +83,7 @@ func BuildReport(ctx context.Context, cfg BuildReportConfig) error {
 }
 
 // validateBuildReportConfig implements the fail-fast checks. It does
-// NOT read from disk beyond stat — that is detectShape's responsibility.
+// NOT read from disk beyond stat -- that is detectShape's responsibility.
 func validateBuildReportConfig(cfg BuildReportConfig) error {
 	if cfg.BaselineRoot == "" {
 		return errors.New("BuildReport: BaselineRoot required")
@@ -93,7 +93,7 @@ func validateBuildReportConfig(cfg BuildReportConfig) error {
 	}
 	// Reject filesystem root: on POSIX filepath.Dir("/") == "/", so
 	// filepath.Dir(Clean(path)) == Clean(path) identifies a root-like value.
-	// Bare "." is also rejected — writing DIFF.md into the CWD is almost
+	// Bare "." is also rejected -- writing DIFF.md into the CWD is almost
 	// certainly an operator mistake and would scatter outputs into the repo
 	// root alongside unrelated files.
 	clean := filepath.Clean(cfg.OutDir)
@@ -424,7 +424,7 @@ func writeReportArtifacts(outDir, mdName, jsonName string, rep Report) error {
 		return err
 	}
 	jsonPath := filepath.Join(outDir, jsonName)
-	// visbaseline is a CLI tool — paths are operator-supplied by contract.
+	// visbaseline is a CLI tool -- paths are operator-supplied by contract.
 	// filepath.Clean as defense-in-depth against `..` traversal; the cleaned
 	// path also satisfies gosec G304's static analysis.
 	jsonPath = filepath.Clean(jsonPath)
@@ -442,7 +442,7 @@ func writeReportArtifacts(outDir, mdName, jsonName string, rep Report) error {
 // writeMarkdownOnly writes a DIFF-style Markdown to outDir/name.
 func writeMarkdownOnly(outDir, name string, rep Report) error {
 	p := filepath.Join(outDir, name)
-	// visbaseline is a CLI tool — paths are operator-supplied by contract.
+	// visbaseline is a CLI tool -- paths are operator-supplied by contract.
 	// filepath.Clean as defense-in-depth against `..` traversal; the cleaned
 	// path also satisfies gosec G304's static analysis.
 	p = filepath.Clean(p)

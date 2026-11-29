@@ -6,8 +6,8 @@ import (
 )
 
 // TestDetailLink_SanitizesUpstreamURL verifies DetailLink routes its
-// upstream-controlled url through templ.URL — which strips dangerous schemes
-// such as javascript: and data: — rather than templ.SafeURL, which bypasses
+// upstream-controlled url through templ.URL, which strips dangerous schemes
+// such as javascript: and data:, rather than templ.SafeURL, which bypasses
 // sanitization and would emit a mirrored upstream value verbatim as an
 // executable href (stored XSS).
 func TestDetailLink_SanitizesUpstreamURL(t *testing.T) {

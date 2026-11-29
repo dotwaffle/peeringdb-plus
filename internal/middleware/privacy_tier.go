@@ -8,13 +8,13 @@
 //
 // Placement: After Logging and before Readiness/SecurityHeaders in the
 // request flow. The stamp is therefore
-// visible to every downstream middleware and handler — including the
+// visible to every downstream middleware and handler -- including the
 // Readiness 503 syncing page, so any future OTel attribution on the
-// pre-ready path still sees the tier — without polluting the outer
+// pre-ready path still sees the tier -- without polluting the outer
 // Recovery/Logging layers that handle the process-level error envelope.
 //
 // This middleware does NOT call the ent privacy-decision
-// bypass — that path is reserved for the sync worker (internal/sync/
+// bypass -- that path is reserved for the sync worker (internal/sync/
 // worker.go). The typed-tier abstraction lets v1.15 OAuth replace this
 // middleware with an identity-aware version that sets TierUsers only
 // when a valid session is present, without touching the ent policy.
@@ -56,7 +56,7 @@ type PrivacyTierInput struct {
 // and the only per-request cost is context.WithValue + SetAttributes
 // on the active span. When the chain does not carry an active span
 // (unit tests without a tracer), trace.SpanFromContext returns a
-// noop span and SetAttributes is a zero-cost no-op — fail-safe-closed.
+// noop span and SetAttributes is a zero-cost no-op -- fail-safe-closed.
 //
 // Observability contract:
 //   - attribute key is the literal "pdbplus.privacy.tier" (pdbplus.*
@@ -66,11 +66,11 @@ type PrivacyTierInput struct {
 //     with no default) before shipping.
 //
 // Downstream ent/sql spans inherit the attribute via parent-span
-// context propagation — there is intentionally no redundant stamping
+// context propagation -- there is intentionally no redundant stamping
 // further down the chain.
 //
 // The returned middleware does not modify the response (headers, status,
-// body) — it is a pure context stamper. Callers composing chains can
+// body) -- it is a pure context stamper. Callers composing chains can
 // assume it has no effect on output.
 func PrivacyTier(in PrivacyTierInput) func(http.Handler) http.Handler {
 	tier := in.DefaultTier
@@ -86,7 +86,7 @@ func PrivacyTier(in PrivacyTierInput) func(http.Handler) http.Handler {
 }
 
 // tierString maps a privctx.Tier to its canonical attribute
-// value. The switch is exhaustive by design — a future Tier addition
+// value. The switch is exhaustive by design -- a future Tier addition
 // will fail compilation here (caught by golangci-lint's exhaustive
 // checker) and force a coordinated update to the Grafana dashboard
 // cardinality model before the new value can ship.
@@ -102,5 +102,5 @@ func tierString(t privctx.Tier) string {
 	case privctx.TierUsers:
 		return "users"
 	}
-	panic("privacy_tier: unknown tier value — add case above before shipping")
+	panic("privacy_tier: unknown tier value -- add case above before shipping")
 }

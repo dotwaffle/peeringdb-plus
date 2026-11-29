@@ -22,8 +22,8 @@ import (
 
 // TestSync_FullModeReconcilesLocallyDivergedRows locks the 2026-06-10
 // audit fix: the upsert skip gate (excluded.updated > updated) skipped
-// rows whose local copy diverged from upstream WITHOUT an updated bump —
-// e.g. FKs nulled by the orphan filter — on every cycle INCLUDING the
+// rows whose local copy diverged from upstream WITHOUT an updated bump --
+// e.g. FKs nulled by the orphan filter -- on every cycle INCLUDING the
 // daily forced-full whose documented purpose is complete reconciliation.
 // Full-mode cycles now carry the reconcile-all marker that relaxes the
 // gate to `>=`, so the snapshot rewrites the row; incremental cycles keep
@@ -50,7 +50,7 @@ func TestSync_FullModeReconcilesLocallyDivergedRows(t *testing.T) {
 		_, _ = w.Write([]byte(orgPayload))
 	}))
 	// t.Cleanup, not defer: the sub-tests are parallel, so the parent
-	// function returns before they run — a defer would close the stub
+	// function returns before they run -- a defer would close the stub
 	// server out from under them.
 	t.Cleanup(server.Close)
 
@@ -96,7 +96,7 @@ func TestSync_FullModeReconcilesLocallyDivergedRows(t *testing.T) {
 	})
 	t.Run("incremental keeps skip gate", func(t *testing.T) {
 		t.Parallel()
-		// Incremental with an equal updated value skips the rewrite —
+		// Incremental with an equal updated value skips the rewrite --
 		// the deliberate optimization (strict >, not >=).
 		run(t, config.SyncModeIncremental, "Locally Diverged", seeded, "Locally Diverged")
 	})

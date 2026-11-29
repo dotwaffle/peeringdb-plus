@@ -35,7 +35,7 @@ import (
 // response includes a Retry-After header in seconds (e.g. "Retry-After:
 // 2200" = 36m40s). The sync worker's default retry backoff ladder (30s, 2m,
 // 8m) all fall well inside that window, so every retry within a single sync
-// cycle is doomed — and each one consumes another slot against the quota.
+// cycle is doomed -- and each one consumes another slot against the quota.
 type RateLimitError struct {
 	// URL is the request URL that was rate-limited.
 	URL string
@@ -58,7 +58,7 @@ func (e *RateLimitError) Error() string {
 // parseRetryAfter parses an HTTP Retry-After header value into a duration.
 // Per RFC 7231 §7.1.3, Retry-After is either a non-negative integer number of
 // seconds ("120") or an HTTP date ("Fri, 31 Dec 1999 23:59:59 GMT"). Returns
-// zero duration if the header is empty or cannot be parsed — callers should
+// zero duration if the header is empty or cannot be parsed -- callers should
 // treat zero as "header absent, use default backoff".
 //
 // The `now` argument is injectable for deterministic testing of the HTTP-date
@@ -67,11 +67,11 @@ func parseRetryAfter(header string, now time.Time) time.Duration {
 	if header == "" {
 		return 0
 	}
-	// Integer seconds (the common case — PeeringDB uses this form).
+	// Integer seconds (the common case -- PeeringDB uses this form).
 	if seconds, err := strconv.Atoi(header); err == nil && seconds >= 0 {
 		return time.Duration(seconds) * time.Second
 	}
-	// HTTP date (the uncommon case — still RFC-valid so honor it).
+	// HTTP date (the uncommon case -- still RFC-valid so honor it).
 	if t, err := http.ParseTime(header); err == nil {
 		delta := t.Sub(now)
 		if delta < 0 {
@@ -131,7 +131,7 @@ func WithAPIKey(key string) ClientOption {
 }
 
 // WithRPS sets the unauthenticated sustained requests-per-second cap,
-// driven by PDBPLUS_PEERINGDB_RPS. Burst stays at 1 — concurrent bursts
+// driven by PDBPLUS_PEERINGDB_RPS. Burst stays at 1 -- concurrent bursts
 // against PeeringDB are not desirable. Authenticated clients (WithAPIKey)
 // ignore it and use authRequestInterval.
 //
@@ -172,7 +172,7 @@ const authRequestInterval = 2 * time.Second
 // during bulk syncs. Metrics and retries are still recorded
 // via events on the parent stream span. The transport wrapper
 // handles per-request limiter wait, bounded 429 retry, and
-// WAF detection on 403 — see internal/peeringdb/transport.go.
+// WAF detection on 403, see internal/peeringdb/transport.go.
 func NewClient(baseURL string, logger *slog.Logger, opts ...ClientOption) *Client {
 	c := &Client{
 		baseURL:        baseURL,
@@ -193,8 +193,8 @@ func NewClient(baseURL string, logger *slog.Logger, opts ...ClientOption) *Clien
 	// No whole-request Client.Timeout: it bounds the ENTIRE round trip,
 	// which (1) aborts a legitimate large full-sync stream mid-body and
 	// (2) truncates the transport's bounded 429 Retry-After wait (up to
-	// retryAfterCap = 60s), turning a *RateLimitError — the worker's quota
-	// short-circuit signal — into a generic context-deadline error. Overall
+	// retryAfterCap = 60s), turning a *RateLimitError -- the worker's quota
+	// short-circuit signal -- into a generic context-deadline error. Overall
 	// wall-clock time is instead bounded per sync attempt by the worker's
 	// PDBPLUS_SYNC_TIMEOUT watchdog (sync.WorkerConfig.SyncTimeout), whose
 	// cancellation reaches in-flight body reads through the request
@@ -240,13 +240,13 @@ type FetchResult struct {
 
 // FetchAll fetches all objects of the given type, collecting each
 // element as a json.RawMessage in a FetchResult. It is a thin wrapper
-// over StreamAll — new callers should prefer StreamAll directly to avoid
+// over StreamAll -- new callers should prefer StreamAll directly to avoid
 // the allocation of a full []json.RawMessage slice. FetchAll exists for
 // the pdbcompat-check CLI and the conformance test, which consume the
 // full result set as a batch.
 //
 // The handler clones each raw message because json.Decoder reuses its
-// internal buffer across Decode calls — without the clone, every slice
+// internal buffer across Decode calls -- without the clone, every slice
 // entry would alias the same memory.
 func (c *Client) FetchAll(ctx context.Context, objectType string, opts ...FetchOption) (FetchResult, error) {
 	var data []json.RawMessage
@@ -272,7 +272,7 @@ func (c *Client) FetchAll(ctx context.Context, objectType string, opts ...FetchO
 // The request goes through doWithRetry (so it observes the rate
 // limiter, the WAF detector, and the bounded 429 ladder). The decoder
 // clones each raw element because json.Decoder reuses its internal
-// buffer between Decode calls — without the clone, every slice entry
+// buffer between Decode calls -- without the clone, every slice entry
 // would alias the same memory.
 //
 // Empty data → returns an empty slice (not nil) so callers can range
@@ -327,12 +327,12 @@ const FetchByIDsBatchSize = 100
 // under upstream's API_THROTTLE_REPEATED_REQUEST cap.
 //
 // Empty / nil ids returns (nil, nil) without issuing any HTTP request.
-// On any chunk error, returns (nil, err) — partial results from prior
+// On any chunk error, returns (nil, err) -- partial results from prior
 // chunks are NOT returned (callers treat this as a transport failure
 // and fall back to drop-on-miss for the affected IDs).
 //
 // Order within a chunk follows upstream's response order; the function
-// does NOT sort or deduplicate ids — callers are responsible for any
+// does NOT sort or deduplicate ids -- callers are responsible for any
 // upstream-side ordering they need.
 func (c *Client) FetchByIDs(ctx context.Context, objectType string, ids []int) ([]json.RawMessage, error) {
 	if len(ids) == 0 {
@@ -433,14 +433,14 @@ func (c *Client) StreamWithParams(ctx context.Context, objectType string, params
 // FetchRawPage fetches a single page of objects for the given type and
 // returns the raw response bytes verbatim. Unlike FetchAll (which pages
 // internally and parses), this is intended for callers that write
-// byte-for-byte fixtures — see internal/visbaseline.
+// byte-for-byte fixtures, see internal/visbaseline.
 //
 // page is 1-based. Page 1 -> skip=0, page 2 -> skip=250, etc.
 //
 // FetchRawPage reuses the client's rate limiter, API key, and 429
 // short-circuit from doWithRetry. On 429, callers get a *RateLimitError
 // back; they MUST sleep for RetryAfter before re-calling. Do not retry
-// inside this method — the short-circuit at client.go:312-327 is
+// inside this method -- the short-circuit at client.go:312-327 is
 // intentional to avoid burning quota on failed retries.
 func (c *Client) FetchRawPage(ctx context.Context, objectType string, page int) ([]byte, error) {
 	if page < 1 {
@@ -466,7 +466,7 @@ func (c *Client) FetchRawPage(ctx context.Context, objectType string, page int) 
 // doWithRetry executes an HTTP GET with application-level retry on 5xx.
 // Per-request rate-limit Wait, 429 handling, and
 // WAF detection moved to the rateLimitedTransport wrapper installed in
-// NewClient — doWithRetry now handles only application-level concerns
+// NewClient -- doWithRetry now handles only application-level concerns
 // (5xx ladder, auth failures, context honoring, header set).
 //
 // Redundant per-request spans are omitted; errors and
@@ -512,10 +512,10 @@ func (c *Client) doWithRetry(ctx context.Context, url string) (*http.Response, e
 		// key is configured: blaming "invalid API key" on an anonymous
 		// client sends the operator down the wrong path when the real
 		// cause is an upstream access-policy change or a proxy misconfig.
-		// Note: WAF-blocked 403 responses never reach here — the transport
+		// Note: WAF-blocked 403 responses never reach here -- the transport
 		// short-circuits them with errWAFBlocked.
 		if resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden {
-			diagnosis := "forbidden without credentials — check upstream access policy"
+			diagnosis := "forbidden without credentials. Check upstream access policy"
 			if c.apiKey != "" {
 				diagnosis = "API key may be invalid"
 			}
@@ -528,7 +528,7 @@ func (c *Client) doWithRetry(ctx context.Context, url string) (*http.Response, e
 			return nil, authErr
 		}
 
-		// Determine if retryable. 429 is intentionally absent — the
+		// Determine if retryable. 429 is intentionally absent -- the
 		// transport handles it (with bounded sleep + Retry-After) and
 		// returns either *RateLimitError (caught by the c.http.Do err
 		// branch above) or a 200/4xx/5xx status the transport could not
@@ -575,7 +575,7 @@ func (c *Client) doWithRetry(ctx context.Context, url string) (*http.Response, e
 // isRetryable reports whether the HTTP status code warrants an
 // application-level retry (5xx ladder in doWithRetry). 429 is excluded
 // because the transport wrapper handles it with bounded Retry-After
-// honoring — including 429 here would double-bounce the request through
+// honoring -- including 429 here would double-bounce the request through
 // both layers.
 func isRetryable(status int) bool {
 	switch status {
@@ -600,7 +600,7 @@ func (c *Client) retryDelay(attempt int) time.Duration {
 
 // SetRateLimit overrides the default rate limiter. Intended for testing.
 // Also rewires the transport wrapper's limiter pointer so the change
-// takes effect on the very next request — without this, the transport
+// takes effect on the very next request -- without this, the transport
 // would keep using the limiter captured at NewClient time and tests
 // like TestFetchAllPagination (which set rate.Inf for fast iteration)
 // would still see the default 20 req/min limit applied per request.

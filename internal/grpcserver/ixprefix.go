@@ -41,7 +41,7 @@ var ixPrefixListFilters = []filterFn[pb.ListIxPrefixesRequest]{
 		fieldEQBool(ixprefix.FieldInDfz)),
 }
 
-// ixPrefixStreamFilters mirrors ixPrefixListFilters but omits the id entry —
+// ixPrefixStreamFilters mirrors ixPrefixListFilters but omits the id entry --
 // Stream uses SinceID handled by generic.StreamEntities.
 var ixPrefixStreamFilters = []filterFn[pb.StreamIxPrefixesRequest]{
 	validatingFilter("ixlan_id",
@@ -146,7 +146,7 @@ func (s *IxPrefixService) StreamIxPrefixes(ctx context.Context, req *pb.StreamIx
 // ixPrefixToProto converts an ent IxPrefix entity to a protobuf IxPrefix
 // message.
 //
-// Notes is no longer emitted — the ent schema dropped the
+// Notes is no longer emitted -- the ent schema dropped the
 // field. The protobuf message still carries an unpopulated Notes field
 // (proto file is frozen since v1.6 per entc.go SkipGenFile), so it is
 // serialized as the zero-value pointer (nil *wrappers.StringValue), which

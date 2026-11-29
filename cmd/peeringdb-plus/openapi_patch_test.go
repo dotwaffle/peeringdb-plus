@@ -53,7 +53,7 @@ func TestPatchOpenAPIErrorResponses(t *testing.T) {
 		}
 	}
 	if errorResponses == 0 {
-		t.Fatal("no Error* responses found in spec — patch target shape changed")
+		t.Fatal("no Error* responses found in spec -- patch target shape changed")
 	}
 
 	pd, ok := schemas["ProblemDetail"].(map[string]any)

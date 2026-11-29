@@ -52,7 +52,7 @@ func TestTypicalRowBytes_Depth0LessThanDepth2(t *testing.T) {
 
 func TestTypicalRowBytes_DepthClamp(t *testing.T) {
 	// Two buckets: depth=0 (bare row) uses Depth0; depth>=1 (any expanded
-	// response — ?depth=1 ID-list sets through ?depth=4) uses the conservative
+	// response -- ?depth=1 ID-list sets through ?depth=4) uses the conservative
 	// Depth2 estimate. ?depth=1 is now a served level, so it must NOT bucket to
 	// the bare-row figure (that would under-count the budget).
 	if TypicalRowBytes(peeringdb.TypeNet, 0) != typicalRowBytes[peeringdb.TypeNet].Depth0 {
@@ -82,7 +82,7 @@ func TestTypicalRowBytes_DepthClamp(t *testing.T) {
 // existing one and the hardcoded rowsize table needs a fresh calibration
 // via BenchmarkRowSize, or (b) the seed fixture gained a much larger row
 // than the calibration saw. Either way, the 413 budget math in
-// CheckBudget could under-count and let an OOM through — fix before
+// CheckBudget could under-count and let an OOM through -- fix before
 // merging.
 //
 // Gated on testing.Short() so `go test -short ./...` in CI's fast lane
@@ -118,10 +118,10 @@ func TestTypicalRowBytes_CalibrationDrift(t *testing.T) {
 				t.Fatalf("list %s: %v", name, err)
 			}
 			if len(rows) == 0 {
-				// A zero-row sample is an inadequate calibration input —
+				// A zero-row sample is an inadequate calibration input --
 				// skip rather than produce a meaningless pass. Extending
 				// seed.Full to cover the type is the right fix.
-				t.Skipf("seed produced 0 rows for %s — extend seed.Full", name)
+				t.Skipf("seed produced 0 rows for %s -- extend seed.Full", name)
 			}
 
 			var totalBytes int
@@ -137,7 +137,7 @@ func TestTypicalRowBytes_CalibrationDrift(t *testing.T) {
 			want := typicalRowBytes[name].Depth0
 			required := 2 * mean
 			if want < required {
-				t.Errorf("%s: Depth0 calibration drifted — typicalRowBytes[%q].Depth0 = %d, "+
+				t.Errorf("%s: Depth0 calibration drifted -- typicalRowBytes[%q].Depth0 = %d, "+
 					"but 2 × measured mean (%d bytes) = %d. Serializer grew since the last "+
 					"calibration. Re-run BenchmarkRowSize (see rowsize.go update "+
 					"procedure) and commit fresh values.",

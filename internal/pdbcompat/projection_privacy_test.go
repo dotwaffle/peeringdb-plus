@@ -16,7 +16,7 @@ import (
 // on the `,omitempty` json tag to drop the KEY. An admitted empty value is
 // a non-nil pointer, so its key stays. The ?fields= projection path
 // converts the serializer struct to a map before json.Marshal ever sees
-// the tag, so the converter must honour omitempty itself — the former
+// the tag, so the converter must honour omitempty itself -- the former
 // projection converter did not, and a projected anonymous response
 // carried `"ixf_ixp_member_list_url": ""` where the unprojected response
 // (and upstream) omit the key entirely.
@@ -26,8 +26,8 @@ func TestFieldProjection_RedactedGatedFieldStaysAbsent(t *testing.T) {
 	ctx := t.Context()
 	now := time.Date(2026, 4, 1, 0, 0, 0, 0, time.UTC)
 
-	// id=1: gated (Users tier) — anonymous callers get the value redacted
-	// and the key omitted. id=2: Public — key + value surface.
+	// id=1: gated (Users tier) -- anonymous callers get the value redacted
+	// and the key omitted. id=2: Public -- key + value surface.
 	if _, err := client.IxLan.Create().
 		SetID(1).SetName("GatedLan").
 		SetIxfIxpMemberListURL("https://example.test/gated/members.json").
@@ -61,7 +61,7 @@ func TestFieldProjection_RedactedGatedFieldStaysAbsent(t *testing.T) {
 	mux := http.NewServeMux()
 	h.Register(mux)
 
-	// No privacy-tier stamp on the request context — privctx fails closed
+	// No privacy-tier stamp on the request context -- privctx fails closed
 	// to the anonymous tier, exactly like an unauthenticated caller.
 	req := httptest.NewRequest(http.MethodGet, "/api/ixlan?fields=id,ixf_ixp_member_list_url", nil)
 	rec := httptest.NewRecorder()

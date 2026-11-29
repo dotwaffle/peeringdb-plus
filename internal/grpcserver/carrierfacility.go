@@ -43,7 +43,7 @@ var carrierFacilityListFilters = []filterFn[pb.ListCarrierFacilitiesRequest]{
 }
 
 // carrierFacilityStreamFilters mirrors carrierFacilityListFilters but omits
-// the id entry — Stream uses SinceID handled by generic.StreamEntities.
+// the id entry -- Stream uses SinceID handled by generic.StreamEntities.
 var carrierFacilityStreamFilters = []filterFn[pb.StreamCarrierFacilitiesRequest]{
 	validatingFilter("carrier_id",
 		func(r *pb.StreamCarrierFacilitiesRequest) *int64 { return r.CarrierId },

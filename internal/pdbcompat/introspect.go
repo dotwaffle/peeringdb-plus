@@ -28,7 +28,7 @@ package pdbcompat
 //     with Ref().Field()) the column lives on the parent table
 //     (networks.org_id); for O2M edges (edge.To) the column lives on
 //     the child table (pocs.net_id). The subquery shape depends on
-//     which side of the join owns the column — see OwnFK below.
+//     which side of the join owns the column, see OwnFK below.
 //   - OwnFK: true when ParentFKColumn lives on the PARENT table (M2O /
 //     O2O-from-inverse); false when it lives on the CHILD / target
 //     table (O2M / O2O-from-edge). Populated at codegen time from
@@ -67,7 +67,7 @@ type EdgeMetadata struct {
 // the silent-ignore + DEBUG log + OTel attr path.
 //
 // The generated Edges map is populated at package init by Go's normal
-// mechanism and is safe for concurrent readers with no runtime guard —
+// mechanism and is safe for concurrent readers with no runtime guard --
 // the codegen path makes the map effectively immutable after init.
 func LookupEdge(entityType, fk string) (EdgeMetadata, bool) {
 	edges, ok := Edges[entityType]
@@ -109,7 +109,7 @@ func ResolveEdges(entityType string) []EdgeMetadata {
 // an edge lookup. Parser uses this to validate the <field> portion of
 // <fk>__<field> before translating to a predicate.
 //
-// Consults Registry[targetType].Fields — the existing TypeConfig map.
+// Consults Registry[targetType].Fields -- the existing TypeConfig map.
 // Nil-safe: returns nil for an unknown target.
 func TargetFields(targetType string) map[string]FieldType {
 	tc, ok := Registry[targetType]

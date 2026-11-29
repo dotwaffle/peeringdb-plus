@@ -226,11 +226,11 @@ func TestStaticTailwindCSS_DarkVariantCompiled(t *testing.T) {
 		t.Fatalf("embedded tailwind.css missing: %v", err)
 	}
 	if len(css) < 10_000 {
-		t.Fatalf("tailwind.css suspiciously small (%d bytes) — utility scan may have found nothing", len(css))
+		t.Fatalf("tailwind.css suspiciously small (%d bytes) -- utility scan may have found nothing", len(css))
 	}
 	for _, want := range []string{".dark", "dark\\:bg-neutral-900"} {
 		if !strings.Contains(string(css), want) {
-			t.Errorf("tailwind.css missing %q — dark variant not compiled", want)
+			t.Errorf("tailwind.css missing %q -- dark variant not compiled", want)
 		}
 	}
 }
@@ -1893,7 +1893,7 @@ func TestSearchEndpoint_ClientCanceled(t *testing.T) {
 // manual cap. Covers boundary conditions (0, 1, max 32-bit, overflow) and
 // several "looks numeric but isn't" rejection cases.
 //
-// The asserted return type is (uint32, bool) — a future accidental signature
+// The asserted return type is (uint32, bool) -- a future accidental signature
 // flip back to (int, bool) surfaces here as a compile error, not a runtime
 // subtle-correctness regression.
 func TestParseASN_Boundary(t *testing.T) {

@@ -53,7 +53,7 @@ func TestMiddleware_MaxBytesReaderAppliesToAllPOST(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			// 2 KB oversized body — double the limit.
+			// 2 KB oversized body -- double the limit.
 			body := bytes.Repeat([]byte("x"), int(limit*2))
 			resp, err := http.Post(srv.URL+tc.path, "application/octet-stream", bytes.NewReader(body))
 			if err != nil {
@@ -90,7 +90,7 @@ func TestMiddleware_MaxBytesReaderSkipsGRPC(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			// 2 KB body — would trigger 413 on a capped path. Because this path
+			// 2 KB body -- would trigger 413 on a capped path. Because this path
 			// matches the skip list, the middleware must bypass entirely and the
 			// downstream handler drains the full body with no error → 200.
 			body := bytes.Repeat([]byte("x"), int(limit*2))
@@ -116,7 +116,7 @@ func TestMiddleware_MaxBytesReaderAllowsSmallBodies(t *testing.T) {
 	srv := httptest.NewServer(mw(bodyConsumerHandler()))
 	t.Cleanup(srv.Close)
 
-	// 512-byte body — well under the 1 KB limit.
+	// 512-byte body -- well under the 1 KB limit.
 	body := bytes.Repeat([]byte("y"), 512)
 	resp, err := http.Post(srv.URL+"/graphql", "application/json", bytes.NewReader(body))
 	if err != nil {

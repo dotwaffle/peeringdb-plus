@@ -28,7 +28,7 @@ func writeBaselinePage(t *testing.T, root, mode, typeName string, page int, payl
 // TestBuildReportSingleTarget: build DIFF.md + diff.json for a single
 // target dir. The report surfaces the auth-only email + phone fields and
 // does NOT leak PII values (which are already placeholdered by redaction
-// upstream — this test checks the report contract, not the redactor).
+// upstream -- this test checks the report contract, not the redactor).
 func TestBuildReportSingleTarget(t *testing.T) {
 	t.Parallel()
 	tmp := t.TempDir()

@@ -19,11 +19,11 @@ import (
 // rather than later acceptance testing.
 //
 // Tests exercise SecurityHeaders + MaxBytesBody middleware directly rather
-// than spinning up the full middleware chain — full-chain coverage lives in
+// than spinning up the full middleware chain -- full-chain coverage lives in
 // middleware_chain_test.go's structural source-scan.
 
 const uatHSTSMaxAge = 180 * 24 * time.Hour
-const uatBodyCap int64 = 1 << 20 // 1 MB — matches main.go maxRequestBodySize
+const uatBodyCap int64 = 1 << 20 // 1 MB -- matches main.go maxRequestBodySize
 
 func uatSecurityChain() http.Handler {
 	inner := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -64,7 +64,7 @@ func TestSecurity_HeadersOnUIPath(t *testing.T) {
 
 // TestSecurity_HeadersOnAPIPath asserts that JSON API paths receive HSTS
 // and X-Content-Type-Options but NOT X-Frame-Options. The X-Frame-Options
-// scoping is intentional as of v1.13 — clickjacking protection only
+// scoping is intentional as of v1.13 -- clickjacking protection only
 // matters for HTML responses, not JSON. Mirrors live curl on /api/net.
 func TestSecurity_HeadersOnAPIPath(t *testing.T) {
 	t.Parallel()
@@ -139,7 +139,7 @@ func TestSecurity_BodyCapEnforced(t *testing.T) {
 // bypass the body cap entirely. Streaming RPCs produce effectively unbounded
 // bodies; truncating them would break the protocol. Verified against the
 // live deployment by sending a 1.1 MB POST to /peeringdb.v1.NetworkService/
-// ListNetworks — the upload completed in full (curl reported size_upload =
+// ListNetworks -- the upload completed in full (curl reported size_upload =
 // 1126400 bytes) and the server returned a protocol-level 400 rather than
 // a body-cap 413.
 func TestSecurity_GRPCBypassesBodyCap(t *testing.T) {
@@ -180,7 +180,7 @@ func TestSecurity_GRPCBypassesBodyCap(t *testing.T) {
 	}
 }
 
-// TestSecurity_BodyCapPathsNotInSkipList covers the negative case — paths
+// TestSecurity_BodyCapPathsNotInSkipList covers the negative case -- paths
 // that are NOT in maxBytesSkipPrefixes still get capped. Belt-and-suspenders
 // for /graphql, /sync, /rest/v1/, /api/, /ui/.
 func TestSecurity_BodyCapPathsNotInSkipList(t *testing.T) {
@@ -200,7 +200,7 @@ func TestSecurity_BodyCapPathsNotInSkipList(t *testing.T) {
 	})
 	h := middleware.MaxBytesBody(middleware.MaxBytesBodyInput{MaxBytes: uatBodyCap})(inner)
 
-	// Paths intentionally NOT prefixed with /peeringdb.v1./ or /grpc. — must be capped.
+	// Paths intentionally NOT prefixed with /peeringdb.v1./ or /grpc. -- must be capped.
 	cappedPaths := []string{"/graphql", "/sync", "/rest/v1/networks", "/api/net", "/ui/"}
 	for _, path := range cappedPaths {
 		t.Run(path, func(t *testing.T) {

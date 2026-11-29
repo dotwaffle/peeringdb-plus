@@ -118,7 +118,7 @@ func (s *State) Advance(t Tuple, path string) error {
 }
 
 // PendingTuples returns the Done=false tuples in their existing slice order.
-// The returned slice is a copy — callers may mutate without affecting State.
+// The returned slice is a copy -- callers may mutate without affecting State.
 func (s *State) PendingTuples() []Tuple {
 	out := make([]Tuple, 0, len(s.Tuples))
 	for _, t := range s.Tuples {
@@ -134,7 +134,7 @@ func (s *State) PendingTuples() []Tuple {
 // a wrapped json error on parse failure, and an error for unsupported
 // versions.
 func LoadState(path string) (*State, error) {
-	// visbaseline is a CLI tool — paths are operator-supplied by contract
+	// visbaseline is a CLI tool -- paths are operator-supplied by contract
 	// (-state flag or DefaultStatePath). filepath.Clean as defense-in-depth
 	// against `..` traversal; the cleaned path also satisfies gosec G304's
 	// static analysis.
@@ -158,7 +158,7 @@ func LoadState(path string) (*State, error) {
 type PromptAnswer int
 
 const (
-	// Restart is the safe default — discard old state and enumerate fresh
+	// Restart is the safe default -- discard old state and enumerate fresh
 	// tuples. Returned on EOF, empty input, unrecognised keywords.
 	Restart PromptAnswer = iota
 	// Resume continues with the saved state, skipping Done=true tuples.
@@ -172,7 +172,7 @@ const (
 //
 // Safe defaults: any input that is not recognised as a resume keyword returns
 // Restart. This includes EOF, empty lines, garbage, and "no"/"restart". The
-// bias is "when in doubt, start fresh" — a replayed fetch is cheap; a
+// bias is "when in doubt, start fresh" -- a replayed fetch is cheap; a
 // skipped tuple is a silent correctness failure.
 //
 // Resume keywords (case-insensitive, TrimSpace): "resume", "r", "continue", "c".
@@ -180,7 +180,7 @@ func PromptResumeOrRestart(r io.Reader, w io.Writer) PromptAnswer {
 	_, _ = fmt.Fprint(w, "Existing capture checkpoint found. Resume or restart? [resume/Restart]: ")
 	scanner := bufio.NewScanner(r)
 	if !scanner.Scan() {
-		// EOF or IO error — safe default.
+		// EOF or IO error -- safe default.
 		return Restart
 	}
 	answer := strings.ToLower(strings.TrimSpace(scanner.Text()))
@@ -217,7 +217,7 @@ func EnumerateTuples(target string, modes []string, types []string, pages int) [
 }
 
 // CleanupStatePath removes the checkpoint file. A missing file is not an
-// error — removal is idempotent so callers (New / Run completion) do not
+// error -- removal is idempotent so callers (New / Run completion) do not
 // have to pre-check existence.
 func CleanupStatePath(path string) error {
 	err := os.Remove(path)

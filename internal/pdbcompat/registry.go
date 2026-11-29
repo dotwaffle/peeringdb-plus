@@ -39,7 +39,7 @@ const (
 // String returns the human-readable name of the field type. It is used in
 // client-facing 400 filter-error messages so callers see "bool" rather
 // than the internal enum integer. Unknown values render as
-// "unknown(<n>)" rather than panicking — filter errors must never crash
+// "unknown(<n>)" rather than panicking -- filter errors must never crash
 // the request path.
 func (ft FieldType) String() string {
 	switch ft {
@@ -72,7 +72,7 @@ type QueryOptions struct {
 	// EmptyResult is set by ParseFilters when the request contains an
 	// __in filter with zero values (e.g. ?asn__in=). Each list closure in
 	// registry_funcs.go short-circuits on this flag and returns an empty
-	// result set without issuing any SQL — matches Django ORM
+	// result set without issuing any SQL -- matches Django ORM
 	// Model.objects.filter(id__in=[]).
 	EmptyResult bool
 
@@ -91,7 +91,7 @@ type ListFunc func(ctx context.Context, client *ent.Client, opts QueryOptions) (
 // before committing to an expensive .All(ctx) fetch.
 //
 // The returned count reflects what WOULD be served after Offset/Limit
-// are applied — not the raw total. This matches the budget math that
+// are applied -- not the raw total. This matches the budget math that
 // multiplies count × typicalRowBytes.
 type CountFunc func(ctx context.Context, client *ent.Client, opts QueryOptions) (int, error)
 
@@ -138,7 +138,7 @@ type TypeConfig struct {
 	// <field>_fold column populated by the sync worker.
 	// When non-nil, substring / prefix / iexact filters on these fields are
 	// routed to the _fold column with unifold.Fold(value) on the RHS for
-	// diacritic-insensitive matching. Nil is safe —
+	// diacritic-insensitive matching. Nil is safe --
 	// map reads on nil return the zero value (false).
 	FoldedFields map[string]bool
 

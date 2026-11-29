@@ -84,14 +84,14 @@ func discoverIDs(ctx context.Context, cfg Config, out io.Writer) map[string]int 
 //
 // For entity=="net" the asns slice is populated in parallel with ids
 // (one ASN per network row) so the Web UI surface can hit
-// /ui/asn/<asn> rather than /ui/net/<id> — the project's network
+// /ui/asn/<asn> rather than /ui/net/<id> -- the project's network
 // detail page is keyed on ASN per the templ route table. For
 // entity=="org" asns is returned nil; the Web UI surface uses
 // /ui/org/<id> directly.
 //
 // The 5s timeout matches lookupFirstID's per-type budget; ramp's
 // total prefetch wall-clock is bounded by this single call. An empty
-// data array is fatal — the operator has pointed --target at a
+// data array is fatal -- the operator has pointed --target at a
 // deployment that has no rows of this entity, and the ramp cannot
 // proceed without IDs to drive against.
 func discoverRampIDs(ctx context.Context, cfg Config, entity string, count int) ([]int, []int, error) {

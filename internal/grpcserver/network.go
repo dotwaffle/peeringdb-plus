@@ -97,7 +97,7 @@ var networkListFilters = []filterFn[pb.ListNetworksRequest]{
 		fieldEQString(network.FieldLogo)),
 }
 
-// networkStreamFilters mirrors networkListFilters but omits the id entry —
+// networkStreamFilters mirrors networkListFilters but omits the id entry --
 // Stream uses SinceID handled by generic.StreamEntities.
 var networkStreamFilters = []filterFn[pb.StreamNetworksRequest]{
 	validatingFilter("asn",

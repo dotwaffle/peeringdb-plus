@@ -85,7 +85,7 @@ type Config struct {
 	// per-Config field has no shared mutable state.
 	//
 	// When both Modes contains "auth" and ClientOverride is set, the
-	// override is used for BOTH anon and auth clients — tests that need
+	// override is used for BOTH anon and auth clients -- tests that need
 	// to assert auth-header presence should set the override WithAPIKey
 	// and inspect the request on the httptest server side.
 	ClientOverride *peeringdb.Client

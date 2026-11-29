@@ -20,11 +20,11 @@ import (
 // constant-time AND preserves the empty-token "disabled" mode early-out.
 //
 // Rows cover: disabled-mode with empty header, disabled-mode with nonempty
-// header (MUST still reject — v1.0 semantic), configured with empty header,
+// header (MUST still reject -- v1.0 semantic), configured with empty header,
 // configured with matching header, configured with prefix-match header,
 // configured with wrong-length header, configured with trailing whitespace.
 //
-// No timing assertions — we trust crypto/subtle.ConstantTimeCompare and test
+// No timing assertions -- we trust crypto/subtle.ConstantTimeCompare and test
 // correctness only. See the project history
 func TestSyncHandler_TokenCompare(t *testing.T) {
 	tests := []struct {
@@ -124,7 +124,7 @@ func TestSyncHandler_TokenCompare(t *testing.T) {
 
 			if tt.wantCalled {
 				// Block until the goroutine spawned by the handler fires SyncFn.
-				// 2s is generous — this is a sync point, not a timing assertion.
+				// 2s is generous -- this is a sync point, not a timing assertion.
 				select {
 				case <-calledCh:
 				case <-time.After(2 * time.Second):
@@ -162,7 +162,7 @@ func TestSyncHandler_DisabledModeRejectsAll(t *testing.T) {
 		},
 	})
 
-	// Try a variety of header values — all must be rejected.
+	// Try a variety of header values -- all must be rejected.
 	for _, header := range []string{"", " ", "anything", "admin", "\x00"} {
 		req := httptest.NewRequest("POST", "/sync", nil)
 		if header != "" {

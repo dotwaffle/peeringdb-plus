@@ -50,7 +50,7 @@ type PageContent struct {
 	Content     templ.Component
 	Data        any             // Raw data struct for terminal/JSON rendering. Nil for pages without entity data.
 	Freshness   time.Time       // Freshness is the last successful sync time for terminal footer display.
-	Status      int             // HTTP status (0 means 200). Committed by renderPage AFTER headers — WriteHeader first drops Vary/Content-Type.
+	Status      int             // HTTP status (0 means 200). Committed by renderPage AFTER headers -- WriteHeader first drops Vary/Content-Type.
 	NeedsMap    bool            // NeedsMap emits the Leaflet/markercluster head includes; set only on pages that render a MapContainer.
 	MapTiles    maptiles.Config // MapTiles supplies the browser tile URL and visible attribution.
 }

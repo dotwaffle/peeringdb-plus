@@ -15,7 +15,7 @@ func TestLookupEdge_AllThirteenEntitiesCovered(t *testing.T) {
 	}
 	for _, typ := range types {
 		if _, ok := Edges[typ]; !ok {
-			t.Errorf("type %q: missing from Edges map — codegen did not emit entry", typ)
+			t.Errorf("type %q: missing from Edges map -- codegen did not emit entry", typ)
 		}
 	}
 }
@@ -100,7 +100,7 @@ func TestLookupEdge_SQLMetadataPopulated(t *testing.T) {
 // that a future WithFilterExcludeFromTraversal annotation on an ent
 // edge will propagate through codegen to runtime filtering.
 //
-// Not t.Parallel — mutates the package-level Edges map.
+// Not t.Parallel -- mutates the package-level Edges map.
 func TestLookupEdge_RespectsExclusion(t *testing.T) {
 	saved, had := Edges["testexcl"]
 	t.Cleanup(func() {
@@ -135,7 +135,7 @@ func TestResolveEdges_UnknownType(t *testing.T) {
 }
 
 // TestTargetFields_KnownAndUnknown validates the Registry lookup
-// wrapper — known type returns a non-nil Fields map with expected
+// wrapper -- known type returns a non-nil Fields map with expected
 // entries; unknown type returns nil.
 func TestTargetFields_KnownAndUnknown(t *testing.T) {
 	t.Parallel()

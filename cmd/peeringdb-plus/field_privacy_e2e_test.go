@@ -1,4 +1,4 @@
-// Package main field_privacy_e2e_test.go — end-to-end
+// Package main field_privacy_e2e_test.go -- end-to-end
 // field-level privacy contract for ixlan.ixf_ixp_member_list_url.
 //
 // Mirrors e2e_privacy_test.go's 5-surface pattern but
@@ -8,7 +8,7 @@
 //     key in responses for rows whose _visible is "Users" or "Private".
 //   - Users-tier callers DO get the URL for _visible="Users" or "Public".
 //   - _visible="Public" rows ALWAYS emit the URL regardless of tier
-//     (id=101 seed row locks always-admit behaviour — proves the helper
+//     (id=101 seed row locks always-admit behaviour -- proves the helper
 //     does not over-redact).
 //   - The companion _visible field is ALWAYS emitted regardless of
 //     tier (upstream parity).
@@ -19,7 +19,7 @@
 // which seeds the two required ixlan rows (id=100 Users-gated and id=101
 // Public) via the fixture extension.
 //
-// Web UI is skipped with a TODO — UI does not currently render the URL
+// Web UI is skipped with a TODO -- UI does not currently render the URL
 // field. Re-enable when/if it does.
 package main
 
@@ -389,7 +389,7 @@ func TestE2E_FieldLevel_IxlanURL_RedactedAnon(t *testing.T) {
 		assertIxlanListShape(t, env.Content, fix.gatedIxLanID, fix.publicIxLanID)
 	})
 
-	// Eager-loaded edges on sibling entrest endpoints — regression for the
+	// Eager-loaded edges on sibling entrest endpoints -- regression for the
 	// 2026-06-10 audit finding: entrest unconditionally eager-loads the
 	// ix_lans edge on internet-exchange responses, so redaction must reach
 	// ixlan objects embedded under edges.ix_lans, not just /rest/v1/ix-lans*.
@@ -527,7 +527,7 @@ func TestE2E_FieldLevel_IxlanURL_RedactedAnon(t *testing.T) {
 	// Surface-level fail-closed. Construct the request against the
 	// raw ConnectRPC handler (no middleware chain), so the ctx reaching
 	// the handler has no tier stamp. privfield.Redact MUST still blank
-	// the URL — if it didn't, a future code path that forgets to route
+	// the URL -- if it didn't, a future code path that forgets to route
 	// through PrivacyTier would leak the URL.
 	t.Run("fail-closed-bypass-middleware", func(t *testing.T) {
 		rec := httptest.NewRecorder()
@@ -606,7 +606,7 @@ func TestE2E_FieldLevel_IxlanURL_RedactedAnon(t *testing.T) {
 	})
 
 	// -------------------------------------------------------------------------
-	// Surface 5: Web UI — the UI does not currently render
+	// Surface 5: Web UI -- the UI does not currently render
 	// ixf_ixp_member_list_url. When it is later added to
 	// /ui/ixlan/{id} or a fragment, extend this sub-test to parse the
 	// rendered HTML and assert the URL is NOT present at TierPublic.
@@ -669,7 +669,7 @@ func TestE2E_FieldLevel_IxlanURL_VisibleToUsersTier(t *testing.T) {
 		assertStringValue(t, obj, "ixf_ixp_member_list_url", e2ePublicIxlanURL)
 	})
 
-	// Users tier must still see the gated URL inside eager-loaded edges —
+	// Users tier must still see the gated URL inside eager-loaded edges --
 	// guards the recursive redaction walker against over-redacting.
 	t.Run("entrest/embedded/ix-detail", func(t *testing.T) {
 		body, status := mustGet(t, fix.server.URL+"/rest/v1/internet-exchanges/"+strconv.Itoa(e2eIxID))

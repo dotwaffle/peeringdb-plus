@@ -37,7 +37,7 @@ func TestRESTOpenAPIRedactExemption(t *testing.T) {
 		t.Fatalf("spec is not valid JSON: %v", err)
 	}
 	if !strings.Contains(string(body), `"ixf_ixp_member_list_url"`) {
-		t.Errorf("spec no longer documents ixf_ixp_member_list_url — the redaction exemption should leave the schema untouched")
+		t.Errorf("spec no longer documents ixf_ixp_member_list_url -- the redaction exemption should leave the schema untouched")
 	}
 
 	// Contrast: a data response is NOT exempt. seed.Full's ixlan 100 is
@@ -55,6 +55,6 @@ func TestRESTOpenAPIRedactExemption(t *testing.T) {
 		t.Fatalf("ix-lans status = %d, want 200", resp.StatusCode)
 	}
 	if strings.Contains(string(body), "ix/100/members.json") {
-		t.Errorf("anonymous ix-lans response leaked the Users-gated member list URL — redaction must still apply to data paths")
+		t.Errorf("anonymous ix-lans response leaked the Users-gated member list URL -- redaction must still apply to data paths")
 	}
 }

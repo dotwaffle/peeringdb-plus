@@ -31,7 +31,7 @@ import (
 // pipeline (upstream rest.py:605-606, util.py:61-73).
 //
 // `internal/unifold.Fold` is the reference folder used to BUILD
-// expected matches against fixture-style inputs — never as the
+// expected matches against fixture-style inputs -- never as the
 // system-under-test. The SUT is the pdbcompat handler routing into
 // the `_fold` shadow column.
 func TestParity_Unicode(t *testing.T) {
@@ -101,7 +101,7 @@ func TestParity_Unicode(t *testing.T) {
 			t.Fatalf("seed fac: %v", err)
 		}
 		srv := newTestServer(t, c)
-		// CJK substring on the folded city — both sides go through Fold.
+		// CJK substring on the folded city -- both sides go through Fold.
 		path := "/api/fac?city__contains=" + url.QueryEscape(city)
 		status, body := httpGet(t, srv, path)
 		if status != http.StatusOK {
@@ -296,13 +296,13 @@ func seedIPAddr6Rows(t *testing.T, t0 time.Time) *ent.Client {
 // registered in docs/API.md § Known Divergences (fold-window row): upstream
 // folds the query value via unidecode at request time (2.83.0 rest.py:597), so
 // non-ASCII matching works the moment a row exists. This mirror instead
-// matches against a sync-populated `_fold` shadow column — a row whose shadow
+// matches against a sync-populated `_fold` shadow column -- a row whose shadow
 // column has not yet been (re)populated by a sync cycle is unreachable by a
 // folded query until the next sync's upsert rewrites it. The two halves
 // below pin both sides of the window: unsynced rows miss, and the
 // sync-shaped fold-column write closes the window.
 //
-// upstream: 2.83.0 peeringdb_server/rest.py:597 (query-time unidecode — no window)
+// upstream: 2.83.0 peeringdb_server/rest.py:597 (query-time unidecode -- no window)
 func TestParity_Unicode_FoldWindow_DIVERGENCE(t *testing.T) {
 	t.Parallel()
 
@@ -353,7 +353,7 @@ func TestParity_Unicode_FoldWindow_DIVERGENCE(t *testing.T) {
 // divergence for the `?q=` list parameter (docs/API.md § Known
 // Divergences).
 //
-// upstream: 2.83.0 rest.py:566 — the db-field filter loop explicitly skips
+// upstream: 2.83.0 rest.py:566 -- the db-field filter loop explicitly skips
 // `k == "q"`, and no other consumer of the parameter exists on the /api
 // surface (the separate `name_search` parameter triggers the
 // Elasticsearch-backed search_v2 at rest.py:532-553; there is no DRF
@@ -361,7 +361,7 @@ func TestParity_Unicode_FoldWindow_DIVERGENCE(t *testing.T) {
 // for any `?q=` value.
 //
 // peeringdb-plus treats `?q=` as a convenience extension: substring
-// search across the type's SearchFields (ContainsFold — case-insensitive
+// search across the type's SearchFields (ContainsFold -- case-insensitive
 // but NOT diacritic-folded; the `_fold` shadow routing applies to
 // `__contains`-family filters only, so `?q=munchen` does not match
 // "München" while `?name__contains=munchen` does).

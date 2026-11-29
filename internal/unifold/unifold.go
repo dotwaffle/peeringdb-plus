@@ -9,7 +9,7 @@
 //
 // Scope: reproduces upstream PeeringDB's `unidecode.unidecode(v)` behavior
 // (2.83.0 rest.py:597) closely enough for filter-value matching in the pdbcompat
-// layer. It is NOT a full Unicode-to-ASCII transliteration library — CJK,
+// layer. It is NOT a full Unicode-to-ASCII transliteration library -- CJK,
 // Arabic, Hebrew, and other non-Latin scripts pass through untouched so
 // that foreign-language substring matches still work against the folded
 // DB column. Correct matching depends on the SAME fold being applied on
@@ -28,7 +28,7 @@ import (
 // substitution is order-independent with respect to ToLower.
 //
 // Sourced from upstream `unidecode` behavior for these specific code
-// points; keep the list tight — expanding beyond these pairs is a
+// points; keep the list tight -- expanding beyond these pairs is a
 // deliberate decision, not a casual addition. (œ/Œ, ð/Ð, and dotless ı
 // were added after the 2026-06-10 audit found unidecode folds them
 // while NFKD leaves them intact.)
@@ -54,15 +54,15 @@ var foldMap = map[rune]string{
 
 // Fold normalizes s for case-insensitive, diacritic-insensitive matching.
 //
-// Fold is total: any UTF-8 input — including invalid UTF-8 bytes, null
+// Fold is total: any UTF-8 input -- including invalid UTF-8 bytes, null
 // bytes, control characters, combining marks, ZWJ sequences, RTL text,
-// or strings exceeding 64 KB — returns a string without panicking. The
+// or strings exceeding 64 KB -- returns a string without panicking. The
 // empty string maps to the empty string.
 //
 // Fast-path contract: an input whose bytes are all within the 7-bit
 // ASCII range (< 0x80) and contain no upper-case letters ('A'-'Z') is
 // returned unchanged without allocating. The set admits digits,
-// punctuation, and control characters in addition to 'a'-'z' — any
+// punctuation, and control characters in addition to 'a'-'z' -- any
 // such input is idempotent under the full fold pipeline (NFKD is a
 // no-op on ASCII, the Mn guard never fires, ToLower is identity on
 // non-letters and lower-case letters). This makes Fold cheap for the

@@ -10,8 +10,8 @@ import (
 // replaced the former 30s http.Client.Timeout. A whole-request timeout is
 // wrong for this client: it aborts a large full-sync stream mid-body and it
 // truncates the transport's bounded 429 Retry-After wait (up to
-// retryAfterCap), which downgrades a *RateLimitError — the worker's quota
-// short-circuit signal — into a generic context-deadline error. Overall time
+// retryAfterCap), which downgrades a *RateLimitError -- the worker's quota
+// short-circuit signal -- into a generic context-deadline error. Overall time
 // is bounded by the caller's context deadline instead; a granular
 // ResponseHeaderTimeout still guards against a server that never responds.
 func TestNewClient_NoWholeRequestTimeout(t *testing.T) {

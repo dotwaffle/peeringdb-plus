@@ -849,7 +849,7 @@ func foldKeysIn(v any) []string {
 // TestREST_NoFoldColumns is the regression lock for the `_fold`
 // shadow columns leaking onto the REST wire. entrest serialises the raw ent
 // model with encoding/json (ent/rest/server.go Encode), so entrest.WithSkip
-// alone did NOT keep the columns off /rest/v1/* — the model's json tag does.
+// alone did NOT keep the columns off /rest/v1/* -- the model's json tag does.
 // The fold fields now carry json:"-" (ent/schema/fold_mixin.go); this asserts
 // that no key ending in "_fold" appears anywhere (list, detail, or nested
 // edges) for the six folded entity types. Reverting the StructTag re-adds the

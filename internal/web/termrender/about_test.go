@@ -112,7 +112,7 @@ func TestRenderAboutPage_PlainMode(t *testing.T) {
 
 // TestRenderAboutPage_PrivacySync exercises the Privacy & Sync
 // terminal section across the four (auth mode, public tier) combinations.
-// The "! " prefix on the Public Tier line is the override indicator —
+// The "! " prefix on the Public Tier line is the override indicator --
 // it must survive ANSI stripping so log-tailing operators still see it.
 func TestRenderAboutPage_PrivacySync(t *testing.T) {
 	t.Parallel()
@@ -155,7 +155,7 @@ func TestRenderAboutPage_PrivacySync(t *testing.T) {
 			privacy: templates.PrivacySync{
 				AuthMode:              "Anonymous (no key)",
 				PublicTier:            "users",
-				PublicTierExplanation: "Anonymous callers see Users-tier data (internal/private deployment — override active).",
+				PublicTierExplanation: "Anonymous callers see Users-tier data (internal/private deployment, override active).",
 				OverrideActive:        true,
 			},
 			wantAuthMode:          "Anonymous (no key)",
@@ -168,7 +168,7 @@ func TestRenderAboutPage_PrivacySync(t *testing.T) {
 			privacy: templates.PrivacySync{
 				AuthMode:              "Authenticated with PeeringDB API key",
 				PublicTier:            "users",
-				PublicTierExplanation: "Anonymous callers see Users-tier data (internal/private deployment — override active).",
+				PublicTierExplanation: "Anonymous callers see Users-tier data (internal/private deployment, override active).",
 				OverrideActive:        true,
 			},
 			wantAuthMode:          "Authenticated with PeeringDB API key",
@@ -207,7 +207,7 @@ func TestRenderAboutPage_PrivacySync(t *testing.T) {
 				t.Errorf("output missing explanation fragment %q", tc.wantExplanation)
 			}
 			// "! users" is the override indicator prefix glued to the tier value
-			// on the Public Tier line. It's unique — no other line carries it.
+			// on the Public Tier line. It's unique -- no other line carries it.
 			if tc.wantOverrideIndicator {
 				if !strings.Contains(stripped, "! users") {
 					t.Errorf("override indicator '! users' missing when OverrideActive=true; got:\n%s", stripped)

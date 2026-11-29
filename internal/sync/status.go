@@ -53,12 +53,12 @@ func InitStatusTable(ctx context.Context, db *sql.DB) error {
 		return fmt.Errorf("create sync_status table: %w", err)
 	}
 
-	// Idempotent migration — add the `mode` column if it's
+	// Idempotent migration -- add the `mode` column if it's
 	// missing. SQLite does not support `IF NOT EXISTS` on `ALTER TABLE
 	// ADD COLUMN`, so we probe via pragma_table_info first. Existing
 	// primary instances upgrade their table in-place; fresh databases
 	// also get the column the same way (the CREATE TABLE schema literal
-	// above is intentionally NOT updated — keeping the existing schema
+	// above is intentionally NOT updated -- keeping the existing schema
 	// stable simplifies rollback to a pre-mu0 binary, which would still
 	// run against a column it doesn't know about because the column has
 	// a non-NULL DEFAULT).
@@ -89,7 +89,7 @@ func InitStatusTable(ctx context.Context, db *sql.DB) error {
 
 // ReapStaleRunningRows transitions any sync_status rows stuck in "running"
 // state to "failed" with an explanatory error message. Call from startup
-// on the primary machine, and when a node is promoted to primary — a row can get stuck in "running" if a previous
+// on the primary machine, and when a node is promoted to primary -- a row can get stuck in "running" if a previous
 // process was killed mid-sync (e.g. rolling deploy terminated the primary
 // before the sync commit/rollback path ran). The Worker.running atomic
 // is reset on process start, so no future sync is blocked by these rows;
@@ -260,12 +260,12 @@ func (w *Worker) pruneStatusRows(ctx context.Context) {
 
 // RecordSyncStart inserts a new running sync status row and returns its ID.
 //
-// Mode is "full" or "incremental" — persisted in the
+// Mode is "full" or "incremental" -- persisted in the
 // sync_status.mode column so GetLastSuccessfulFullSyncTime can find the
 // most recent full-sync completion (used by the
 // PDBPLUS_FULL_SYNC_INTERVAL escape hatch). The mode parameter MUST
 // reflect the cycle's effective behaviour, not the configured default
-// — a forced bare-list refetch should be recorded as "full".
+// -- a forced bare-list refetch should be recorded as "full".
 func RecordSyncStart(ctx context.Context, db *sql.DB, startedAt time.Time, mode string) (int64, error) {
 	result, err := db.ExecContext(ctx,
 		`INSERT INTO sync_status (started_at, status, mode) VALUES (?, 'running', ?)`,
@@ -284,7 +284,7 @@ func RecordSyncStart(ctx context.Context, db *sql.DB, startedAt time.Time, mode 
 // GetLastSuccessfulFullSyncTime returns the completion time of the most
 // recent successful FULL sync, or zero time if no full sync has been
 // recorded. Used by the PDBPLUS_FULL_SYNC_INTERVAL escape hatch in
-// syncFetchPass to force a periodic bare-list refetch — defends against
+// syncFetchPass to force a periodic bare-list refetch -- defends against
 // pathological upstream cross-row inconsistency where a since= response
 // includes row R' (updated=M) but is missing earlier row R (updated < M);
 // R is permanently missed under any since-based design.
@@ -305,12 +305,12 @@ func GetLastSuccessfulFullSyncTime(ctx context.Context, db *sql.DB) (time.Time, 
 }
 
 // columnExists reports whether the named column is present on the named
-// table. Implemented via pragma_table_info — the only built-in SQLite
+// table. Implemented via pragma_table_info -- the only built-in SQLite
 // way to introspect a column without parsing CREATE TABLE statements.
 // Used by InitStatusTable to make the sync_status.mode migration
 // idempotent.
 func columnExists(ctx context.Context, db *sql.DB, table, column string) (bool, error) {
-	// #nosec G201 — table/column are package-internal constants, not
+	// #nosec G201 -- table/column are package-internal constants, not
 	// caller-supplied; SQL injection is not possible. Same justification
 	// pattern as internal/sync/cursor.go GetMaxUpdated.
 	query := fmt.Sprintf(`SELECT 1 FROM pragma_table_info(%q) WHERE name = ?`, table)
@@ -375,7 +375,7 @@ func GetLastStatus(ctx context.Context, db *sql.DB) (*Status, error) {
 // GetLastCompletedStatus returns the most recent non-running sync status row
 // (either "success" or "failed"). Used by /readyz to fall back past an
 // in-flight "running" row so the health check reflects the most recent
-// outcome — whether success or failure. Returns nil if no completed sync
+// outcome -- whether success or failure. Returns nil if no completed sync
 // has ever been recorded.
 //
 // NOTE: this is the right answer for /readyz (which wants to know "what's
@@ -394,7 +394,7 @@ func GetLastCompletedStatus(ctx context.Context, db *sql.DB) (*Status, error) {
 
 // GetLastSuccessfulStatus returns the most recent successful sync status row.
 // This is the right answer for UI surfaces that want to display "when was
-// the last known-good data?" — it skips past any in-flight "running" rows
+// the last known-good data?" -- it skips past any in-flight "running" rows
 // AND any "failed" rows to find the most recent row with status="success".
 // Returns nil if no successful sync has ever been recorded.
 //

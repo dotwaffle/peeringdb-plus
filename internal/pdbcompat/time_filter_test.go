@@ -126,7 +126,7 @@ func TestTimeFilterSemantics(t *testing.T) {
 
 	t.Run("since stays epoch-only", func(t *testing.T) {
 		t.Parallel()
-		// upstream coerces since with int() — ISO values 400 there, so
+		// upstream coerces since with int() -- ISO values 400 there, so
 		// they must 400 here too rather than silently working.
 		_, code := fetchIDs(t, "/api/net?since=2026-04-01")
 		if code != http.StatusBadRequest {

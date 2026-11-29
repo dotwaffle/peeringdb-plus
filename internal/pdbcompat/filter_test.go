@@ -18,7 +18,7 @@ func TestParseFieldOp(t *testing.T) {
 
 	// parseFieldOp returns (relationSegments, finalField, op).
 	// Max len(relationSegments) == 2 (caller enforces the 2-hop cap via
-	// len>2 rejection — parser returns the raw split so caller sees it).
+	// len>2 rejection -- parser returns the raw split so caller sees it).
 	tests := []struct {
 		name        string
 		input       string
@@ -111,7 +111,7 @@ func TestParseFieldOp(t *testing.T) {
 			input:     "__foo",
 			wantField: "foo",
 			// leading "__" produces [""] before "foo"; relSegs becomes [""]
-			// — length 1 so caller will still enter traversal path, but
+			// -- length 1 so caller will still enter traversal path, but
 			// edge lookup on "" fails and key goes to unknown.
 			wantRelSegs: []string{""},
 			wantOp:      "",
@@ -266,7 +266,7 @@ func TestParseFilters(t *testing.T) {
 			// means the last segment ("regex") is treated as the final
 			// field and the preceding segment ("name") as a relation
 			// traversal. Since "name" is not an edge on this TypeConfig,
-			// the key is silently ignored — no error, no predicate.
+			// the key is silently ignored -- no error, no predicate.
 			// (Previously: parseFieldOp recognised ANY suffix as an op,
 			// so buildPredicate rejected "regex" with an error.)
 			name:      "unsupported operator silently ignored",
@@ -523,7 +523,7 @@ func TestBuildInErrors(t *testing.T) {
 }
 
 // TestBuildIn_CoercesBoolFloatTime verifies __in now filters bool/float/
-// time fields instead of returning an error (audit PA2 — upstream Django
+// time fields instead of returning an error (audit PA2 -- upstream Django
 // coerces these). A valid CSV must produce a non-nil predicate.
 func TestBuildIn_CoercesBoolFloatTime(t *testing.T) {
 	t.Parallel()
@@ -872,13 +872,13 @@ func TestParseFilters_CountSeedFirstValue(t *testing.T) {
 // map and asserts that AT LEAST ONE Path A key resolves to a predicate
 // for each entity with a non-empty allowlist. Rationale: upstream
 // PeeringDB's Django reverse-accessor aliases (e.g. "fac__*" on ix
-// meaning "via ix_facilities") don't all map 1:1 to forward ent edges —
+// meaning "via ix_facilities") don't all map 1:1 to forward ent edges --
 // codegen emits the literal allowlist entries from serializers.py but
 // the Path A resolver falls through to silent-ignore when LookupEdge
 // can't find a matching forward edge. That's the upstream-documented
 // behaviour (2.83.0 rest.py:633, :670: a key that names no field
 // matches neither branch and is dropped). This test guards the regression where an entity's ENTIRE
-// allowlist becomes unresolvable — i.e. an entity loses all its Path A
+// allowlist becomes unresolvable -- i.e. an entity loses all its Path A
 // plumbing due to a schema rename or annotation drop.
 //
 // Dynamically driven by the Allowlists map so adding a 14th entity
@@ -893,7 +893,7 @@ func TestParseFilters_AllThirteenEntitiesCoverPathA(t *testing.T) {
 	for pdbType, entry := range Allowlists {
 		tc, ok := Registry[pdbType]
 		if !ok {
-			t.Errorf("Allowlists[%q] has no Registry entry — skipping", pdbType)
+			t.Errorf("Allowlists[%q] has no Registry entry -- skipping", pdbType)
 			continue
 		}
 		// Gather every allowlist key: Direct entries + Via joined keys.
@@ -905,7 +905,7 @@ func TestParseFilters_AllThirteenEntitiesCoverPathA(t *testing.T) {
 			}
 		}
 		if len(keys) == 0 {
-			// Entity has an empty allowlist — structurally harmless.
+			// Entity has an empty allowlist -- structurally harmless.
 			continue
 		}
 		t.Run(pdbType, func(t *testing.T) {
@@ -933,7 +933,7 @@ func TestParseFilters_AllThirteenEntitiesCoverPathA(t *testing.T) {
 				}
 			}
 			if !anyResolved {
-				t.Errorf("%s: no allowlist key resolved to a predicate (tried %d keys: %v) — entity's Path A plumbing is broken",
+				t.Errorf("%s: no allowlist key resolved to a predicate (tried %d keys: %v) -- entity's Path A plumbing is broken",
 					pdbType, len(keys), keys)
 			}
 			_ = resolvedKey // kept for debugging; could be t.Logged
@@ -942,7 +942,7 @@ func TestParseFilters_AllThirteenEntitiesCoverPathA(t *testing.T) {
 }
 
 // TestParseFilters_UnknownFieldsAppendToCtx asserts the unknown-field
-// diagnostics — unknown filter keys are silently
+// diagnostics -- unknown filter keys are silently
 // dropped from the predicate slice AND appended to the ctx accumulator
 // so handlers can emit slog.Debug + OTel span attr. Three distinct
 // unknown-field shapes exercised: unknown top-level, 3-hop over-cap,
@@ -973,7 +973,7 @@ func TestParseFilters_UnknownFieldsAppendToCtx(t *testing.T) {
 		t.Fatalf("UnknownFieldsFromCtx len = %d, want 3; got=%v", len(got), got)
 	}
 	// Accumulator order follows range-iteration order which is
-	// randomised for maps — normalise via a seen-set for assertion.
+	// randomised for maps -- normalise via a seen-set for assertion.
 	wantSet := map[string]bool{
 		"totally_bogus":    true,
 		"a__b__c__d":       true,

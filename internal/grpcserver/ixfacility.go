@@ -45,7 +45,7 @@ var ixFacilityListFilters = []filterFn[pb.ListIxFacilitiesRequest]{
 }
 
 // ixFacilityStreamFilters mirrors ixFacilityListFilters but omits the id
-// entry — Stream uses SinceID handled by generic.StreamEntities.
+// entry -- Stream uses SinceID handled by generic.StreamEntities.
 var ixFacilityStreamFilters = []filterFn[pb.StreamIxFacilitiesRequest]{
 	validatingFilter("ix_id",
 		func(r *pb.StreamIxFacilitiesRequest) *int64 { return r.IxId },

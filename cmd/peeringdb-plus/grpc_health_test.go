@@ -15,7 +15,7 @@ func (f *fakeReadiness) HasCompletedSync() bool { return f.synced }
 
 // TestSyncHealthChecker locks the live-state health contract that
 // replaced the one-shot 1s poller: NOT_SERVING before the first sync,
-// SERVING after — evaluated per Check with no push-state — plus the
+// SERVING after -- evaluated per Check with no push-state -- plus the
 // grpc.health.v1 CodeNotFound contract for unknown services.
 func TestSyncHealthChecker(t *testing.T) {
 	t.Parallel()

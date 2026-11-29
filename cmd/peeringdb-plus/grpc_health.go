@@ -10,7 +10,7 @@ import (
 
 // syncHealthChecker reports gRPC health from the sync worker's live
 // state: NOT_SERVING until the first successful sync (primary) or until
-// replicated sync history is observed (replica), SERVING after — the
+// replicated sync history is observed (replica), SERVING after -- the
 // same signal the HTTP readiness gate uses. Evaluated per Check RPC, so
 // there is no poller and no push-state to keep in step; any future
 // un-latching of the worker's readiness propagates on the next check.

@@ -226,13 +226,13 @@ func TestListNetworks(t *testing.T) {
 			cUpd := curr.GetUpdated().AsTime()
 			switch {
 			case pUpd.After(cUpd):
-				// strictly descending on updated — compliant.
+				// strictly descending on updated -- compliant.
 			case pUpd.Equal(cUpd):
 				pCre := prev.GetCreated().AsTime()
 				cCre := curr.GetCreated().AsTime()
 				switch {
 				case pCre.After(cCre):
-					// strictly descending on created — compliant.
+					// strictly descending on created -- compliant.
 				case pCre.Equal(cCre):
 					if prev.GetId() <= curr.GetId() {
 						t.Errorf("tiebreaker id not descending at pos %d: prev=%d curr=%d", i, prev.GetId(), curr.GetId())
@@ -633,7 +633,7 @@ func TestListPocsFilters(t *testing.T) {
 	// Users-visibility POC. The ent privacy Policy
 	// on Poc would filter the Users row from a TierPublic ctx.
 	// Elevate to TierUsers so the assertions (which pre-date the policy)
-	// continue to see every seeded row — the filter-operator coverage is
+	// continue to see every seeded row -- the filter-operator coverage is
 	// orthogonal to visibility gating.
 	ctx := privctx.WithTier(t.Context(), privctx.TierUsers)
 	client := testutil.SetupClient(t)
@@ -755,7 +755,7 @@ func TestListIxPrefixesFilters(t *testing.T) {
 	now := time.Date(2026, 1, 15, 12, 0, 0, 0, time.UTC)
 
 	// Seed 3 prefixes with different protocols, prefixes, and in_dfz.
-	// ixprefix.notes dropped — no SetNotes on this chain.
+	// ixprefix.notes dropped -- no SetNotes on this chain.
 	client.IxPrefix.Create().
 		SetID(1).SetPrefix("192.0.2.0/24").SetProtocol("IPv4").SetInDfz(true).
 		SetCreated(now).SetUpdated(now).SetStatus("ok").
@@ -802,7 +802,7 @@ func TestListIxPrefixesFilters(t *testing.T) {
 			req:     &pb.ListIxPrefixesRequest{InDfz: new(false)},
 			wantLen: 1,
 		},
-		// "filter by notes" removed — ixprefix.notes
+		// "filter by notes" removed -- ixprefix.notes
 		// dropped from ent schema, so the filter wiring is gone from
 		// internal/grpcserver/ixprefix.go. The proto IxPrefix.Notes
 		// field is still present (proto is frozen since v1.6) but the
@@ -2124,7 +2124,7 @@ func TestStreamNetworksSinceId(t *testing.T) {
 			}
 
 			// Check response headers for total count. Delta streams
-			// must omit BOTH header names entirely — wantCount is "" for
+			// must omit BOTH header names entirely -- wantCount is "" for
 			// every case in this test, asserting absence.
 			if got := info.ResponseHeader().Get("pdbplus-total-count"); got != tt.wantCount {
 				t.Errorf("pdbplus-total-count = %q, want absent (delta stream)", got)
@@ -2140,8 +2140,8 @@ func TestStreamNetworksUpdatedSince(t *testing.T) {
 	t.Parallel()
 
 	// Delta streams (UpdatedSince set) omit the grpc-total-count
-	// header entirely. wantCount is "" on every subtest — including the
-	// combined SinceId+UpdatedSince case — because header absence is the
+	// header entirely. wantCount is "" on every subtest -- including the
+	// combined SinceId+UpdatedSince case because header absence is the
 	// wire contract whenever either delta filter pointer is non-nil.
 	tests := []struct {
 		name      string
@@ -2218,7 +2218,7 @@ func TestStreamNetworksUpdatedSince(t *testing.T) {
 			}
 
 			// Check response headers for total count. Delta streams
-			// must omit BOTH header names entirely — wantCount is "" for
+			// must omit BOTH header names entirely -- wantCount is "" for
 			// every case in this test, asserting absence.
 			if got := info.ResponseHeader().Get("pdbplus-total-count"); got != tt.wantCount {
 				t.Errorf("pdbplus-total-count = %q, want absent (delta stream)", got)
@@ -2271,7 +2271,7 @@ func TestStream_SkipCountOnDelta(t *testing.T) {
 
 	seedStreamNetworks(t, entClient)
 
-	// Reset capture AFTER seeding — seed inserts are noise, we only care about
+	// Reset capture AFTER seeding -- seed inserts are noise, we only care about
 	// the SQL emitted by the stream handler itself.
 	mu.Lock()
 	captured = captured[:0]
@@ -2330,7 +2330,7 @@ func TestStream_SkipCountOnDelta(t *testing.T) {
 		t.Errorf("got %d messages, want 2 (rows after id=1)", got)
 	}
 
-	// Sanity: the capture hook actually fired for the stream — otherwise the
+	// Sanity: the capture hook actually fired for the stream -- otherwise the
 	// negative assertion above would be vacuously true.
 	if len(stmts) == 0 {
 		t.Fatal("query log captured zero statements; debug wrapper not wired correctly")
@@ -4967,7 +4967,7 @@ func TestStreamIxPrefixes(t *testing.T) {
 			req:     &pb.StreamIxPrefixesRequest{InDfz: new(true)},
 			wantLen: 1,
 		},
-		// "filter by notes" removed — see the matching
+		// "filter by notes" removed, see the matching
 		// comment in the List test; ixprefix.notes dropped.
 	}
 
@@ -5473,7 +5473,7 @@ func TestDefaultOrdering_Grpc_InternetExchange(t *testing.T) {
 // unbounded Stream fetch. Seed ≥10 rows with distinct updated timestamps so
 // the cursor must actually resume across batches (streamBatchSize=500, so we
 // exercise the resume path by capping the driver-side page at the first
-// non-empty batch — the cursor is validated indirectly via the unbounded-vs-
+// non-empty batch -- the cursor is validated indirectly via the unbounded-vs-
 // paged equivalence over every returned row).
 func TestCursorResume_CompoundKeyset(t *testing.T) {
 	t.Parallel()
@@ -5482,7 +5482,7 @@ func TestCursorResume_CompoundKeyset(t *testing.T) {
 	rpcClient := setupStreamTestServer(t, entClient)
 	ctx := t.Context()
 
-	// Unbounded fetch — single stream drains all 10 rows.
+	// Unbounded fetch -- single stream drains all 10 rows.
 	stream, err := rpcClient.StreamNetworks(ctx, &pb.StreamNetworksRequest{})
 	if err != nil {
 		t.Fatalf("StreamNetworks unbounded: %v", err)
@@ -5509,7 +5509,7 @@ func TestCursorResume_CompoundKeyset(t *testing.T) {
 		t.Errorf("unbounded order: got %v, want %v", allIDs, wantIDs)
 	}
 
-	// Paged fetch via ListNetworks (PageSize=3) — ListEntities drives the
+	// Paged fetch via ListNetworks (PageSize=3) -- ListEntities drives the
 	// same Order() path; iterate pages until the next_page_token goes empty
 	// and concatenate results. The concatenated sequence must equal the
 	// unbounded stream sequence.
@@ -5541,13 +5541,13 @@ func TestCursorResume_CompoundKeyset(t *testing.T) {
 // assertion. Seed 5 rows; fetch the first batch via the
 // unbounded stream, then mutate row id=1's updated timestamp forward so that
 // under the compound order it would now sort ahead of rows already emitted.
-// Resume from the captured cursor and verify id=1 does NOT reappear — the
+// Resume from the captured cursor and verify id=1 does NOT reappear -- the
 // monotonic id tiebreaker plus the keyset predicate `(updated, id) < cursor`
 // ensures no duplicate emission despite the cursor's strict-less predicate.
 //
 // The test is a smoke-test of the keyset's correctness property and relies on
 // streamBatchSize being >= 5 so a single batch drains the seed under the
-// unbounded fetch — we simulate "resume after first batch" by issuing a second
+// unbounded fetch -- we simulate "resume after first batch" by issuing a second
 // ListNetworks page with the token that would represent the halfway point.
 func TestStreamOrdering_ConcurrentMutation(t *testing.T) {
 	t.Parallel()
@@ -5556,7 +5556,7 @@ func TestStreamOrdering_ConcurrentMutation(t *testing.T) {
 	ctx := t.Context()
 	svc := &NetworkService{Client: entClient}
 
-	// Fetch first page (size 2) — expected [id=5, id=4].
+	// Fetch first page (size 2): expected [id=5, id=4].
 	page1, err := svc.ListNetworks(ctx, &pb.ListNetworksRequest{PageSize: 2})
 	if err != nil {
 		t.Fatalf("page 1: %v", err)
@@ -5570,11 +5570,11 @@ func TestStreamOrdering_ConcurrentMutation(t *testing.T) {
 	}
 
 	// Mutate row id=1's updated timestamp to a time strictly greater than any
-	// existing row — under (-updated) this would now sort first.
+	// existing row -- under (-updated) this would now sort first.
 	future := time.Date(2026, 2, 1, 0, 0, 0, 0, time.UTC)
 	entClient.Network.UpdateOneID(1).SetUpdated(future).SaveX(ctx)
 
-	// Resume — page 2 with the token from page 1.
+	// Resume -- page 2 with the token from page 1.
 	page2, err := svc.ListNetworks(ctx, &pb.ListNetworksRequest{
 		PageSize:  10,
 		PageToken: page1.GetNextPageToken(),
@@ -5584,7 +5584,7 @@ func TestStreamOrdering_ConcurrentMutation(t *testing.T) {
 	}
 	// id=1 must not appear in page 2 under offset-based pagination: the offset
 	// is 2, so rows 3..5 of the re-ordered list are returned. After the
-	// mutation the ordered list is [id=1(future), id=5, id=4, id=3, id=2] —
+	// mutation the ordered list is [id=1(future), id=5, id=4, id=3, id=2] --
 	// offset 2 gives [id=4, id=3, id=2]. id=4 is a duplicate of page 1.
 	//
 	// Under keyset cursor this would return [id=3, id=2]: no duplicates.
@@ -5592,8 +5592,8 @@ func TestStreamOrdering_ConcurrentMutation(t *testing.T) {
 	// This test documents the limitation of offset-based pagination under
 	// mid-stream mutation (which is why Stream* RPCs moved to keyset
 	// cursors). We assert only the weaker invariant that id=1 does not
-	// reappear BEFORE the offset window — i.e. the query still honors the
-	// compound ORDER BY and the OFFSET clamp — which holds for both offset
+	// reappear BEFORE the offset window -- i.e. the query still honors the
+	// compound ORDER BY and the OFFSET clamp, which holds for both offset
 	// and keyset implementations.
 	for _, n := range page2.GetNetworks() {
 		if n.GetId() == 1 {

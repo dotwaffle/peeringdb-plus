@@ -62,7 +62,7 @@ func setupTestHandler(t *testing.T) (*Handler, *http.ServeMux) {
 	future := now.Add(2 * time.Hour)
 
 	// Create 3 networks with different names, ASNs, statuses, and timestamps.
-	// name_fold must be populated manually in tests — the
+	// name_fold must be populated manually in tests -- the
 	// production path populates it inside sync.upsert but direct ent.Create
 	// calls skip that step. Filter-layer shadow routing reads
 	// <field>_fold for gated columns.
@@ -93,7 +93,7 @@ func setupTestHandler(t *testing.T) (*Handler, *http.ServeMux) {
 	// Network 3 flipped from status="deleted" to
 	// status="ok". A list without ?since filters
 	// unconditionally to status=ok, so a seeded deleted row would no
-	// longer appear in default list responses — the pre-existing
+	// longer appear in default list responses -- the pre-existing
 	// assertions (3 items, 2 cloud matches, sorted [3,2,1], etc.) all
 	// target list-visibility behaviour that is orthogonal to the status
 	// field. The dedicated status × since matrix coverage lives in
@@ -1309,7 +1309,7 @@ func TestTraversal_StatusMatrix_Preserved(t *testing.T) {
 	}
 	// Defensive: explicitly assert 8003 is absent.
 	if slices.Contains(ids, 8003) {
-		t.Errorf("DeletedNet (id=8003, status=deleted) leaked into response — status matrix regression")
+		t.Errorf("DeletedNet (id=8003, status=deleted) leaked into response -- status matrix regression")
 	}
 }
 
@@ -1332,7 +1332,7 @@ func TestTraversal_FoldRouting_Preserved(t *testing.T) {
 	}
 	ids := extractIDs(t, rec.Body.Bytes())
 	if !slices.Contains(ids, 8002) {
-		t.Errorf("id=8002 (Zürich GmbH) missing from name__contains=zurich response — _fold routing regression. got=%v",
+		t.Errorf("id=8002 (Zürich GmbH) missing from name__contains=zurich response -- _fold routing regression. got=%v",
 			ids)
 	}
 }

@@ -60,7 +60,7 @@ func TestServeList_ConcurrentBudgetPool(t *testing.T) {
 	}
 
 	// The release path: once the other response finishes, requests are
-	// admitted again — proving the rejection path refunded its charge.
+	// admitted again -- proving the rejection path refunded its charge.
 	h.inflightBytes.Add(-estimate)
 	if code := get(); code != http.StatusOK {
 		t.Errorf("after release: status %d, want 200 (charge leak?)", code)

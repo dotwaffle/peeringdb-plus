@@ -17,7 +17,7 @@ import (
 // query supplying neither first nor last is bounded to DefaultLimit instead of
 // materializing the whole table. Before the defaultFirst fix the entgql
 // paginator applied no LIMIT, so the parameterless query below returned all
-// 105 networks — an unbounded full-table scan and a connection of every row.
+// 105 networks -- an unbounded full-table scan and a connection of every row.
 func TestGraphQLAPI_ConnectionDefaultPageSize(t *testing.T) {
 	t.Parallel()
 	const total = 105

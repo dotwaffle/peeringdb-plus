@@ -14,12 +14,12 @@ import (
 // The otelslog handler had no level filter, so DEBUG records produced by
 // any caller were shipped to Loki via the OTel log pipeline regardless of
 // the stdout handler's INFO gate. Wrapping the otelslog handler in a
-// level filter — gated by env `PDBPLUS_LOG_LEVEL` (default
-// `slog.LevelInfo`) — is the precondition for INFO→DEBUG demotions to
+// level filter -- gated by env `PDBPLUS_LOG_LEVEL` (default
+// `slog.LevelInfo`) -- is the precondition for INFO→DEBUG demotions to
 // actually reduce Loki ingestion volume.
 //
 // These tests exercise the wrapper directly (Enabled / Handle) rather
-// than asserting on a real LoggerProvider — the contract is "DEBUG
+// than asserting on a real LoggerProvider -- the contract is "DEBUG
 // records are blocked at the wrapper level by default; opt-in via env",
 // and that lives entirely inside the levelFilterHandler shim.
 
@@ -51,14 +51,14 @@ func TestLevelFilterHandler_DefaultINFOBlocksDebug(t *testing.T) {
 		t.Errorf("Enabled(WARN) must be true at level=INFO")
 	}
 
-	// Handle a DEBUG record — must NOT reach the inner handler.
+	// Handle a DEBUG record -- must NOT reach the inner handler.
 	rec := slog.NewRecord(time.Time{}, slog.LevelDebug, "debug-msg", 0)
 	_ = h.Handle(t.Context(), rec)
 	if len(inner.records) != 0 {
 		t.Errorf("DEBUG record leaked through INFO filter; got %d records", len(inner.records))
 	}
 
-	// Handle an INFO record — MUST reach the inner handler.
+	// Handle an INFO record -- MUST reach the inner handler.
 	rec = slog.NewRecord(time.Time{}, slog.LevelInfo, "info-msg", 0)
 	_ = h.Handle(t.Context(), rec)
 	if len(inner.records) != 1 {
@@ -81,9 +81,9 @@ func TestLevelFilterHandler_DEBUGAdmitsDebug(t *testing.T) {
 }
 
 func TestNewDualLogger_DefaultBlocksDebugFromOTelBranch(t *testing.T) {
-	// Env unset — wrapper defaults to INFO. The otel branch must NOT see
+	// Env unset -- wrapper defaults to INFO. The otel branch must NOT see
 	// a DEBUG record. We assert this via the wrapper directly because
-	// the otelslog inner handler is opaque — its Enabled returns true for
+	// the otelslog inner handler is opaque -- its Enabled returns true for
 	// every level, which is precisely why the wrapper exists.
 	t.Setenv("PDBPLUS_LOG_LEVEL", "")
 

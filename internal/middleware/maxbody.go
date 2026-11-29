@@ -13,7 +13,7 @@ import (
 var maxBytesSkipPrefixes = []string{
 	"/peeringdb.v1.",   // ConnectRPC service routes (13 services)
 	"/grpc.",           // general gRPC catch-all (future-proofing)
-	"/grpc.health.v1.", // gRPC health check (subset of /grpc. — explicit for readability)
+	"/grpc.health.v1.", // gRPC health check (subset of /grpc. -- explicit for readability)
 }
 
 // MaxBytesBodyInput configures the MaxBytesBody middleware.
@@ -29,7 +29,7 @@ type MaxBytesBodyInput struct {
 // streaming RPCs are not truncated.
 //
 // Per-route wraps at cmd/peeringdb-plus/main.go (/sync, /graphql) remain as
-// tighter belt-and-suspenders — innermost wins, which is harmless here because
+// tighter belt-and-suspenders -- innermost wins, which is harmless here because
 // the global cap and the per-route caps share the same maxRequestBodySize
 // constant (1 MB).
 func MaxBytesBody(in MaxBytesBodyInput) func(http.Handler) http.Handler {

@@ -15,12 +15,12 @@ import (
 //     builds its own types, so the field is simply not queryable).
 //   - StructTag(`json:"-"`) drops it from REST: entrest serialises the raw
 //     ent model with encoding/json (ent/rest/server.go Encode), so the
-//     model's json tag — not entrest.WithSkip — governs the wire bytes.
+//     model's json tag -- not entrest.WithSkip -- governs the wire bytes.
 //     WithSkip only removes the field from the OpenAPI/filter surface, so
 //     without json:"-" the columns leaked on /rest/v1/* for all 6 folded types.
 //   - entrest.WithSkip(true) keeps the field out of REST filters/sort/spec.
 //
-// pdbcompat is unaffected either way — it serialises hand-built DTOs, never
+// pdbcompat is unaffected either way -- it serialises hand-built DTOs, never
 // the ent model. Populated by internal/sync.upsert via internal/unifold.Fold;
 // consumed by the pdbcompat filter layer which rewrites bare
 // `<field>__contains` filters onto the shadow column.

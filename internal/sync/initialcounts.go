@@ -35,7 +35,7 @@ import (
 // Cost: a single SQL UNION ALL across 13 tables; ~1ms on a primed
 // LiteFS DB. Replaces the prior 13 sequential ent Count() calls
 // (~15-20ms in aggregate). Counts include all rows regardless of status
-// (matching the existing OnSyncComplete cache contract — "raw upserted-
+// (matching the existing OnSyncComplete cache contract -- "raw upserted-
 // row count from the latest sync cycle"). Tombstones
 // (status="deleted") are rows the dashboard wants to see in "Total
 // Objects" until the dormant tombstone-GC work ships. If a future
@@ -43,7 +43,7 @@ import (
 //
 // Privacy: raw SQL bypasses ent's Privacy policy entirely (no Privacy
 // Hook fires on db.QueryContext). The COUNT(*) sees every physical row
-// regardless of privacy tier — symmetric with the OnSyncComplete writer
+// regardless of privacy tier -- symmetric with the OnSyncComplete writer
 // (which runs under privacy.DecisionContext(ctx, privacy.Allow)).
 //
 // History: this function previously elevated ctx
@@ -62,7 +62,7 @@ import (
 // analysis.
 //
 // Errors are returned wrapped with the type name so an operator can
-// see which table failed; partial results are NOT returned — a single
+// see which table failed; partial results are NOT returned -- a single
 // failure aborts the whole call to keep the contract simple.
 func InitialObjectCounts(ctx context.Context, db *sql.DB) (map[string]int64, error) {
 	// Honour ctx cancellation up-front so a SIGTERM mid-boot (e.g. Fly

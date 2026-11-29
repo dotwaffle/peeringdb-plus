@@ -50,7 +50,7 @@ func TestParity_Limit(t *testing.T) {
 		// upstream: 2.83.0 rest.py:516 (limit defaults to 0) + :760
 		// (limit=0 → qset[skip:], no slice). Both bare URL and explicit
 		// ?limit=0 return ALL rows from the filtered queryset on
-		// upstream — the 250 defaultable page size is opt-in via
+		// upstream -- the 250 defaultable page size is opt-in via
 		// ?page=N (UnlimitedIfNoPagePagination at pagination.py:21-40
 		// only applies pagination when "page" is in query_params).
 		//
@@ -76,7 +76,7 @@ func TestParity_Limit(t *testing.T) {
 			}
 		}
 
-		// budget=0 disables CheckBudget — exercises the pure
+		// budget=0 disables CheckBudget -- exercises the pure
 		// limit=0-returns-all path without the 413 layer interfering.
 		srv := newTestServer(t, c)
 
@@ -116,7 +116,7 @@ func TestParity_Limit(t *testing.T) {
 		c := testutil.SetupClient(t)
 		ctx := t.Context()
 		// Seed enough rows that even one TypicalRowBytes (~1600B for
-		// net) exceeds the 100B budget — guarantees the gate fires.
+		// net) exceeds the 100B budget -- guarantees the gate fires.
 		for i := 1; i <= 50; i++ {
 			if _, err := c.Network.Create().
 				SetID(i).SetName("OverBudget").SetNameFold(unifold.Fold("OverBudget")).
@@ -126,7 +126,7 @@ func TestParity_Limit(t *testing.T) {
 				t.Fatalf("seed net %d: %v", i, err)
 			}
 		}
-		srv := newTestServerWithBudget(t, c, 100) // 100 bytes — tiny
+		srv := newTestServerWithBudget(t, c, 100) // 100 bytes -- tiny
 
 		status, body := httpGet(t, srv, "/api/net?limit=0")
 		if status != http.StatusRequestEntityTooLarge {
@@ -979,7 +979,7 @@ func TestParity_Limit(t *testing.T) {
 
 	t.Run("limit_above_1000_honoured_uncapped", func(t *testing.T) {
 		t.Parallel()
-		// upstream: 2.83.0 rest.py:757-758 — qset[skip:skip+limit] with NO
+		// upstream: 2.83.0 rest.py:757-758 -- qset[skip:skip+limit] with NO
 		// upper cap. An earlier revision clamped explicit limit to
 		// 1000, silently truncating each page for clients paginating
 		// with larger windows (rows past the clamp were permanently

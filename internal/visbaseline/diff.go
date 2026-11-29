@@ -22,7 +22,7 @@ type Report struct {
 }
 
 // TypeReport describes the anon vs auth delta for a single PeeringDB type.
-// Row counts + field names + the controlled `visible` enum only — no values,
+// Row counts + field names + the controlled `visible` enum only -- no values,
 // no lengths, no hashes.
 type TypeReport struct {
 	AnonRowCount      int          `json:"anon_row_count"`
@@ -113,7 +113,7 @@ func Diff(typeName string, anonBytes, authBytes []byte) (TypeReport, error) {
 	rep.AuthOnlyRowCount = authOnlyRows
 
 	// Extract the visible enum set for both modes. This is a controlled
-	// vocabulary (Public/Users/Private) — NOT PII.
+	// vocabulary (Public/Users/Private) -- NOT PII.
 	rep.VisibleValuesAnon = extractVisibleSet(anon.Data)
 	rep.VisibleValuesAuth = extractVisibleSet(auth.Data)
 	visibleDrift := !stringSliceEqual(rep.VisibleValuesAnon, rep.VisibleValuesAuth)
@@ -127,7 +127,7 @@ func Diff(typeName string, anonBytes, authBytes []byte) (TypeReport, error) {
 		}
 	}
 
-	// Build field deltas — sorted by Name for determinism.
+	// Build field deltas -- sorted by Name for determinism.
 	names := make([]string, 0, len(fieldCounts))
 	for n := range fieldCounts {
 		names = append(names, n)
@@ -142,7 +142,7 @@ func Diff(typeName string, anonBytes, authBytes []byte) (TypeReport, error) {
 			IsPII:     IsPIIField(n),
 		}
 		if n == "visible" && visibleDrift {
-			// visible is a controlled vocabulary, not an auth-only field —
+			// visible is a controlled vocabulary, not an auth-only field --
 			// flip AuthOnly off and surface the value-set drift flag.
 			fd.AuthOnly = false
 			fd.RowsAdded = 0
@@ -150,7 +150,7 @@ func Diff(typeName string, anonBytes, authBytes []byte) (TypeReport, error) {
 		}
 		if fd.AuthOnly && fd.Placeholder == "" {
 			// We cannot know the JSON type of an auth-only field without
-			// probing a sample value — and we refuse to probe because doing
+			// probing a sample value -- and we refuse to probe because doing
 			// so risks leaking information. Default to the string placeholder
 			// sentinel; the redactor (plan 01) already ensured the committed
 			// file uses the correct placeholder in its per-row position.

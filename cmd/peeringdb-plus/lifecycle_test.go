@@ -91,7 +91,7 @@ func TestRunSyncWithDemotionMonitor_CancelsOnDemotion(t *testing.T) {
 
 	select {
 	case <-syncCancelled:
-		// sync ctx cancelled by the demotion monitor — expected
+		// sync ctx cancelled by the demotion monitor -- expected
 	case <-time.After(5 * time.Second):
 		t.Fatal("sync context was not cancelled after demotion")
 	}

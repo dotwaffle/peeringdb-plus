@@ -2,7 +2,7 @@
 // subcommands, each with its own flag set:
 //
 //	check    fetch live responses and compare their structure against
-//	         local golden files (field names, value types, nesting depth —
+//	         local golden files (field names, value types, nesting depth --
 //	         never actual values)
 //	capture  walk the API anonymously and authenticated, writing
 //	         visibility-baseline fixtures (raw auth bytes staged off-repo)
@@ -121,7 +121,7 @@ func run(argv []string, stdout, stderr io.Writer) error {
 		return runCapture(cfg, logger)
 	case "redact":
 		return runRedact(cfg, logger)
-	default: // "diff" — the unknown-subcommand case returned above.
+	default: // "diff" -- the unknown-subcommand case returned above.
 		return runDiff(cfg, logger)
 	}
 }

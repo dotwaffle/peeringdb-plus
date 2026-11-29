@@ -15,7 +15,7 @@ import (
 // TestServeList_UnknownFilterFields_SilentlyIgnored verifies that
 // unknown filter fields produce HTTP 200 with an
 // unfiltered response, never 400. The slog.DebugContext call can't
-// easily be asserted without a test slog handler — we rely on the
+// easily be asserted without a test slog handler -- we rely on the
 // observable HTTP behaviour and the OTel-attr test below.
 func TestServeList_UnknownFilterFields_SilentlyIgnored(t *testing.T) {
 	t.Parallel()
@@ -88,7 +88,7 @@ func TestServeList_UnknownFilterFields_OTelAttrEmitted(t *testing.T) {
 			if a.Key == attribute.Key("pdbplus.filter.unknown_fields") {
 				v := a.Value.AsString()
 				// Both unknowns should appear in the CSV (order not
-				// guaranteed — url.Values is a map).
+				// guaranteed -- url.Values is a map).
 				if len(v) == 0 {
 					t.Errorf("pdbplus.filter.unknown_fields attr present but empty")
 				}
@@ -103,7 +103,7 @@ func TestServeList_UnknownFilterFields_OTelAttrEmitted(t *testing.T) {
 }
 
 // TestServeList_ValidTraversalFilter_200 sanity-checks that a valid
-// traversal filter (?org__id=1) returns 200 and a sensible row set —
+// traversal filter (?org__id=1) returns 200 and a sensible row set --
 // confirms the traversal filter layer composes with the status
 // matrix and fold-routing invariants in the full serveList path.
 func TestServeList_ValidTraversalFilter_200(t *testing.T) {
@@ -113,7 +113,7 @@ func TestServeList_ValidTraversalFilter_200(t *testing.T) {
 	// setupTestHandler seeds 3 networks without organization links, so
 	// ?org__id=1 returns zero rows (matches in SQL: no network has
 	// org_id=1). The point of this test is that a traversal-shaped
-	// filter does NOT 400 — behavioural correctness of row counts is
+	// filter does NOT 400 -- behavioural correctness of row counts is
 	// covered by the integration tests in filter_traversal_test.go.
 	req := httptest.NewRequest(http.MethodGet, "/api/net?org__id=1", nil)
 	rec := httptest.NewRecorder()

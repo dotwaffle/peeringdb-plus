@@ -4,11 +4,10 @@
 // ConnectRPC, and /ui. It does not test /mcp. Use it for capacity
 // validation, dashboard warmup, and load reproduction.
 //
-// SAFETY: this binary is compiled by `go build ./...` but is NEVER
-// invoked by CI, Dockerfiles, or deployment scripts — only by
-// operators against a deployed peeringdb-plus instance. NEVER point
-// --base at https://www.peeringdb.com — upstream PeeringDB enforces
-// 1 req/hour per IP and will block your address.
+// Operators run this tool against a deployed peeringdb-plus instance.
+// CI builds the tool. CI, Dockerfiles, and deployment scripts never run it.
+// Never point --base at https://www.peeringdb.com. Upstream PeeringDB
+// limits requests to one per hour per IP and will block your address.
 //
 // Four modes are supported:
 //
@@ -44,7 +43,7 @@ const safetyBanner = `WARNING: peeringdb-plus loadtest tool
 This tool drives sustained traffic against a peeringdb-plus mirror.
 Default --base is https://peeringdb-plus.fly.dev.
 
-NEVER point --base at https://www.peeringdb.com — upstream PeeringDB
+Never point --base at https://www.peeringdb.com. Upstream PeeringDB
 enforces a 1-request-per-hour rate limit per IP address and will
 block your IP if you exceed it. This tool is for the MIRROR only.
 
@@ -55,7 +54,7 @@ operator use only against deployed instances.
 `
 
 // Config carries flag-parsed runtime state through the three mode
-// dispatchers. The context is NEVER stored on Config —
+// dispatchers. The context is NEVER stored on Config --
 // it is always passed as the first argument to every helper.
 type Config struct {
 	Base       string
@@ -219,10 +218,10 @@ func registerRampFlags(fs *flag.FlagSet, rcfg *RampConfig, surfacesCSV *string) 
 }
 
 // rejectUpstreamBase returns an error if base resolves to the upstream
-// PeeringDB domain — the apex or ANY subdomain, so casing tricks
+// PeeringDB domain -- the apex or ANY subdomain, so casing tricks
 // (WWW.PeeringDB.com), a trailing FQDN dot (www.peeringdb.com.), and
 // unenumerated subdomains (docs., api., tutorial.) can't slip past a
-// hostname-literal denylist. Defence-in-depth — the safety banner
+// hostname-literal denylist. The safety banner
 // already warns operators, but a script that bypasses the banner via
 // stdin-piped flag input still hits this gate. Called from run() right
 // after flag parsing so EVERY mode (endpoints/sync/soak/ramp) is gated.
@@ -239,7 +238,7 @@ func rejectUpstreamBase(base string) error {
 		return nil
 	}
 	if host == "peeringdb.com" || strings.HasSuffix(host, ".peeringdb.com") {
-		return fmt.Errorf("refusing to load-test upstream PeeringDB host %q — point --base/--target at peeringdb-plus.fly.dev or your local mirror", host)
+		return fmt.Errorf("refusing to load-test upstream PeeringDB host %q. Point --base/--target at peeringdb-plus.fly.dev or your local mirror", host)
 	}
 	return nil
 }
@@ -255,8 +254,8 @@ func printHelp(w *os.File) {
 	fmt.Fprintln(w, "                     [--p95-multiplier F] [--p99-absolute DUR] [--error-rate-threshold F] \\")
 	fmt.Fprintln(w, "                     [--surfaces csv] [--prefetch-count N]")
 	fmt.Fprintln(w)
-	fmt.Fprintln(w, "ramp: per-surface concurrency ramp that finds the inflection point — the C")
-	fmt.Fprintln(w, "      where p95/p99 latency or error rate visibly degrades. Surfaces run")
+	fmt.Fprintln(w, "ramp: increase concurrency on each surface to find the point")
+	fmt.Fprintln(w, "      where p95/p99 latency or the error rate rises. Surfaces run")
 	fmt.Fprintln(w, "      sequentially (no cross-surface contention); each emits a markdown")
 	fmt.Fprintln(w, "      table to stdout when its ramp completes.")
 	fmt.Fprintln(w)
@@ -296,7 +295,7 @@ func printDoubleDashDefaults(w io.Writer, fs *flag.FlagSet) {
 
 // isZeroValue reports whether v is the zero value for the flag's
 // underlying type. Mirrors stdlib flag.isZeroValue closely enough for
-// our usage formatting — we only inspect the standard scalar flag
+// our usage formatting -- we only inspect the standard scalar flag
 // types (string, int, bool, float64, time.Duration). The flag.Flag
 // pointer is unused but kept in the signature for parity with the
 // stdlib helper.

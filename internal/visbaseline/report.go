@@ -21,7 +21,7 @@ import (
 //
 // HTML escaping is disabled so that placeholder strings such as
 // "<auth-only:string>" remain greppable in diff.json and committed fixtures
-// — json.Encoder's default escapes "<" and ">" to "\u003c"/"\u003e" which
+// -- json.Encoder's default escapes "<" and ">" to "\u003c"/"\u003e" which
 // would defeat the CI grep audit for placeholder sentinels. Matches the
 // encoder configuration in internal/visbaseline/redact.go.
 func WriteJSON(w io.Writer, rep Report) error {
@@ -41,7 +41,7 @@ func WriteJSON(w io.Writer, rep Report) error {
 	if err := enc.Encode(&rep); err != nil {
 		return fmt.Errorf("marshal report: %w", err)
 	}
-	// json.Encoder.Encode appends a trailing newline — keep exactly one
+	// json.Encoder.Encode appends a trailing newline -- keep exactly one
 	// trailing newline by stripping any encoder-added newline then writing
 	// our own.
 	out := bytes.TrimRight(buf.Bytes(), "\n")

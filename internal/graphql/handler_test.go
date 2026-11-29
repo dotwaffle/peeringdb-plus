@@ -128,7 +128,7 @@ func TestComplexityLimit_RejectsFanOut(t *testing.T) {
 	// page size and unpaginated edge lists by average per-parent
 	// cardinality, so nested fan-out multiplies: 1000 exchanges, each
 	// expanding ixLans (×4) → networkIxLans (×64) → ixLan → networkIxLans
-	// (×64) ≈ 16M units — far over graph.ComplexityLimit. This is the
+	// (×64) ≈ 16M units -- far over graph.ComplexityLimit. This is the
 	// replica-OOM shape from the 2026-06-10 audit: under gqlgen's default
 	// 1-per-field costing it cost ~10 units and sailed through.
 	query := `{
@@ -164,9 +164,9 @@ func TestComplexityLimit_RejectsFanOut(t *testing.T) {
 }
 
 // TestComplexityLimit_AllowsLegitimateQueries guards the fan-out weights
-// against over-rejection: the shapes real consumers use — a full page of
+// against over-rejection: the shapes real consumers use -- a full page of
 // networks with scalar fields, and a single exchange's complete member
-// list — must stay well inside graph.ComplexityLimit.
+// list -- must stay well inside graph.ComplexityLimit.
 func TestComplexityLimit_AllowsLegitimateQueries(t *testing.T) {
 	t.Parallel()
 	client := testutil.SetupClient(t)

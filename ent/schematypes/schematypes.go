@@ -1,7 +1,7 @@
 // Package schematypes hosts Go value types referenced by ent schemas
 // via field.JSON. The type lives outside of ent/schema so that the
-// generated ent/*.go code — which re-imports the struct as the
-// materialised JSON field type — does not pull the ent/schema package
+// generated ent/*.go code, which re-imports the struct as the
+// materialised JSON field type -- does not pull the ent/schema package
 // into ent/*'s import graph.
 //
 // Why split: enabling gen.FeaturePrivacy in ent/entc.go lets a schema

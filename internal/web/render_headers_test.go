@@ -12,7 +12,7 @@ import (
 // TestRenderPage_PreservesOuterVary locks the 2026-06-10 audit fix: the
 // outer Compression middleware (gzhttp) adds Vary: Accept-Encoding before
 // dispatch, and renderPage previously called Header().Set("Vary", ...),
-// clobbering it — a shared cache could then replay a gzipped variant to
+// clobbering it -- a shared cache could then replay a gzipped variant to
 // identity-encoding clients.
 func TestRenderPage_PreservesOuterVary(t *testing.T) {
 	t.Parallel()

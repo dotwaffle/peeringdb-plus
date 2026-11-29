@@ -82,7 +82,7 @@ func seedFoldedNetwork(t *testing.T, client *ent.Client, id int, asn int, name s
 	}
 }
 
-// TestShadowRouting_Network_NameFold — a row with name="Zürich Connect"
+// TestShadowRouting_Network_NameFold -- a row with name="Zürich Connect"
 // (name_fold="zurich connect") must match ?name__contains=zurich, ?name__contains=Zurich,
 // and ?name__contains=urich con (URL-encoded space).
 func TestShadowRouting_Network_NameFold(t *testing.T) {
@@ -115,7 +115,7 @@ func TestShadowRouting_Network_NameFold(t *testing.T) {
 	}
 }
 
-// TestShadowRouting_Network_LigatureFold — rows whose names carry the
+// TestShadowRouting_Network_LigatureFold -- rows whose names carry the
 // non-NFKD-decomposable code points œ, ð, and dotless ı (folded by upstream's
 // unidecode, 2.83.0 rest.py:597) must match their plain-ASCII query spellings
 // end-to-end through the _fold shadow column.
@@ -148,7 +148,7 @@ func TestShadowRouting_Network_LigatureFold(t *testing.T) {
 	}
 }
 
-// TestShadowRouting_Network_NonFoldedField — `website` has no _fold shadow.
+// TestShadowRouting_Network_NonFoldedField -- `website` has no _fold shadow.
 // Queries on website must still work via the existing FieldContainsFold path.
 func TestShadowRouting_Network_NonFoldedField(t *testing.T) {
 	t.Parallel()
@@ -165,7 +165,7 @@ func TestShadowRouting_Network_NonFoldedField(t *testing.T) {
 	srv := httptest.NewServer(newFoldFilterMux(client))
 	t.Cleanup(srv.Close)
 
-	// ?website__contains=cloudflare — website is not in foldedFields, so
+	// ?website__contains=cloudflare -- website is not in foldedFields, so
 	// routing falls through to sql.FieldContainsFold(name, value) against the
 	// real column. Must match.
 	ids := foldFetchIDs(t, srv.URL+"/api/net?website__contains=cloudflare")
@@ -174,7 +174,7 @@ func TestShadowRouting_Network_NonFoldedField(t *testing.T) {
 	}
 }
 
-// TestInJsonEach_Large_Bypasses_SQLite_Limit — a large __in list (well
+// TestInJsonEach_Large_Bypasses_SQLite_Limit -- a large __in list (well
 // above the pre-modernc SQLite default of 999 variables) must succeed. modernc
 // at v1.48.2 compiles with MAX_VARIABLE_NUMBER=32766, so the old expanded-param
 // path would survive 1500, but the rewrite is the correctness-first path: one
@@ -253,7 +253,7 @@ func TestInJsonEach_EmptyValue(t *testing.T) {
 	}
 }
 
-// TestInJsonEach_StringValues — IN on a string field must also work.
+// TestInJsonEach_StringValues -- IN on a string field must also work.
 func TestInJsonEach_StringValues(t *testing.T) {
 	t.Parallel()
 	client := testutil.SetupClient(t)
@@ -277,7 +277,7 @@ func TestInJsonEach_StringValues(t *testing.T) {
 
 	srv := httptest.NewServer(newFoldFilterMux(client))
 	t.Cleanup(srv.Close)
-	// name__in on website (string FieldString) — use name__in because `name`
+	// name__in on website (string FieldString) -- use name__in because `name`
 	// is in Fields map.
 	ids := foldFetchIDs(t, srv.URL+"/api/net?name__in=alpha,gamma")
 	if !sameIDs(ids, []int{1, 3}) {
@@ -285,7 +285,7 @@ func TestInJsonEach_StringValues(t *testing.T) {
 	}
 }
 
-// TestInJsonEach_ExplainQueryPlan — correctness check: modernc.org/sqlite
+// TestInJsonEach_ExplainQueryPlan -- correctness check: modernc.org/sqlite
 // keeps json_each(?) as a single bind rather than expanding to N parameters.
 // This test runs a raw SQL query through the same driver and confirms the
 // EXPLAIN QUERY PLAN output references json_each.
@@ -325,11 +325,11 @@ func TestInJsonEach_ExplainQueryPlan(t *testing.T) {
 	}
 	joined := strings.Join(plan, " | ")
 	if !strings.Contains(strings.ToLower(joined), "json_each") {
-		t.Errorf("EXPLAIN QUERY PLAN did not mention json_each — modernc.org/sqlite may have expanded the bind. plan=%q", joined)
+		t.Errorf("EXPLAIN QUERY PLAN did not mention json_each -- modernc.org/sqlite may have expanded the bind. plan=%q", joined)
 	}
 }
 
-// TestCoerce_OnlyContainsAndStartswith_Untouched — scope guard: all other
+// TestCoerce_OnlyContainsAndStartswith_Untouched -- scope guard: all other
 // operators MUST behave unchanged.
 func TestCoerce_OnlyContainsAndStartswith_Untouched(t *testing.T) {
 	t.Parallel()
@@ -371,7 +371,7 @@ func TestCoerce_OnlyContainsAndStartswith_Untouched(t *testing.T) {
 	}
 }
 
-// TestStatusMatrix_FoldFilterLayering — regression guard: the
+// TestStatusMatrix_FoldFilterLayering -- regression guard: the
 // status × since matrix, a caller ?status= filter, and the diacritic-fold
 // filter layer compose correctly. Upstream (2.83.0) ANDs ?status=
 // (status__iexact, rest.py:683) with the matrix (rest.py:745-748), and the
@@ -416,7 +416,7 @@ func TestStatusMatrix_FoldFilterLayering(t *testing.T) {
 		// layer must still fold against the shadow column on BOTH branches.
 		ids := foldFetchIDs(t, srv.URL+"/api/net?since="+since+"&name__contains=foo")
 		if !sameIDs(ids, []int{1, 2}) {
-			t.Errorf("since+name__contains: got ids %v, want [1 2] — since-branch must return ok+deleted through shadow-routed filter", ids)
+			t.Errorf("since+name__contains: got ids %v, want [1 2] -- since-branch must return ok+deleted through shadow-routed filter", ids)
 		}
 	})
 

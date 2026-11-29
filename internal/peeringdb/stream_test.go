@@ -131,7 +131,7 @@ func TestStreamingDecoder_FixtureRoundTrip(t *testing.T) {
 
 // TestStreamingDecoder_MetaBeforeAndAfterData asserts that the two-pass token
 // walk in streamDecodeResponse handles both {"meta":{...},"data":[...]} and
-// {"data":[...],"meta":{...}} key orderings identically — same item list and
+// {"data":[...],"meta":{...}} key orderings identically -- same item list and
 // same FetchMeta.Generated.
 func TestStreamingDecoder_MetaBeforeAndAfterData(t *testing.T) {
 	t.Parallel()

@@ -69,7 +69,7 @@ var networkIxLanListFilters = []filterFn[pb.ListNetworkIxLansRequest]{
 }
 
 // networkIxLanStreamFilters mirrors networkIxLanListFilters but omits the id
-// entry — Stream uses SinceID handled by generic.StreamEntities.
+// entry -- Stream uses SinceID handled by generic.StreamEntities.
 var networkIxLanStreamFilters = []filterFn[pb.StreamNetworkIxLansRequest]{
 	validatingFilter("net_id",
 		func(r *pb.StreamNetworkIxLansRequest) *int64 { return r.NetId },

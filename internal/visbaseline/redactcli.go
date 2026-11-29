@@ -42,7 +42,7 @@ type RedactDirConfig struct {
 //
 // Errors are fail-fast: a missing anon counterpart, a malformed JSON, or a
 // failed write halts the walk. Partial output under Dst is left as-is for
-// the operator to inspect — the caller is expected to `rm -rf` Dst before a
+// the operator to inspect -- the caller is expected to `rm -rf` Dst before a
 // retry. Raw auth input bytes are never echoed in error messages.
 //
 // RedactDir honours ctx between files: cancellation mid-walk returns
@@ -87,14 +87,14 @@ func RedactDir(ctx context.Context, cfg RedactDirConfig) error {
 		}
 		typeName, page, ok := parsePagePath(path)
 		if !ok {
-			// Silently skip files not matching the {type}/page-N.json shape —
+			// Silently skip files not matching the {type}/page-N.json shape --
 			// stray files in the staging tree (e.g. operator notes) are
 			// tolerated.
 			return nil
 		}
 
 		anonPath := filepath.Join(cfg.AnonDir, "api", typeName, fmt.Sprintf("page-%d.json", page))
-		// visbaseline is a CLI tool — paths are operator-supplied by contract.
+		// visbaseline is a CLI tool -- paths are operator-supplied by contract.
 		// filepath.Clean handles the genuine `..` traversal sub-class of gosec
 		// G304 risk; the cleaned path also satisfies gosec's static analysis so
 		// no nolint directive is required.
@@ -103,12 +103,12 @@ func RedactDir(ctx context.Context, cfg RedactDirConfig) error {
 		if err != nil {
 			return fmt.Errorf("read anon %s/%d: %w", typeName, page, err)
 		}
-		// visbaseline is a CLI tool — paths are operator-supplied by contract.
+		// visbaseline is a CLI tool -- paths are operator-supplied by contract.
 		// filepath.Clean as defense-in-depth against `..` traversal; the cleaned
 		// path also satisfies gosec G304's static analysis. G122 (TOCTOU in
 		// WalkDir callback) is suppressed here because the redactor is a
 		// single-tenant operator-driven CLI run against a staging tree the
-		// operator controls — a symlink-race attacker would already have write
+		// operator controls -- a symlink-race attacker would already have write
 		// access to the operator's redaction workspace.
 		path = filepath.Clean(path)
 		authBytes, err := os.ReadFile(path) //nolint:gosec // G122: visbaseline CLI staging tree, see comment above
@@ -118,7 +118,7 @@ func RedactDir(ctx context.Context, cfg RedactDirConfig) error {
 
 		redacted, err := Redact(anonBytes, authBytes)
 		if err != nil {
-			// Never embed input bytes in the error — Redact already redacts
+			// Never embed input bytes in the error -- Redact already redacts
 			// in-memory but the input bytes are unredacted auth.
 			return fmt.Errorf("redact %s/%d: %w", typeName, page, err)
 		}
@@ -156,7 +156,7 @@ func RedactDir(ctx context.Context, cfg RedactDirConfig) error {
 //
 // Strict parsing: the page number must be composed exclusively of ASCII
 // digits, with no sign, whitespace, or trailing garbage. fmt.Sscanf("%d")
-// is too permissive — it accepts leading whitespace, signed values, and
+// is too permissive -- it accepts leading whitespace, signed values, and
 // stops at the first non-matching byte without caring about trailing
 // content (so "1abc" would parse as page 1, causing stray files like
 // "page-1_backup.json" to collide with real captures).

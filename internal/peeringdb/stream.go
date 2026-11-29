@@ -15,13 +15,13 @@ import (
 
 // StreamAll fetches objects of the given type and invokes handler for each
 // element of the "data" array as a json.RawMessage. Both {"meta":{...},"data":[...]}
-// and {"data":[...],"meta":{...}} key orderings are supported — the decoder
+// and {"data":[...],"meta":{...}} key orderings are supported -- the decoder
 // token-walks the outer object and dispatches based on key name.
 //
 // The handler is invoked synchronously from within the HTTP response body
 // read loop; the HTTP response is held open for the duration of the stream.
 // The raw message passed to the handler is only valid until the handler
-// returns — if the caller needs to retain it, it must copy (bytes.Clone or
+// returns -- if the caller needs to retain it, it must copy (bytes.Clone or
 // json.Unmarshal).
 //
 // If the handler returns an error, StreamAll aborts, closes the response
@@ -29,7 +29,7 @@ import (
 //
 // For callers that need the full []json.RawMessage slice (e.g. the
 // pdbcompat-check CLI), FetchAll wraps StreamAll with a simple append-all
-// handler. Do NOT rewrite FetchAll's callers to decode into the tx —
+// handler. Do NOT rewrite FetchAll's callers to decode into the tx --
 // the batch-materialisation strategy in internal/sync/worker.go requires
 // the batch materialised before the tx opens.
 func (c *Client) StreamAll(ctx context.Context, objectType string, handler func(raw json.RawMessage) error, opts ...FetchOption) (FetchMeta, error) {
@@ -125,7 +125,7 @@ func streamDecodeResponse(body io.Reader, objectType string, handler func(raw js
 				meta.Generated = time.Unix(int64(m.Generated), 0)
 			}
 		default:
-			// Unknown top-level key — skip its value to stay in sync with the
+			// Unknown top-level key -- skip its value to stay in sync with the
 			// token stream. Skipping via json.RawMessage consumes exactly one
 			// JSON value regardless of whether it is a scalar, array, or object.
 			var skip json.RawMessage

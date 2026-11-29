@@ -11,7 +11,7 @@ import (
 // "campuses". This works around go-openapi/inflect's mis-singularisation of
 // "campus" → "campu" on the codegen-tool path used by
 // cmd/pdb-compat-allowlist (see ent/entc.go fixCampusInflection for the
-// equivalent ent-runtime patch — that one is load-bearing for ent's own
+// equivalent ent-runtime patch -- that one is load-bearing for ent's own
 // codegen path and is NOT redundant with this annotation).
 //
 // The schema-level annotation is the single source of truth for every
@@ -27,7 +27,7 @@ type campusTableAnnotationMixin struct {
 	mixin.Schema
 }
 
-// Annotations is additive to (Campus).Annotations() — ent merges mixin
+// Annotations is additive to (Campus).Annotations() -- ent merges mixin
 // annotations with the schema's own. Therefore the entgql/entrest
 // annotations on the generated campus.go and the entsql.Annotation here
 // coexist without conflict.

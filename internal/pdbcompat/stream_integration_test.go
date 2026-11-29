@@ -26,7 +26,7 @@ import (
 // the given responseMemoryLimit and stamps an anonymous privacy tier on
 // every request so serveList exercises the ent privacy policy the same
 // way the production middleware chain does. Returns the httptest.Server
-// bound to that handler — callers are responsible for closing it, but
+// bound to that handler -- callers are responsible for closing it, but
 // t.Cleanup is registered so tests don't have to.
 func newHandlerForStream(t *testing.T, budget int64) (*httptest.Server, *ent.Client) {
 	t.Helper()
@@ -196,7 +196,7 @@ func TestServeList_UnderBudgetStreams(t *testing.T) {
 	// Extra diagnostic: each row must decode as a JSON object, not
 	// some truncated fragment. If StreamListResponse's separator logic
 	// regresses (missing comma, extra comma, etc.), the top-level
-	// Unmarshal above would already have failed — this assert gives a
+	// Unmarshal above would already have failed -- this assert gives a
 	// clearer error message by walking the rows.
 	for i, raw := range env.Data {
 		var row map[string]any
@@ -214,7 +214,7 @@ func TestServeList_UnderBudgetStreams(t *testing.T) {
 //   - legacy WriteResponse uses json.NewEncoder(w).Encode which appends
 //     a single \n after the top-level object.
 //   - StreamListResponse closes with "]}" and does NOT append a trailing
-//     newline — the bytes on the wire are one byte shorter.
+//     newline -- the bytes on the wire are one byte shorter.
 //
 // This divergence is intentional and cheap to document
 // rather than paper over; clients that .Unmarshal() the body never
@@ -242,7 +242,7 @@ func TestServeList_ByteExactParityWithLegacy(t *testing.T) {
 
 	// Reconstruct the legacy envelope bytes from the streamed response.
 	// We cannot call the legacy WriteResponse here because it has been
-	// replaced in serveList by the streaming path — instead we model
+	// replaced in serveList by the streaming path -- instead we model
 	// the known one-byte divergence and assert parity up to that byte.
 	// If both bodies decode to the same JSON value, and the streamed
 	// body is exactly the legacy body minus a trailing \n, the
@@ -323,7 +323,7 @@ func TestServeList_EmptyResultShortCircuitsBeforeBudget(t *testing.T) {
 
 // seedBulkNetworks creates n rows in client.Network using CreateBulk in
 // 500-row chunks (under SQLite's 32,766-variable cap for Network's ~30
-// columns per row). Intended for the streaming integration test —
+// columns per row). Intended for the streaming integration test --
 // a production-shape row count (5,000 rows) is needed so the response
 // exceeds gzhttp's minimum-size threshold and the flush cadence is
 // actually stressed by the middleware chain.
@@ -391,7 +391,7 @@ func seedBulkNetworks(tb testing.TB, client *ent.Client, n int) {
 // OOM vector that streaming closed.
 //
 // The test is gated on testing.Short() because seeding 5,000 rows is a
-// ~1-2s operation — trivial under the normal CI matrix but visible in a
+// ~1-2s operation -- trivial under the normal CI matrix but visible in a
 // tight inner dev loop running `go test -short`.
 func TestServeList_StreamingThroughGzipMiddleware(t *testing.T) {
 	if testing.Short() {
@@ -402,7 +402,7 @@ func TestServeList_StreamingThroughGzipMiddleware(t *testing.T) {
 	client := testutil.SetupClient(t)
 	seedBulkNetworks(t, client, 5000)
 
-	// 64 MiB budget ≫ 5,000 × ~1.6 KiB ≈ 8 MiB — confirms the 200 path
+	// 64 MiB budget ≫ 5,000 × ~1.6 KiB ≈ 8 MiB -- confirms the 200 path
 	// exercises the streaming envelope rather than tripping the 413 gate.
 	mux := http.NewServeMux()
 	pdbcompat.NewHandler(client, 64*1024*1024).Register(mux)
@@ -445,7 +445,7 @@ func TestServeList_StreamingThroughGzipMiddleware(t *testing.T) {
 		t.Fatalf("Content-Encoding: got %q, want %q (gzip middleware regressed or filter excluded application/json)", ce, "gzip")
 	}
 
-	// Streaming invariants — both must hold. A present Content-Length
+	// Streaming invariants -- both must hold. A present Content-Length
 	// header proves the response was buffered whole before headers were
 	// flushed, which is exactly the OOM vector streaming closes.
 	if cl := resp.Header.Get("Content-Length"); cl != "" {
@@ -453,7 +453,7 @@ func TestServeList_StreamingThroughGzipMiddleware(t *testing.T) {
 	}
 	// net/http populates resp.TransferEncoding from the Transfer-Encoding
 	// response header (lower-level than Header.Get) and clears the
-	// header itself — inspect the slice instead.
+	// header itself -- inspect the slice instead.
 	chunked := slices.Contains(resp.TransferEncoding, "chunked")
 	if !chunked {
 		t.Errorf("Transfer-Encoding: got %v, want to contain \"chunked\" (flush cadence not preserved through gzip middleware)", resp.TransferEncoding)

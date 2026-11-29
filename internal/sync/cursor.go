@@ -55,7 +55,7 @@ type queryer interface {
 // TEXT → time.Time when the result column has a declared type of DATE /
 // DATETIME / TIMESTAMP (see modernc.org/sqlite/rows.go:171-176). Aggregate
 // expressions like MAX(...) drop the decltype, so the driver returns the
-// raw stored string ("2026-04-28 12:00:00 +0000 UTC" — Go time.String()
+// raw stored string ("2026-04-28 12:00:00 +0000 UTC" -- Go time.String()
 // format, since the DSN does not pin _time_format). The
 // ORDER-BY-LIMIT-1 form is index-backed (every entity has
 // `index.Fields("updated")`) so the plan is identical: a single index seek.
@@ -78,7 +78,7 @@ func GetMaxUpdated(ctx context.Context, db *sql.DB, table string) (time.Time, er
 // writeSyncWatermarks calls it in the sync transaction with the ids that
 // FK backfill landed in the cycle.
 func maxUpdatedExcluding(ctx context.Context, q queryer, table string, ids []int) (time.Time, error) {
-	// #nosec G201 — table comes from the closed-set entityTables map (caller
+	// #nosec G201 -- table comes from the closed-set entityTables map (caller
 	// passes entityTables[step.name]); SQL injection is not possible. Same
 	// justification as internal/sync/scratch.go's typed-table fmt.Sprintf.
 	query := fmt.Sprintf("SELECT updated FROM %q ORDER BY updated DESC LIMIT 1", table)

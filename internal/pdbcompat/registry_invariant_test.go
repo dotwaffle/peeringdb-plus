@@ -9,7 +9,7 @@ import "testing"
 // the 413 guardrail.
 //
 // The package's init() already panics at startup if this invariant is
-// violated (registry_funcs.go) — this test documents the contract so a
+// violated (registry_funcs.go) -- this test documents the contract so a
 // future contributor who adds a new entity understands the intent, and
 // so the test suite asserts the invariant holds today independent of
 // init() execution order.
@@ -17,7 +17,7 @@ func TestRegistryInvariant_AllListHaveCount(t *testing.T) {
 	t.Parallel()
 	for name, tc := range Registry {
 		if tc.List != nil && tc.Count == nil {
-			t.Errorf("Registry[%q] has List without CountFunc — list/count pairing invariant violated", name)
+			t.Errorf("Registry[%q] has List without CountFunc -- list/count pairing invariant violated", name)
 		}
 	}
 }

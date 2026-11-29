@@ -20,7 +20,7 @@ import (
 
 // TestGraphQLAPI_FlatListEagerLoadsEdges guards the CollectFields wiring
 // in the flat-list resolvers (2026-06-10 audit): without it, every
-// nested edge selection fell into ent's per-row lazy-load path — 1+N
+// nested edge selection fell into ent's per-row lazy-load path -- 1+N
 // queries (and N otelsql spans) for networksList(limit:N){organization}.
 // CollectFields batches the requested edges; this test locks the
 // behavioral half (edges resolve through the eager-load path).

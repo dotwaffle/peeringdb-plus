@@ -8,7 +8,7 @@ import (
 
 // ResponseTooLargeType is the RFC 9457 problem-type URI for pre-flight
 // budget-exceeded 413 responses. Package constant so the handler wiring
-// and the parity tests reference the same literal — drift between the
+// and the parity tests reference the same literal -- drift between the
 // wire value and the documented value is a silent compatibility break.
 const ResponseTooLargeType = "https://peeringdb-plus.fly.dev/errors/response-too-large"
 
@@ -38,14 +38,14 @@ type BudgetExceeded struct {
 // (a second computation could silently drift from the 413 pricing); ok
 // distinguishes fits (true) from over-budget (false).
 //
-// budgetBytes <= 0 disables the check entirely — same semantic as
+// budgetBytes <= 0 disables the check entirely -- same semantic as
 // PDBPLUS_SYNC_MEMORY_LIMIT=0. This is the documented local-dev escape
 // hatch and the reason the unbounded limit=0 is safe to expose
 // in prod (the budget is the DoS safety net).
 //
 // The math: perRow = TypicalRowBytes(entity, depth); estimated = count
 // × perRow; over budget iff estimated > budgetBytes. The estimate is
-// conservative by construction — TypicalRowBytes is the measured mean
+// conservative by construction -- TypicalRowBytes is the measured mean
 // doubled and rounded up, and count is a precise SELECT COUNT(*)
 // against the already-filtered query, so false-positive 413s are rare
 // and preferred over OOM.

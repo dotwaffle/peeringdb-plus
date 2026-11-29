@@ -1,4 +1,4 @@
-// Package main e2e_privacy_test.go — end-to-end privacy
+// Package main e2e_privacy_test.go -- end-to-end privacy
 // contract.
 //
 // This test exercises the full production middleware chain
@@ -6,7 +6,7 @@
 // (pdbcompat /api, entrest /rest/v1, ConnectRPC /peeringdb.v1.*,
 // gqlgen /graphql, web /ui) against an in-memory ent client seeded with a
 // single visible="Users" POC. The seeding goes through
-// privacy.DecisionContext(Allow) — mirroring the sync worker's sole
+// privacy.DecisionContext(Allow) -- mirroring the sync worker's sole
 // bypass (internal/sync/worker.go) so the test proves the row-level
 // privacy Policy and the field-redaction layer compose correctly
 // end-to-end.
@@ -25,7 +25,7 @@
 // the same httptest.Server instance per tier to amortize setup cost.
 //
 // All surfaces must return their native not-found idiom
-// (404 / CodeNotFound / GraphQL null) for hidden rows — NEVER 403 — so
+// (404 / CodeNotFound / GraphQL null) for hidden rows -- NEVER 403 -- so
 // the existence-leak attack (distinguishing "filtered" from "missing")
 // is closed.
 package main
@@ -121,7 +121,7 @@ func (e2eAlwaysReady) HasCompletedSync() bool { return true }
 // e2eFixture bundles the server and per-test metadata for both the
 // TierPublic and TierUsers runs. The httptest.Server wraps the full
 // production middleware chain (buildMiddlewareChain), which is the
-// assertion's centre of gravity — any mis-ordering or missing wiring
+// assertion's centre of gravity -- any mis-ordering or missing wiring
 // would make the TierUsers assertions fail (because the row is always
 // hidden without the tier stamp).
 type e2eFixture struct {
@@ -139,7 +139,7 @@ type e2eFixture struct {
 	gatedIxLanURL string
 
 	// rawIxLanHandler is the ConnectRPC IxLanService handler BEFORE any
-	// middleware — exposes the fail-closed path for the field-level
+	// middleware -- exposes the fail-closed path for the field-level
 	// bypass-middleware sub-test at integration level.
 	rawIxLanHandler http.Handler
 	rawIxLanPath    string
@@ -166,7 +166,7 @@ func buildE2EFixture(t *testing.T, tier privctx.Tier) *e2eFixture {
 
 	// Open a second handle to the same in-memory DB for the /ui/ stack,
 	// which reads sync_status via raw *sql.DB. The table is never
-	// created — /ui/ queries tolerate a missing sync_status gracefully
+	// created -- /ui/ queries tolerate a missing sync_status gracefully
 	// via h.getFreshness (returns zero time.Time). We only need the
 	// handle to exist so web.NewHandler can stash it.
 	rawDB, err := sql.Open("sqlite3", dsn)
@@ -267,11 +267,11 @@ func buildE2EFixture(t *testing.T, tier privctx.Tier) *e2eFixture {
 
 	// Wire every production surface onto a fresh mux. This mirrors the
 	// registration order in cmd/peeringdb-plus/main.go (main()) but
-	// omits /sync, /healthz, /readyz, /{$}, and the OTel setup — none
+	// omits /sync, /healthz, /readyz, /{$}, and the OTel setup -- none
 	// of those affect the privacy assertion.
 	mux := http.NewServeMux()
 
-	// GraphQL (/graphql). Accept POST only — the production handler
+	// GraphQL (/graphql). Accept POST only -- the production handler
 	// also serves a GET playground but this test only issues POST
 	// queries.
 	resolver := graph.NewResolver(client, rawDB)
@@ -285,7 +285,7 @@ func buildE2EFixture(t *testing.T, tier privctx.Tier) *e2eFixture {
 	mux.Handle("/rest/v1/", restHandler)
 
 	// pdbcompat (/api/). Registers /api/{rest...} internally.
-	// Budget=0 disables the pre-flight budget check — this test
+	// Budget=0 disables the pre-flight budget check -- this test
 	// targets privacy/tier behaviour, not memory guardrails.
 	compatHandler := pdbcompat.NewHandler(client, 0)
 	compatHandler.Register(mux)
@@ -295,7 +295,7 @@ func buildE2EFixture(t *testing.T, tier privctx.Tier) *e2eFixture {
 	webHandler.Register(mux)
 
 	// ConnectRPC (/peeringdb.v1.PocService/*). We only need the Poc
-	// service for the assertion — any other service on the prod mux
+	// service for the assertion -- any other service on the prod mux
 	// is privacy-irrelevant here and would pull in more setup.
 	otelInterceptor, err := otelconnect.NewServerInterceptor(connectOTelOpts()...)
 	if err != nil {
@@ -308,7 +308,7 @@ func buildE2EFixture(t *testing.T, tier privctx.Tier) *e2eFixture {
 	// Register IxLanService so the field-level E2E can
 	// exercise GetIxLan / ListIxLans. rawIxLanHandler + rawIxLanPath are
 	// exposed so the fail-closed-bypass-middleware sub-test can hit the
-	// handler WITHOUT going through the middleware chain — proving that
+	// handler WITHOUT going through the middleware chain -- proving that
 	// privfield.Redact fail-closes even on an un-stamped ctx.
 	ixLanServer := connect.NewServer(otelInterceptor)
 	peeringdbv1connect.RegisterIxLanServiceHandler(ixLanServer, &grpcserver.IxLanService{Client: client, StreamTimeout: 60 * time.Second})
@@ -480,7 +480,7 @@ func assertPocEdgeNotSortable(t *testing.T, fix *e2eFixture) {
 // all 5 surfaces.
 //
 // Each surface's sub-test asserts the surface-native not-found idiom
-// — NEVER 403. Distinguishing "filtered" from "missing"
+// -- NEVER 403. Distinguishing "filtered" from "missing"
 // would leak row existence.
 func TestE2E_AnonymousCannotSeeUsersPoc(t *testing.T) {
 	t.Parallel()
@@ -583,7 +583,7 @@ func TestE2E_AnonymousCannotSeeUsersPoc(t *testing.T) {
 	//
 	// The project's root Query does not expose a direct `poc(id:)` field
 	// (see graph/schema.graphqls). We query by the `pocs` connection with
-	// a where filter on id — this is the canonical way to fetch a POC
+	// a where filter on id -- this is the canonical way to fetch a POC
 	// by ID in gqlgen/entgql and still exercises the Poc privacy policy
 	// because the resulting query materialises as *ent.PocQuery.
 	// -------------------------------------------------------------------------
@@ -651,7 +651,7 @@ func TestE2E_AnonymousCannotSeeUsersPoc(t *testing.T) {
 	// -------------------------------------------------------------------------
 	// Surface 5: /ui/
 	//
-	// The /ui/ surface does NOT expose a direct /ui/poc/{id} route —
+	// The /ui/ surface does NOT expose a direct /ui/poc/{id} route --
 	// POCs surface only through the network contacts fragment. The
 	// fragment URL is /ui/fragment/net/{netID}/contacts. If the POC is
 	// hidden by the privacy policy, its name must be absent from the
@@ -743,7 +743,7 @@ func TestE2E_PublicTierUsersAdmitsRow(t *testing.T) {
 			}
 		}
 		if !found {
-			t.Fatalf("Users POC not present in /api/poc under TierUsers — tier-override regression")
+			t.Fatalf("Users POC not present in /api/poc under TierUsers -- tier-override regression")
 		}
 	})
 
@@ -781,7 +781,7 @@ func TestE2E_PublicTierUsersAdmitsRow(t *testing.T) {
 			}
 		}
 		if !found {
-			t.Fatalf("Users POC not present in /rest/v1/pocs under TierUsers — tier-override regression")
+			t.Fatalf("Users POC not present in /rest/v1/pocs under TierUsers -- tier-override regression")
 		}
 	})
 
@@ -790,7 +790,7 @@ func TestE2E_PublicTierUsersAdmitsRow(t *testing.T) {
 		cl := peeringdbv1connect.NewPocServiceClient(connect.NewClient(connecthttp.NewTransport(http.DefaultClient, fix.server.URL, connecthttp.WithReadMaxBytes(0))))
 		resp, err := cl.GetPoc(t.Context(), &pbv1.GetPocRequest{Id: int64(fix.pocID)})
 		if err != nil {
-			t.Fatalf("GetPoc(%d) under TierUsers: %v — tier-override regression", fix.pocID, err)
+			t.Fatalf("GetPoc(%d) under TierUsers: %v -- tier-override regression", fix.pocID, err)
 		}
 		if got := resp.GetPoc().GetId(); got != int64(fix.pocID) {
 			t.Fatalf("GetPoc(%d).Poc.Id = %d, want %d", fix.pocID, got, fix.pocID)
@@ -814,7 +814,7 @@ func TestE2E_PublicTierUsersAdmitsRow(t *testing.T) {
 			}
 		}
 		if !found {
-			t.Fatalf("Users POC not present in ListPocs under TierUsers — tier-override regression")
+			t.Fatalf("Users POC not present in ListPocs under TierUsers -- tier-override regression")
 		}
 	})
 
@@ -843,7 +843,7 @@ func TestE2E_PublicTierUsersAdmitsRow(t *testing.T) {
 			t.Fatalf("decode pocs data: %v\ndata=%s", err, r.Data)
 		}
 		if len(data.Pocs.Edges) != 1 {
-			t.Fatalf("pocs(where:{id:%d}) under TierUsers: want 1 edge, got %d — tier-override regression", fix.pocID, len(data.Pocs.Edges))
+			t.Fatalf("pocs(where:{id:%d}) under TierUsers: want 1 edge, got %d -- tier-override regression", fix.pocID, len(data.Pocs.Edges))
 		}
 	})
 
@@ -875,11 +875,11 @@ func TestE2E_PublicTierUsersAdmitsRow(t *testing.T) {
 			}
 		}
 		if !found {
-			t.Fatalf("Users POC not present in pocsList under TierUsers — tier-override regression")
+			t.Fatalf("Users POC not present in pocsList under TierUsers -- tier-override regression")
 		}
 	})
 
-	// Surface 5: /ui/ contacts fragment — the POC name must now appear.
+	// Surface 5: /ui/ contacts fragment -- the POC name must now appear.
 	t.Run("ui_contacts_fragment_present", func(t *testing.T) {
 		url := fmt.Sprintf("%s/ui/fragment/net/%d/contacts", fix.server.URL, fix.netID)
 		body, status := mustGet(t, url)
@@ -887,7 +887,7 @@ func TestE2E_PublicTierUsersAdmitsRow(t *testing.T) {
 			t.Fatalf("GET %s: status=%d; body=%s", url, status, body)
 		}
 		if !strings.Contains(string(body), fix.pocName) {
-			t.Fatalf("Users POC name %q missing from /ui/ contacts fragment under TierUsers — tier-override regression", fix.pocName)
+			t.Fatalf("Users POC name %q missing from /ui/ contacts fragment under TierUsers -- tier-override regression", fix.pocName)
 		}
 	})
 }

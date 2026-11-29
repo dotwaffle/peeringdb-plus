@@ -182,7 +182,7 @@ func getFieldMap(t reflect.Type) map[string]fieldAccessor {
 // semantics: keys come from json tags, and `omitempty` fields with empty
 // values are dropped. Returns ok=false when v is not a struct (nil
 // pointer, scalar, …) so callers can decide their own fallback. This is
-// the single struct→map converter for the package — depth.go's toMap and
+// the single struct→map converter for the package -- depth.go's toMap and
 // itemToMap below are thin adapters over it; it previously existed as two
 // near-duplicate walkers that disagreed on omitempty, which let a
 // privfield-redacted (zero) gated field keep its KEY under ?fields=

@@ -13,7 +13,7 @@ func TestIsPIIField(t *testing.T) {
 		field   string
 		wantPII bool
 	}{
-		// Contact fields — PII.
+		// Contact fields -- PII.
 		{name: "email is PII", field: "email", wantPII: true},
 		{name: "phone is PII", field: "phone", wantPII: true},
 		{name: "name is PII (POC name)", field: "name", wantPII: true},
@@ -24,14 +24,14 @@ func TestIsPIIField(t *testing.T) {
 		{name: "policy_email is PII", field: "policy_email", wantPII: true},
 		{name: "policy_phone is PII", field: "policy_phone", wantPII: true},
 
-		// Address fields — PII.
+		// Address fields -- PII.
 		{name: "address1 is PII", field: "address1", wantPII: true},
 		{name: "address2 is PII", field: "address2", wantPII: true},
 		{name: "city is PII", field: "city", wantPII: true},
 		{name: "state is PII", field: "state", wantPII: true},
 		{name: "zipcode is PII", field: "zipcode", wantPII: true},
 
-		// Geocoded from address — PII.
+		// Geocoded from address -- PII.
 		{name: "latitude is PII", field: "latitude", wantPII: true},
 		{name: "longitude is PII", field: "longitude", wantPII: true},
 

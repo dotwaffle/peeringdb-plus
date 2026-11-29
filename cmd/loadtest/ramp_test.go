@@ -54,7 +54,7 @@ func TestParseRampFlags_Overrides(t *testing.T) {
 	}
 }
 
-// TestParseSurfaces_RoundTrip exercises CSV parsing — empty input
+// TestParseSurfaces_RoundTrip exercises CSV parsing -- empty input
 // returns the default ordering, valid lists round-trip, unknown
 // names produce a sentinel error.
 func TestParseSurfaces_RoundTrip(t *testing.T) {
@@ -543,8 +543,8 @@ func TestRamp_BaselineWithoutSamples_Aborts(t *testing.T) {
 // TestRamp_NoInflection_ReportsAllSteps drives a ramp against a
 // healthy server that never degrades (no synthetic latency growth, no
 // errors, triggers raised out of reach) and asserts every measured
-// step appears in the markdown — the final one labelled
-// "max-concurrency" — rather than only the baseline row. Regression
+// step appears in the markdown -- the final one labelled
+// "max-concurrency", rather than only the baseline row. Regression
 // guard for the bug where the no-inflection path discarded all
 // intermediate step measurements.
 func TestRamp_NoInflection_ReportsAllSteps(t *testing.T) {
@@ -753,7 +753,7 @@ func TestDiscoverRampIDs_Org_NoAsns(t *testing.T) {
 }
 
 // TestDiscoverRampIDs_Empty_ReturnsError asserts an empty-data
-// response is fatal — ramp can't run without IDs.
+// response is fatal -- ramp can't run without IDs.
 func TestDiscoverRampIDs_Empty_ReturnsError(t *testing.T) {
 	t.Parallel()
 
@@ -819,7 +819,7 @@ func TestRejectUpstreamBase(t *testing.T) {
 }
 
 // TestRun_AllModesRefuseUpstreamBase asserts the upstream-host gate
-// fires for EVERY subcommand, not just ramp — soak/endpoints/sync
+// fires for EVERY subcommand, not just ramp -- soak/endpoints/sync
 // generate strictly more traffic than ramp's baseline step and were
 // previously unguarded.
 func TestRun_AllModesRefuseUpstreamBase(t *testing.T) {
@@ -1035,7 +1035,7 @@ func TestRamp_Verbose_OrgEntity_OmitsAsns(t *testing.T) {
 	if !strings.Contains(out, fmt.Sprintf("[ramp] %s entity=org ids=[", SurfacePdbCompat)) {
 		t.Errorf("output missing org prefetch line\n%s", out)
 	}
-	// org entity has no asns — the prefetch line MUST NOT include asns=.
+	// org entity has no asns -- the prefetch line MUST NOT include asns=.
 	for line := range strings.SplitSeq(out, "\n") {
 		if !strings.HasPrefix(line, "[ramp] "+string(SurfacePdbCompat)+" entity=org") {
 			continue
@@ -1216,7 +1216,7 @@ func TestSummariseStep_CountsClientTimeout(t *testing.T) {
 }
 
 // TestSummariseStep_NoCanceled_PreservesPriorBehavior is a regression
-// guard for the existing happy path — pure non-cancelled samples must
+// guard for the existing happy path -- pure non-cancelled samples must
 // produce stats identical to the pre-change behaviour.
 func TestSummariseStep_NoCanceled_PreservesPriorBehavior(t *testing.T) {
 	t.Parallel()

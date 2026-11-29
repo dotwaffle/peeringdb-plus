@@ -217,7 +217,7 @@ func TestFullSyncWithFixtures(t *testing.T) {
 // tombstones on re-sync.
 //
 // Previously this test (TestSyncDeletesStaleRecords)
-// asserted the inference-by-absence path — drop org 2 from the
+// asserted the inference-by-absence path -- drop org 2 from the
 // response → local row marked deleted via the markStaleDeleted family.
 // That inference was structurally wrong against PeeringDB's
 // serializer-side filtering and was removed. Now, the test
@@ -407,7 +407,7 @@ func TestSyncTombstonesExplicitDeletedRecords(t *testing.T) {
 // status='deleted' rows from upstream's ?since= payloads land as
 // tombstones in the local DB. Previously
 // this test (TestSync_SoftDeleteMarksRows) asserted the
-// inference-by-absence path — drop org 1 from the response → local
+// inference-by-absence path -- drop org 1 from the response → local
 // row marked deleted via markStaleDeletedOrganizations. That
 // inference was removed; the test now seeds the explicit payload
 // and asserts the upsert path delivers the same outcome.
@@ -419,7 +419,7 @@ func TestSyncTombstonesExplicitDeletedRecords(t *testing.T) {
 //  3. Row count stays 3; org 1 transitions to 'deleted' with a fresh
 //     updated timestamp (per the upstream payload).
 //  4. Org 3 (pre-existing status='deleted' in the fixture) remains
-//     marked deleted — re-upsert is idempotent.
+//     marked deleted -- re-upsert is idempotent.
 func TestSync_TombstonePersistedFromExplicitPayload(t *testing.T) {
 	t.Parallel()
 	fs := newFixtureServer(t)
@@ -573,7 +573,7 @@ func TestSyncFKIntegrity_AfterTombstoneCycle(t *testing.T) {
 
 	// Cycle 2: org 2 arrives as an explicit tombstone (mirrors ?since=
 	// shape). Org 1 remains live; dependents of org 2 are absent from
-	// the response (no inference fires for them — they stay
+	// the response (no inference fires for them -- they stay
 	// as-is with their cycle-1 status='ok' values).
 	//
 	// Bump org 2's `updated` past the cycle-1

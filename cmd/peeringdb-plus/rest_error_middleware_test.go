@@ -25,7 +25,7 @@ type problemBody struct {
 
 // TestRESTErrorMiddleware_EntrestIntegration drives a real entrest server
 // through the middleware and asserts the out-of-bounds per_page message
-// reaches the client as problem Detail — the regression that motivated the
+// reaches the client as problem Detail -- the regression that motivated the
 // buffered-body rework (previously Detail was always empty).
 func TestRESTErrorMiddleware_EntrestIntegration(t *testing.T) {
 	t.Parallel()

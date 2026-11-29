@@ -21,11 +21,11 @@ const (
 	//
 	// Earlier revisions of this code defaulted to 250, treating that as
 	// a defensive page-size cap. The cap turned out to be a real parity
-	// bug — verified 2026-04-28 against upstream live data
+	// bug -- verified 2026-04-28 against upstream live data
 	// (parity-results.txt: bare /api/org returned 33,556 rows upstream
 	// vs 250 on the mirror). The response-memory budget
 	// (PDBPLUS_RESPONSE_MEMORY_LIMIT, default 128 MiB) is the real DoS
-	// safeguard — it gates the precount × TypicalRowBytes before
+	// safeguard -- it gates the precount × TypicalRowBytes before
 	// materialising any result set, returning 413 when the would-be
 	// payload exceeds the budget. The 250 default added nothing on top
 	// of that, only divergence.

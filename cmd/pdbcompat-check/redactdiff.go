@@ -47,7 +47,7 @@ func runRedact(cfg runConfig, logger *slog.Logger) error {
 	// Reject degenerate paths where -out has no meaningful parent directory.
 	// filepath.Dir("auth") returns ".", and filepath.Dir("/auth") returns "/".
 	// Both cases would write the anon sibling into the CWD or the filesystem
-	// root — almost certainly an operator mistake.
+	// root -- almost certainly an operator mistake.
 	if outParent == "." || outParent == string(filepath.Separator) {
 		return fmt.Errorf("redact: -out %q must have a parent directory holding the anon/ sibling (e.g. testdata/visibility-baseline/beta/auth)", cfg.outDir)
 	}

@@ -105,7 +105,7 @@ func (p plainWriter) WriteHeader(int)             {}
 // TestRESTWriters_FlushContract verifies the http.Flusher contract on the
 // two REST response-writer wrappers (audit M5/M7): the pass-through
 // restErrorWriter delegates Flush to the underlying writer, while the
-// buffering restFieldRedactWriter must NOT delegate — flushing mid-response
+// buffering restFieldRedactWriter must NOT delegate -- flushing mid-response
 // would commit headers before its deferred body rewrite.
 func TestRESTWriters_FlushContract(t *testing.T) {
 	t.Parallel()

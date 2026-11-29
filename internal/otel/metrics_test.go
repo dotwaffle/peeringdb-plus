@@ -334,7 +334,7 @@ func TestInitMemoryGauges_ZeroSuppressed(t *testing.T) {
 	for _, name := range []string{"pdbplus.sync.peak_heap", "pdbplus.sync.peak_rss"} {
 		found := findMetric(rm, name)
 		if found == nil {
-			continue // SDK omitted the metric entirely — correct (no observation).
+			continue // SDK omitted the metric entirely -- correct (no observation).
 		}
 		if gauge, ok := found.Data.(metricdata.Gauge[int64]); ok && len(gauge.DataPoints) > 0 {
 			t.Errorf("%s emitted %d data point(s) for a zero value; want suppressed", name, len(gauge.DataPoints))

@@ -25,7 +25,7 @@ func writePage(t *testing.T, root, mode, typeName string, page int, payload stri
 }
 
 func itoa(n int) string {
-	// Keep dependencies minimal in testdata helpers — stdlib strconv is fine
+	// Keep dependencies minimal in testdata helpers -- stdlib strconv is fine
 	// but json.MarshalIndent-style formatting is not needed here.
 	switch n {
 	case 1:
@@ -143,7 +143,7 @@ func TestRedactDirMultipleTypesAndPages(t *testing.T) {
 }
 
 // TestRedactDirMissingAnonPairFails: an auth page without a matching anon
-// page must halt with an error — skipping would over-disclose.
+// page must halt with an error -- skipping would over-disclose.
 func TestRedactDirMissingAnonPairFails(t *testing.T) {
 	t.Parallel()
 	tmp := t.TempDir()

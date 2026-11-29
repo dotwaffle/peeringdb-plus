@@ -47,7 +47,7 @@ var pocListFilters = []filterFn[pb.ListPocsRequest]{
 		fieldEQString(poc.FieldURL)),
 }
 
-// pocStreamFilters mirrors pocListFilters but omits the id entry — Stream
+// pocStreamFilters mirrors pocListFilters but omits the id entry -- Stream
 // uses SinceID handled by generic.StreamEntities.
 var pocStreamFilters = []filterFn[pb.StreamPocsRequest]{
 	validatingFilter("net_id",

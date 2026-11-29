@@ -44,7 +44,7 @@ import (
 	"github.com/dotwaffle/peeringdb-plus/internal/pdbtypes"
 )
 
-// Annotation name constants — must match internal/pdbcompat/annotations.go.
+// Annotation name constants -- must match internal/pdbcompat/annotations.go.
 // Redeclared here as local strings to avoid importing internal/pdbcompat
 // from a cmd/ tool that runs during `go generate` (keeps the codegen tool
 // independent of the runtime package layering).
@@ -59,9 +59,9 @@ const (
 
 // AllowlistData is the template input assembled by main() before render.
 type AllowlistData struct {
-	Entries        []NodeEntry    // sorted by PDBType (Path A — per-entity prepare_query allowlist)
+	Entries        []NodeEntry    // sorted by PDBType (Path A -- per-entity prepare_query allowlist)
 	FilterExcludes []ExcludeGroup // sorted by entity, edges sorted within (upstream FILTER_EXCLUDE parity)
-	EdgeEntries    []EdgeMapEntry // sorted by PDBType (Path B — codegen-emitted edge map)
+	EdgeEntries    []EdgeMapEntry // sorted by PDBType (Path B -- codegen-emitted edge map)
 }
 
 // NodeEntry carries one PeeringDB type's Path A allowlist.
@@ -168,7 +168,7 @@ func main() {
 	// calls in the sibling-files refactor so cmd/pdb-schema-generate
 	// can freely regenerate ent/schema/{type}.go without stripping hand-edits.
 	//
-	// Keys in the map are PeeringDB type strings ("net", "fac", etc.) — the
+	// Keys in the map are PeeringDB type strings ("net", "fac", etc.) -- the
 	// same namespace this tool emits into allowlist_gen.go.
 	for pdbType, annot := range schema.PrepareQueryAllows {
 		entry := buildAllowlistEntry(pdbType, annot.Fields)
@@ -177,7 +177,7 @@ func main() {
 		}
 	}
 
-	// Path B + FilterExcludes still walk the ent gen.Graph — they describe
+	// Path B + FilterExcludes still walk the ent gen.Graph -- they describe
 	// edge relationships that are authoritatively modelled in ent schema,
 	// not hand-authored annotations.
 	var excludeEntries []ExcludeEntry
@@ -251,7 +251,7 @@ func buildAllowlistEntry(pdbType string, fields []string) *NodeEntry {
 		case 0, 1:
 			log.Printf("pdb-compat-allowlist: %s skipping malformed field %q (needs at least one __)", pdbType, f)
 		default:
-			// 4+ segments — violates the 2-hop cap. Drop with warn.
+			// 4+ segments -- violates the 2-hop cap. Drop with warn.
 			log.Printf("pdb-compat-allowlist: %s dropping >2-hop field %q (2-hop cap)", pdbType, f)
 		}
 	}
@@ -286,13 +286,13 @@ func extractExcludes(node *gen.Type) []ExcludeEntry {
 
 // extractEdges walks a node's edges and produces the Path B EdgeMapEntry
 // for internal/pdbcompat.Edges. This is the
-// codegen-time source of truth for the runtime lookup — no
+// codegen-time source of truth for the runtime lookup -- no
 // client.Schema.Tables walk exists at request time.
 //
 // SQL-join metadata (ParentFKColumn, TargetTable, TargetIDColumn) is
 // sourced from gen.Edge.Rel.Column() and gen.Type.Table() /
 // gen.Type.ID.StorageKey(). Edges whose Rel.Columns slice is empty are
-// logged and skipped rather than emitted with a blank column — the
+// logged and skipped rather than emitted with a blank column -- the
 // subquery construction must not receive empty column names.
 //
 // Edges whose target type has no pdbTypeFor mapping (e.g. if a future
@@ -311,12 +311,12 @@ func extractEdges(node *gen.Type) *EdgeMapEntry {
 		_, excluded := e.Annotations[filterExcludeName]
 		parentFK := resolveParentFKColumn(e)
 		if parentFK == "" {
-			log.Printf("pdb-compat-allowlist: %s.%s — unable to resolve FK column (no Rel.Columns); skipping edge", node.Name, e.Name)
+			log.Printf("pdb-compat-allowlist: %s.%s -- unable to resolve FK column (no Rel.Columns); skipping edge", node.Name, e.Name)
 			continue
 		}
 		targetTable := e.Type.Table()
 		if targetTable == "" {
-			log.Printf("pdb-compat-allowlist: %s.%s — target type %q has empty Table(); skipping edge", node.Name, e.Name, e.Type.Name)
+			log.Printf("pdb-compat-allowlist: %s.%s -- target type %q has empty Table(); skipping edge", node.Name, e.Name, e.Type.Name)
 			continue
 		}
 		targetID := "id"
@@ -458,7 +458,7 @@ func columnEdgeRow(src *gen.Type, byName map[string]*gen.Type, ce schema.ColumnE
 }
 
 // resolveParentFKColumn returns the FK column name for a gen.Edge. For
-// O2O, O2M, and M2O edges, gen.Relation.Columns has a single entry —
+// O2O, O2M, and M2O edges, gen.Relation.Columns has a single entry --
 // we return Columns[0]. For M2M edges the slice has two entries (join
 // table owner_id, reference_id); we take the first since our schema has
 // no M2M edges today (and emit empty so the caller skips with a log).
@@ -488,20 +488,20 @@ func pdbTypeFor(goName string) string {
 	if v, ok := pdbtypes.FromGoName(goName); ok {
 		return v
 	}
-	log.Printf("pdb-compat-allowlist: no PeeringDB type mapping for %q — skipping", goName)
+	log.Printf("pdb-compat-allowlist: no PeeringDB type mapping for %q -- skipping", goName)
 	return ""
 }
 
-// goNameFor is the reverse of pdbTypeFor — maps a PeeringDB type string
+// goNameFor is the reverse of pdbTypeFor -- maps a PeeringDB type string
 // ("net") back to its ent Go type name ("Network"). Used when building
 // NodeEntry records from schema.PrepareQueryAllows (whose keys are PDB
-// type strings). Unknown inputs return "" and are logged — the caller
+// type strings). Unknown inputs return "" and are logged -- the caller
 // skips the entry.
 func goNameFor(pdbType string) string {
 	if v, ok := pdbtypes.GoNameOf(pdbType); ok {
 		return v
 	}
-	log.Printf("pdb-compat-allowlist: no Go type mapping for PDB type %q — skipping", pdbType)
+	log.Printf("pdb-compat-allowlist: no Go type mapping for PDB type %q -- skipping", pdbType)
 	return ""
 }
 
@@ -522,7 +522,7 @@ const outputTemplate = `// Code generated by cmd/pdb-compat-allowlist; DO NOT ED
 package pdbcompat
 
 // Allowlists maps a PeeringDB type name (e.g. "net") to its Path A
-// allowlist — the set of <fk>__<field> and <fk>__<fk>__<field> keys
+// allowlist -- the set of <fk>__<field> and <fk>__<fk>__<field> keys
 // that mirror upstream serializers.py get_relation_filters(...) lists.
 var Allowlists = map[string]AllowlistEntry{
 {{- range .Entries }}
@@ -573,7 +573,7 @@ var FilterExcludes = map[string]map[string]bool{
 // traversal.
 //
 // The map is emitted at
-// ` + "`go generate`" + ` time from gen.Graph — no runtime client.Schema walk,
+// ` + "`go generate`" + ` time from gen.Graph -- no runtime client.Schema walk,
 // no sync.Once, no init-order coupling. Freshness is enforced by the
 // existing go-generate drift-check CI gate (same precedent as the
 // v1.15 schema hygiene drops).

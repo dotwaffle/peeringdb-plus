@@ -333,7 +333,7 @@ func TestCaching_ETagAtomicSwap(t *testing.T) {
 
 // TestCaching_ETagStableBetweenSyncs proves that 100 consecutive GETs between
 // SetVersion calls return byte-identical ETag headers. This is the cheap proxy
-// for "no per-request recomputation" — if computeETag were still being called
+// for "no per-request recomputation" -- if computeETag were still being called
 // on every GET, the ETag value would still be identical (same version input),
 // but the runtime cost wouldn't. The byte-identity assertion is necessary but
 // not sufficient; the stronger regression lock is the acceptance criterion
@@ -408,7 +408,7 @@ func TestCaching_IfNoneMatch304(t *testing.T) {
 		t.Errorf("body length = %d, want 0 on 304", rec2.Body.Len())
 	}
 	if innerCalled.Load() {
-		t.Error("inner handler called on 304 — must short-circuit before next.ServeHTTP")
+		t.Error("inner handler called on 304 -- must short-circuit before next.ServeHTTP")
 	}
 	if got := rec2.Header().Get("ETag"); got != etag {
 		t.Errorf("304 ETag = %q, want %q (must still emit header)", got, etag)
@@ -460,7 +460,7 @@ func TestCaching_Clear(t *testing.T) {
 // the middleware while a 9th goroutine alternates between two SetVersion
 // values in a tight loop. Under -race this catches any future drift that
 // removes the atomic.Pointer wrapper. Every observed ETag MUST be one of the
-// two known values — never a torn read, never empty.
+// two known values -- never a torn read, never empty.
 //
 // The test ends by read count, not by a wall-clock window: each reader
 // starts after the writer's first store and makes at least minReads reads
@@ -630,7 +630,7 @@ func TestCaching_SkipPath(t *testing.T) {
 	}
 
 	// 3. A non-skipped path on the same middleware still receives the normal
-	//    ETag + Cache-Control treatment — the skip list is path-specific, not
+	//    ETag + Cache-Control treatment -- the skip list is path-specific, not
 	//    a global kill switch.
 	called.Store(false)
 	rec3 := httptest.NewRecorder()

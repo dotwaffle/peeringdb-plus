@@ -23,7 +23,7 @@ import (
 // the project history
 // § Direct metric-record verification) proves that this WithContext
 // hop hides r.Pattern from otelhttp's local r AFTER mux dispatch
-// returns — but the *Labeler pointer is preserved in the propagated
+// returns -- but the *Labeler pointer is preserved in the propagated
 // ctx, so routeTagMiddleware's tail mutation IS visible to the
 // labeler.Get() call inside otelhttp's MetricAttributes literal.
 //
@@ -59,7 +59,7 @@ func privacyTierLikeMW(next http.Handler) http.Handler {
 // Regression guard: if the http.route label stops
 // populating for any of the 4 route families, this test fails. The
 // failure mode is the production-only-/healthz observation that
-// triggered the original investigation — locking it via E2E means a
+// triggered the original investigation -- locking it via E2E means a
 // future middleware-chain reshuffle or otelhttp upgrade that breaks
 // the labeler-add path is caught at CI time rather than in production
 // dashboard regression.
@@ -183,7 +183,7 @@ func TestRouteTag_E2E_HealthzStillWorks(t *testing.T) {
 //
 // Without this guard, a future change to routeTagMiddleware that
 // inadvertently set http.route="" on unmatched routes would balloon
-// Prometheus cardinality for 404 traffic — directly contradicting
+// Prometheus cardinality for 404 traffic -- directly contradicting
 // the existing main.go:917-919 doc-comment invariant.
 func TestRouteTag_E2E_UnmatchedOmitsLabel(t *testing.T) {
 	t.Parallel()

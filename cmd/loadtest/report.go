@@ -11,7 +11,7 @@ import (
 )
 
 // Report is the in-memory accumulator for Result values. It is safe
-// for concurrent Append calls — soak mode appends from N workers in
+// for concurrent Append calls -- soak mode appends from N workers in
 // parallel.
 type Report struct {
 	mu    sync.Mutex

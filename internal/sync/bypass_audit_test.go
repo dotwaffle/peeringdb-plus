@@ -1,4 +1,4 @@
-// Package sync — single-call-site audit test.
+// Package sync -- single-call-site audit test.
 //
 // The ent privacy bypass
 // `privacy.DecisionContext(ctx, privacy.Allow)` must appear in exactly
@@ -13,7 +13,7 @@
 // internal/sync/worker_test.go).
 //
 // The `internal/testutil/` subtree is also exempt: it is test-only
-// infrastructure (no non-test Go file imports it — enforced by the
+// infrastructure (no non-test Go file imports it -- enforced by the
 // `TestTestutilIsTestOnly` guard below) that mirrors the runtime
 // sync-writer's bypass when seeding visible="Users" rows so downstream
 // surface tests can exercise the policy's filter behaviour.
@@ -35,7 +35,7 @@ import (
 //
 // Design notes:
 //   - `(?s)` enables dotall so the non-greedy body `.*?` can cross newlines
-//     — handles gofmt-split multi-line calls as well as the canonical
+//     -- handles gofmt-split multi-line calls as well as the canonical
 //     single-line form.
 //   - The body regex uses `[^;]*?` to forbid statement boundaries so we
 //     can't span two unrelated calls; nested parens (e.g.
@@ -46,7 +46,7 @@ import (
 //     that mentions the pattern is not counted as a call site.
 var bypassCallRE = regexp.MustCompile(`(?s)privacy\.DecisionContext\([^;]*?privacy\.Allow\b`)
 
-// bypassRefRE matches ANY reference to `privacy.Allow` — not just inside
+// bypassRefRE matches ANY reference to `privacy.Allow` -- not just inside
 // a DecisionContext(...) call. This catches aliasing evasions like:
 //
 //	allow := privacy.Allow
@@ -63,17 +63,17 @@ var bypassRefRE = regexp.MustCompile(`privacy\.Allow\b`)
 // TestSyncBypass_SingleCallSite enforces exactly one production
 // call site for the privacy bypass, located in internal/sync/worker.go.
 //
-// Scans `internal/`, `cmd/`, `ent/schema/`, and `graph/` — the four
+// Scans `internal/`, `cmd/`, `ent/schema/`, and `graph/` -- the four
 // directories that hold hand-written Go code. Skips `*_test.go` (seeds
 // use the bypass legitimately), skips generated code under `ent/`
 // (except the hand-maintained `ent/schema/`), and skips `graph/generated.go`
-// (gqlgen output — unlikely to contain privacy.Allow, but guarded).
+// (gqlgen output -- unlikely to contain privacy.Allow, but guarded).
 //
 // Two regexes run against the stripped source:
 //
-//   - `bypassCallRE` — the canonical `privacy.DecisionContext(..., privacy.Allow)`
+//   - `bypassCallRE` -- the canonical `privacy.DecisionContext(..., privacy.Allow)`
 //     shape. Exactly ONE hit expected in `internal/sync/worker.go`.
-//   - `bypassRefRE` — ANY `privacy.Allow` reference (including aliasing
+//   - `bypassRefRE` -- ANY `privacy.Allow` reference (including aliasing
 //     evasions like `allow := privacy.Allow`). Exactly ONE hit expected
 //     in `internal/sync/worker.go`. This closes the evasion channel
 //     where a maintainer hoists `privacy.Allow` to a local/package
@@ -120,7 +120,7 @@ func TestSyncBypass_SingleCallSite(t *testing.T) {
 				!strings.Contains(path, string(os.PathSeparator)+"ent"+string(os.PathSeparator)+"schema"+string(os.PathSeparator)) {
 				return nil
 			}
-			// Skip gqlgen-generated graph/generated.go — not hand-written.
+			// Skip gqlgen-generated graph/generated.go -- not hand-written.
 			if strings.HasSuffix(path, string(os.PathSeparator)+"graph"+string(os.PathSeparator)+"generated.go") {
 				return nil
 			}
@@ -318,7 +318,7 @@ func findRepoRoot() (string, error) {
 // Honours string and rune literals: a `//` inside a quoted string is
 // NOT treated as a comment. Escape sequences inside strings are handled.
 //
-// This is a conservative scanner good enough for the audit invariant —
+// This is a conservative scanner good enough for the audit invariant --
 // it does not need to parse full Go syntax, just avoid false positives
 // where the pattern appears in documentation.
 func stripGoComments(src string) string {

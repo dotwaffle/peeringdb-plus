@@ -48,7 +48,7 @@ func TestLiveConformance(t *testing.T) {
 			// NOT parallel: sequential to respect rate limits.
 			ctx := t.Context()
 
-			// Fetch from beta.peeringdb.com anonymously — no Authorization header.
+			// Fetch from beta.peeringdb.com anonymously -- no Authorization header.
 			url := fmt.Sprintf("https://beta.peeringdb.com/api/%s?limit=1", typeName)
 			req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 			if err != nil {

@@ -65,7 +65,7 @@ var rpcMethodNames = map[string]string{
 
 // rpcListMethods maps each entity short name to its full ConnectRPC
 // List method name. Naive `+s` pluralisation produces invalid names
-// for several types (Campuses, Facilities, IxPrefixes, etc.) — this
+// for several types (Campuses, Facilities, IxPrefixes, etc.) -- this
 // map is the source of truth, mirroring proto/peeringdb/v1/services.proto.
 var rpcListMethods = map[string]string{
 	peeringdb.TypeOrg:        "ListOrganizations",
@@ -96,7 +96,7 @@ var foldedEntities = map[string]bool{
 	peeringdb.TypeCampus:  true,
 }
 
-// allEntityTypes lists all 13 type constants in a stable order — same
+// allEntityTypes lists all 13 type constants in a stable order -- same
 // as syncOrder for parity, although registry order has no semantic
 // importance.
 var allEntityTypes = []string{
@@ -127,7 +127,7 @@ func jsonHeader() http.Header {
 // It is also the source pool for soak mode random selection.
 //
 // `ids` supplies a per-type id to use for get-by-id / Get<Type> shapes
-// — a real id discovered at startup via `discoverIDs`. When nil or
+// -- a real id discovered at startup via `discoverIDs`. When nil or
 // missing for a given type, defaults to 1 (sufficient for tests +
 // local dev with seed data; production runs should always pass a
 // discovered map because lower IDs are sparse on the live mirror).
@@ -161,7 +161,7 @@ func registryAll(ids map[string]int) []Endpoint {
 		eps = append(eps, connectRPCEndpoints(t, id)...)
 	}
 
-	// Surface-wide Web UI endpoints — content-negotiation requires a
+	// Surface-wide Web UI endpoints -- content-negotiation requires a
 	// browser-flavoured UA so we get HTML rather than ANSI text. Hit
 	// applies the UA based on Surface; no per-endpoint header needed.
 	eps = append(eps,
@@ -203,7 +203,7 @@ func pdbCompatEndpoints(t string, sinceUnix int64, id int) []Endpoint {
 		Path:       pdbCompatFilterPath(t, sinceUnix),
 	})
 
-	// Folded routing — exercise the `_fold` column path on
+	// Folded routing -- exercise the `_fold` column path on
 	// the 6 entities that have shadow columns.
 	if foldedEntities[t] {
 		out = append(out, Endpoint{
@@ -215,7 +215,7 @@ func pdbCompatEndpoints(t string, sinceUnix int64, id int) []Endpoint {
 		})
 	}
 
-	// Cross-entity traversal smoke — net only.
+	// Cross-entity traversal smoke -- net only.
 	if t == peeringdb.TypeNet {
 		out = append(out, Endpoint{
 			Surface:    SurfacePdbCompat,
@@ -231,11 +231,11 @@ func pdbCompatEndpoints(t string, sinceUnix int64, id int) []Endpoint {
 
 // pdbCompatFilterPath returns a per-type filter shape that exercises
 // a meaningful predicate path on the server side. Selection rationale:
-//   - net:                 ?asn=15169 — the most common real-world filter.
-//   - org/carrier:         ?name__contains=… — folded shadow column path.
-//   - fac/ix/campus:       ?city__contains=london — folded shadow column path.
-//   - ixlan/ixpfx:         ?limit=10&depth=1 — depth-coverage shape.
-//   - else (poc/netfac/…): ?since=<unix-1h> — exercises status × since matrix.
+//   - net:                 ?asn=15169 -- the most common real-world filter.
+//   - org/carrier:         ?name__contains=… -- folded shadow column path.
+//   - fac/ix/campus:       ?city__contains=london -- folded shadow column path.
+//   - ixlan/ixpfx:         ?limit=10&depth=1 -- depth-coverage shape.
+//   - else (poc/netfac/…): ?since=<unix-1h> -- exercises status × since matrix.
 func pdbCompatFilterPath(t string, sinceUnix int64) string {
 	switch t {
 	case peeringdb.TypeNet:
@@ -278,7 +278,7 @@ func entrestEndpoints(t string, id int) []Endpoint {
 // graphqlEndpoints generates the GraphQL list shape per entity type.
 // gqlgen / entgql conventions pluralise root list fields; the plural
 // segment from restPlurals doubles as the GraphQL field name with one
-// caveat — entgql lowerCamelCases hyphens; "internet-exchanges"
+// caveat -- entgql lowerCamelCases hyphens; "internet-exchanges"
 // becomes "internetExchanges", "ix-lans" → "ixLans", etc. Compute
 // directly here.
 func graphqlEndpoints(t string) []Endpoint {

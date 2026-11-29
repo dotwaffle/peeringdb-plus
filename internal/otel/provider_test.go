@@ -338,7 +338,7 @@ func TestBuildMetricResource_IncludesCloudRegion(t *testing.T) {
 // TestBuildResource_SchemaURLNonEmpty locks the semconv-version alignment
 // fix. resource.Merge of resource.Default() and resource.NewWithAttributes
 // blanks the merged SchemaURL whenever the two carry DIFFERENT non-empty
-// schema URLs (resource.ErrSchemaURLConflict) — which then exports every
+// schema URLs (resource.ErrSchemaURLConflict), which then exports every
 // signal with schema_url="" and breaks backend semconv processing. The
 // provider.go semconv import is pinned to the same version the installed
 // SDK builds resource.Default() from; this test fails the moment a future
@@ -449,7 +449,7 @@ func TestSetup_InvertedSamplerDefault(t *testing.T) {
 				t.Errorf("DefaultRatio = %v, want 0.01 (inverted deny-by-default policy)", out.DefaultRatio)
 			}
 
-			// Scanner-bait deny-prefixes — fixed at 0.001 regardless of in.SampleRate.
+			// Scanner-bait deny-prefixes -- fixed at 0.001 regardless of in.SampleRate.
 			for _, prefix := range []string{"/.", "/wp-"} {
 				got, ok := out.Routes[prefix]
 				if !ok {
@@ -461,7 +461,7 @@ func TestSetup_InvertedSamplerDefault(t *testing.T) {
 				}
 			}
 
-			// Known app surfaces — operator-controlled via in.SampleRate.
+			// Known app surfaces -- operator-controlled via in.SampleRate.
 			for _, prefix := range []string{"/api/", "/rest/v1/", "/peeringdb.v1.", "/graphql"} {
 				got, ok := out.Routes[prefix]
 				if !ok {
@@ -473,7 +473,7 @@ func TestSetup_InvertedSamplerDefault(t *testing.T) {
 				}
 			}
 
-			// Health-probe / static / UI ratios — unchanged by this plan.
+			// Health-probe / static / UI ratios -- unchanged by this plan.
 			wantUnchanged := map[string]float64{
 				"/healthz":                0.01,
 				"/readyz":                 0.01,

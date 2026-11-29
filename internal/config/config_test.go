@@ -442,7 +442,7 @@ func TestLoad_SyncInterval(t *testing.T) {
 // Authenticated callers enjoy a much higher PeeringDB rate-limit budget, so
 // the default sync cadence tightens to 15m.
 //
-// Subtests must NOT call t.Parallel() — t.Setenv and process-global env vars
+// Subtests must NOT call t.Parallel() -- t.Setenv and process-global env vars
 // are shared across parallel subtests.
 func TestLoad_SyncInterval_AuthConditional(t *testing.T) {
 	tests := []struct {
@@ -510,7 +510,7 @@ func TestLoad_IncludeDeleted_Removed(t *testing.T) {
 }
 
 // TestLoad_FKBackfillMaxRequestsPerCycle locks the default at 20 (audit
-// M3 — a stale doc comment had claimed 200) and covers the disable /
+// M3 -- a stale doc comment had claimed 200) and covers the disable /
 // reject edges.
 func TestLoad_FKBackfillMaxRequestsPerCycle(t *testing.T) {
 	tests := []struct {
@@ -742,10 +742,10 @@ func TestLoad_OTelEndpointRemoved(t *testing.T) {
 // "localhost". Each rejection class produces a distinct error message.
 //
 // Rows marked wantErrContains distinguish the four error classes:
-//   - "missing scheme"  — no scheme at all
-//   - "empty host"      — scheme present, host empty
-//   - "unsupported scheme" — not http or https
-//   - "non-local host"  — http:// against public host
+//   - "missing scheme"  -- no scheme at all
+//   - "empty host"      -- scheme present, host empty
+//   - "unsupported scheme" -- not http or https
+//   - "non-local host"  -- http:// against public host
 func TestConfig_PeeringDBURLValidation(t *testing.T) {
 	tests := []struct {
 		name            string
@@ -753,19 +753,19 @@ func TestConfig_PeeringDBURLValidation(t *testing.T) {
 		wantErr         bool
 		wantErrContains string // substring asserted when wantErr is true
 	}{
-		// Accept — https:// always
+		// Accept -- https:// always
 		{name: "https api.peeringdb.com", envVal: "https://api.peeringdb.com", wantErr: false},
 		{name: "https localhost", envVal: "https://localhost:8443", wantErr: false},
 		{name: "https public IP", envVal: "https://203.0.113.1", wantErr: false},
 
-		// Accept — http:// loopback / localhost
+		// Accept -- http:// loopback / localhost
 		{name: "http localhost", envVal: "http://localhost:8000", wantErr: false},
 		{name: "http 127.0.0.1", envVal: "http://127.0.0.1", wantErr: false},
 		{name: "http 127.0.0.1 with port", envVal: "http://127.0.0.1:9000", wantErr: false},
 		{name: "http IPv6 loopback", envVal: "http://[::1]", wantErr: false},
 		{name: "http IPv6 loopback with port", envVal: "http://[::1]:8080", wantErr: false},
 
-		// Accept — http:// RFC 1918 private ranges
+		// Accept -- http:// RFC 1918 private ranges
 		{name: "http 10.0.0.0/8 low", envVal: "http://10.0.0.1", wantErr: false},
 		{name: "http 10.0.0.0/8 high", envVal: "http://10.255.255.254", wantErr: false},
 		{name: "http 172.16.0.0/12 low", envVal: "http://172.16.0.1", wantErr: false},
@@ -774,7 +774,7 @@ func TestConfig_PeeringDBURLValidation(t *testing.T) {
 		{name: "http 192.168.0.0/16 low", envVal: "http://192.168.0.1", wantErr: false},
 		{name: "http 192.168.0.0/16 high", envVal: "http://192.168.255.254", wantErr: false},
 
-		// Reject — http:// outside private ranges (boundary cases per mp-7)
+		// Reject -- http:// outside private ranges (boundary cases per mp-7)
 		{
 			name:            "http 11.0.0.1 outside 10/8",
 			envVal:          "http://11.0.0.1",
@@ -800,7 +800,7 @@ func TestConfig_PeeringDBURLValidation(t *testing.T) {
 			wantErrContains: "non-local host",
 		},
 
-		// Reject — http:// public hostnames
+		// Reject -- http:// public hostnames
 		{
 			name:            "http example.com",
 			envVal:          "http://example.com",
@@ -814,7 +814,7 @@ func TestConfig_PeeringDBURLValidation(t *testing.T) {
 			wantErrContains: "non-local host",
 		},
 
-		// Reject — missing scheme
+		// Reject -- missing scheme
 		{
 			name:            "bare hostname",
 			envVal:          "example.com",
@@ -828,7 +828,7 @@ func TestConfig_PeeringDBURLValidation(t *testing.T) {
 			wantErrContains: "missing scheme",
 		},
 
-		// Reject — empty host
+		// Reject -- empty host
 		{
 			name:            "https empty host",
 			envVal:          "https://",
@@ -842,7 +842,7 @@ func TestConfig_PeeringDBURLValidation(t *testing.T) {
 			wantErrContains: "empty host",
 		},
 
-		// Reject — unsupported scheme
+		// Reject -- unsupported scheme
 		{
 			name:            "ftp scheme",
 			envVal:          "ftp://example.com",
@@ -998,7 +998,7 @@ func TestLoad_SyncMemoryLimit_Parse(t *testing.T) {
 // Fail-safe-closed: un-stamped contexts default to the most
 // restrictive tier.
 func TestLoad_PublicTierDefault(t *testing.T) {
-	// Do NOT Setenv — the env var must be entirely absent to exercise the
+	// Do NOT Setenv -- the env var must be entirely absent to exercise the
 	// default branch. t.Setenv would still set it to the empty string,
 	// which is also valid input; both paths are covered by this single
 	// sub-test because parsePublicTier treats unset and "" identically.

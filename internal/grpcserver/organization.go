@@ -64,7 +64,7 @@ var organizationListFilters = []filterFn[pb.ListOrganizationsRequest]{
 }
 
 // organizationStreamFilters mirrors organizationListFilters but omits the id
-// entry — Stream uses SinceID handled by generic.StreamEntities.
+// entry -- Stream uses SinceID handled by generic.StreamEntities.
 var organizationStreamFilters = []filterFn[pb.StreamOrganizationsRequest]{
 	eqFilter(func(r *pb.StreamOrganizationsRequest) *string { return r.Name },
 		fieldContainsFold(organization.FieldName)),

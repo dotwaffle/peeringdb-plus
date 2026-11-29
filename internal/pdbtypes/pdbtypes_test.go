@@ -19,7 +19,7 @@ func TestAll_GoldenSet(t *testing.T) {
 }
 
 // TestAll_UniqueAcrossDomains asserts no duplicate names in any of the
-// three naming domains — a duplicate would make the reverse lookups
+// three naming domains -- a duplicate would make the reverse lookups
 // ambiguous.
 func TestAll_UniqueAcrossDomains(t *testing.T) {
 	t.Parallel()

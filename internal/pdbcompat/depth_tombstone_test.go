@@ -18,8 +18,8 @@ import (
 // (status='deleted') rows, matching upstream's nested prefetch filter,
 // which admits only the child's live statuses (2.83.0
 // serializers.py:1140-1148). Before the fix the DEFAULT detail shape
-// (depth=2) re-published deleted rows — including deleted POC contact
-// data — indefinitely. TestDepth_PendingChildrenExcludedFromSets covers
+// (depth=2) re-published deleted rows -- including deleted POC contact
+// data -- indefinitely. TestDepth_PendingChildrenExcludedFromSets covers
 // pending children.
 func TestDepth_DeletedRowsExcludedFromSets(t *testing.T) {
 	t.Parallel()

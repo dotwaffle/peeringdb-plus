@@ -3,7 +3,7 @@
 // upsertSingleRaw switch, dbHasRecord switch, entityTables map,
 // scratchTypes list, initial-counts UNION ALL) now derives from the
 // single ordered typeRegistry slice below. Adding a 14th type means
-// adding ONE descriptor entry — the compiler and the lockstep tests
+// adding ONE descriptor entry -- the compiler and the lockstep tests
 // catch anything else.
 
 package sync
@@ -36,14 +36,14 @@ import (
 // the sync code can stay type-erased:
 //
 //   - chunkUpsert: the Phase B scratch-chunk replay (decode + FK filter
-//   - bulk upsert) — the body each dispatchScratchChunk arm used to
+//   - bulk upsert) -- the body each dispatchScratchChunk arm used to
 //     hold. FK-orphan policy lives in the fkFilter closures here.
 //   - prefetchStaged: optional. It runs once before the first chunk of
 //     the type replays, when scratch holds all staged rows of the type.
 //     The fac descriptor uses it to backfill the missing campuses of all
 //     staged facilities in one batch.
 //   - singleUpsert: decode ONE raw JSON object and land it via the same
-//     bulk upsert helper — the FK-backfill path.
+//     bulk upsert helper -- the FK-backfill path.
 //   - exists: ID existence probe against the real DB inside the sync tx.
 type typeDescriptor struct {
 	name  string // PeeringDB type name, e.g. "org"
@@ -56,7 +56,7 @@ type typeDescriptor struct {
 }
 
 // typeRegistry is the single source of truth for the 13 PeeringDB
-// entity types, ordered parent-before-child (FK dependency order — the
+// entity types, ordered parent-before-child (FK dependency order -- the
 // order Phase B replays scratch tables in). canonicalStepOrder,
 // entityTables, scratchTypes, and the initial-counts UNION ALL all
 // derive from this slice.
@@ -417,7 +417,7 @@ var typeRegistry = []typeDescriptor{
 					// Required FKs: net_id, ixlan_id. Drop on miss after
 					// backfill attempt (legacy behavior).
 					//
-					// NOTE: ix_id is NOT an independent FK upstream — it is
+					// NOTE: ix_id is NOT an independent FK upstream -- it is
 					// serializer-computed from ixlan.ix_id (peeringdb_server/
 					// serializers.py NetworkIxLanSerializer). Validating
 					// ixlan_id (below) is sufficient. We
@@ -504,7 +504,7 @@ var entityTables = func() map[string]string {
 }()
 
 // scratchTypes is the closed-set of PeeringDB types that get a scratch
-// staging table, derived from typeRegistry. Order does not matter here —
+// staging table, derived from typeRegistry. Order does not matter here --
 // the FK parent-first order is enforced later at the Phase B replay
 // loop via syncSteps().
 var scratchTypes = canonicalStepOrder
@@ -514,7 +514,7 @@ var scratchTypes = canonicalStepOrder
 // TestInitialCountsQuery_TableNamesMatchSchema introspects sqlite_master
 // to assert each table exists in the live ent schema.
 var initialCountsQuery = func() string {
-	// Type and table names come from the closed-set typeRegistry —
+	// Type and table names come from the closed-set typeRegistry --
 	// single-quoted SQL string literals and double-quoted identifiers
 	// respectively; no user input is involved.
 	var b strings.Builder

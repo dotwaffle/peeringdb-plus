@@ -33,7 +33,7 @@ var errEmptyIn = errors.New("empty __in")
 //
 // Returns the full split (never truncates); the caller is responsible for
 // enforcing the 2-hop cap. A len(relationSegments) > 2
-// return value is a signal that the key is too deep to traverse — caller
+// return value is a signal that the key is too deep to traverse -- caller
 // MUST treat as unknown.
 //
 // The operator suffix is detected by matching the LAST segment against a
@@ -156,7 +156,7 @@ var likelyNetIXLanSet = likelyStatusIn([]string{"ok", "not-operational"})
 // (2.83.0 rest.py:657-662) forces to case-insensitive variants. Non-matching operators
 // pass through unchanged (scope: contains + startswith only).
 //
-// The coercion is purely nominal — the existing
+// The coercion is purely nominal -- the existing
 // buildContains / buildStartsWith paths already route through
 // sql.FieldContainsFold / sql.FieldHasPrefixFold, which are case-insensitive
 // at the SQL layer. Renaming the op here keeps the semantic contract
@@ -175,7 +175,7 @@ func coerceToCaseInsensitive(op string) string {
 // coerceLocationFilterOp mirrors upstream 2.83.0 rest.py:583-595, which
 // special-cases bare location filters before generic handling:
 // `address1`, `city`, and `state` become `<field>__icontains`
-// (substring match — ?city=Frankfurt also matches "Frankfurt am
+// (substring match -- ?city=Frankfurt also matches "Frankfurt am
 // Main"), and `country` becomes `__iexact` for 2-char values /
 // `__icontains` for longer ones. Only BARE local filters coerce:
 // upstream's special-case list matches the raw param name, so an
@@ -266,7 +266,7 @@ func appendUnknown(ctx context.Context, key string) {
 // predicates. Reserved parameters (limit, skip, etc.) are skipped. Unknown
 // fields are silently ignored.
 //
-// Calls ParseFiltersCtx with context.Background — unknown fields are
+// Calls ParseFiltersCtx with context.Background -- unknown fields are
 // discarded rather than surfaced. Production handlers MUST use
 // ParseFiltersCtx with a ctx from WithUnknownFields to emit diagnostics.
 //
@@ -690,7 +690,7 @@ func (st *filterState) addKey(key string, vals []string) error {
 	}
 
 	if len(relSegs) == 0 {
-		// Direct local field path — the original local-field behaviour.
+		// Direct local field path -- the original local-field behaviour.
 		// A count seed is a prepare_query key: it uses the first
 		// value of a repeated key (2.83.0 serializers.py:618-619).
 		if tc.ExactCounts[field] {
@@ -822,7 +822,7 @@ func buildTraversalPredicate(tc TypeConfig, relSegs []string, field, op, value s
 	// buildTwoHop reports ok=false with no emptyResult/err (e.g. the
 	// edge or target Registry entry is missing). In that soft-miss case
 	// we fall through to Path B rather than short-circuit the key to
-	// silent-ignore — otherwise an allowlist entry whose first segment
+	// silent-ignore -- otherwise an allowlist entry whose first segment
 	// happens to also be a valid Path B TraversalKey on a different
 	// schema could suppress a resolution that would have worked.
 	// Hard errors (emptyResult, conversion err) still propagate
@@ -835,7 +835,7 @@ func buildTraversalPredicate(tc TypeConfig, relSegs []string, field, op, value s
 				if err != nil || empty || ok {
 					return p, ok, empty, err
 				}
-				// ok=false, no err, no empty — soft miss, fall through.
+				// ok=false, no err, no empty -- soft miss, fall through.
 			}
 		} else {
 			// 2-hop: Via[<first-hop>] contains "<second-hop>__<field>".
@@ -846,7 +846,7 @@ func buildTraversalPredicate(tc TypeConfig, relSegs []string, field, op, value s
 					if err != nil || empty || ok {
 						return p, ok, empty, err
 					}
-					// Soft miss — fall through to Path B.
+					// Soft miss -- fall through to Path B.
 				}
 			}
 		}
@@ -877,24 +877,24 @@ func buildTraversalPredicate(tc TypeConfig, relSegs []string, field, op, value s
 // buildSinglHop emits a 1-hop traversal predicate. The SQL shape depends
 // on which side of the join owns the foreign-key column (edge.OwnFK):
 //
-// M2O (OwnFK == true — FK on parent, e.g. networks.org_id → organizations.id):
+// M2O (OwnFK == true -- FK on parent, e.g. networks.org_id → organizations.id):
 //
 //	parent.<ParentFKColumn> IN (
 //	    SELECT target.<TargetIDColumn> FROM <TargetTable> WHERE <inner>
 //	)
 //
-// O2M (OwnFK == false — FK on child, e.g. pocs.net_id → networks.id):
+// O2M (OwnFK == false -- FK on child, e.g. pocs.net_id → networks.id):
 //
 //	parent.id IN (
 //	    SELECT child.<ParentFKColumn> FROM <TargetTable> WHERE <inner>
 //	)
 //
 // All SQL identifiers come from the codegen-emitted EdgeMetadata
-// — never from user input. The inner predicate is produced by the existing
+// -- never from user input. The inner predicate is produced by the existing
 // buildPredicate path on the target TypeConfig, so _fold routing
 // and empty-__in sentinels apply at the target entity.
 //
-// Parent-side PK is always "id" for every PeeringDB entity — an invariant
+// Parent-side PK is always "id" for every PeeringDB entity -- an invariant
 // baked into the schema generator; no entity overrides its ID column.
 // tierGatedTables maps a traversal target table to the column carrying its
 // row-level visibility signal. A subquery built against one of these tables
@@ -1032,7 +1032,7 @@ const parentPKColumn = "id"
 //
 // Hard-capped at 2 hops. Identifiers from two EdgeMetadata lookups;
 // values bind via the innermost buildPredicate. Parent PK is always "id"
-// (see parentPKColumn — schema generator invariant).
+// (see parentPKColumn -- schema generator invariant).
 // Both subqueries get the row-visibility gate of their table
 // (applyVisibilityGate).
 func buildTwoHop(entityType, fk1, fk2, field, op, value string, tier privctx.Tier) (func(*sql.Selector), bool, bool, error) {
@@ -1337,7 +1337,7 @@ func intTextMatch(col, value string) func(*sql.Selector) {
 
 // buildPredicate maps a field, operator, raw value, and field type to an ent
 // sql.Selector predicate function. folded=true indicates the field has a
-// sibling <field>_fold column — string predicates route to it with a
+// sibling <field>_fold column -- string predicates route to it with a
 // unifold.Fold(value) RHS for diacritic-insensitive matching. A
 // multi-value field has its own operators (buildMultiChoicePredicate).
 func buildPredicate(field, op, value string, ft FieldType, folded bool) (func(*sql.Selector), error) {
@@ -1409,7 +1409,7 @@ func buildExact(field, value string, ft FieldType, folded bool) (func(*sql.Selec
 		}
 		if dateOnly {
 			// upstream 2.83.0 rest.py:678-679 turns bare datetime equality
-			// into __startswith — ?created=2024-01-01 matches the
+			// into __startswith -- ?created=2024-01-01 matches the
 			// whole day, not the instant of midnight.
 			end := t.Add(24 * time.Hour)
 			return func(s *sql.Selector) {
@@ -1476,7 +1476,7 @@ func buildIn(field, value string, ft FieldType, folded bool) (func(*sql.Selector
 	// Bool, float, and time IN lists bind each value as a parameter via
 	// ent's converter (sql.FieldIn), exactly like buildExact's FieldEQ.
 	// This keeps IN comparison semantics identical to single-value
-	// matches — critical for time, whose stored text layout must not be
+	// matches -- critical for time, whose stored text layout must not be
 	// reconstructed by hand the way a json_each string compare would. These
 	// columns never carry the very large value lists (e.g. asn__in=) that
 	// motivated the json_each path, so the bound-parameter count stays well
@@ -1563,7 +1563,7 @@ func buildIn(field, value string, ft FieldType, folded bool) (func(*sql.Selector
 	}
 	lowered := ft == FieldString
 	return func(s *sql.Selector) {
-		// s.C(col) quotes the column identifier via the ent builder —
+		// s.C(col) quotes the column identifier via the ent builder --
 		// the column name itself is already validated against tc.Fields
 		// by ParseFilters, so no injection surface. The JSON payload
 		// binds as a single parameter via ExprP (SQL-injection mitigation).

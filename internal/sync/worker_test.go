@@ -188,7 +188,7 @@ func makeOrg(id int, name, status string) map[string]any {
 // predicate past `excluded.updated > existing.updated` on a re-sync.
 //
 // The PeeringDB API always bumps `updated` when row content changes, so
-// this matches real upstream behaviour — before skip-on-unchanged landed
+// this matches real upstream behaviour -- before skip-on-unchanged landed
 // the tests got away with reusing a single timestamp because every upsert
 // was unconditional.
 func bumpUpdated(row map[string]any, updated string) map[string]any {
@@ -471,7 +471,7 @@ func TestSyncAlreadyRunning(t *testing.T) {
 				t.Fatalf("expected ErrSyncAlreadyRunning, got: %v", err)
 			}
 			if elapsed := time.Since(start); elapsed > 2*time.Second {
-				t.Errorf("call took %s — already-running drop must not enter the retry ladder", elapsed)
+				t.Errorf("call took %s -- already-running drop must not enter the retry ladder", elapsed)
 			}
 		})
 	}
@@ -605,7 +605,7 @@ func TestSyncRecordsStatusFailure(t *testing.T) {
 // raised inside a sync cycle (here via the OnSyncComplete callback, a
 // representative in-cycle nil-deref surrogate) must NOT crash the process.
 // Instead it is recovered, surfaced as an ordinary error, recorded as a
-// FAILED sync status + failure metric, and — crucially — a subsequent
+// FAILED sync status + failure metric, and -- crucially -- a subsequent
 // non-panicking cycle on the same worker must succeed, proving the
 // scheduler can keep running.
 //
@@ -641,7 +641,7 @@ func TestSyncRecoversFromPanic(t *testing.T) {
 	// Cycle 1: the injected panic must be recovered, not crash the test
 	// binary. recover() turns a panic into a normal test failure rather
 	// than a hard process abort, so reaching the assertions below at all
-	// is the core proof — but we still assert the converted error + status.
+	// is the core proof -- but we still assert the converted error + status.
 	err := w.Sync(t.Context(), config.SyncModeFull)
 	if err == nil {
 		t.Fatal("expected Sync to return an error after a recovered panic")
@@ -673,7 +673,7 @@ func TestSyncRecoversFromPanic(t *testing.T) {
 		t.Fatal("expected pdbplus.sync.operations metric recorded by panic firewall")
 	}
 
-	// Cycle 2: no panic this time — the worker must run again and succeed.
+	// Cycle 2: no panic this time -- the worker must run again and succeed.
 	if err := w.Sync(t.Context(), config.SyncModeFull); err != nil {
 		t.Fatalf("expected second sync to succeed after recovered panic, got %v", err)
 	}
@@ -690,7 +690,7 @@ func TestSyncRecoversFromPanic(t *testing.T) {
 // durable failure recording on a cancelled context.
 // recordFailure is reached after a cycle that may already be cancelled by
 // the demotion monitor (runSyncCycle's cycleCancel) or a SIGTERM. The
-// status UPDATE and terminal metrics MUST still land — recordFailure
+// status UPDATE and terminal metrics MUST still land -- recordFailure
 // detaches cancellation via terminalRecordContext. Without that, the
 // RecordSyncComplete UPDATE runs under a cancelled ctx, becomes a no-op,
 // and the sync_status row is left stuck "running".
@@ -710,7 +710,7 @@ func TestRecordFailure_DurableOnCancelledContext(t *testing.T) {
 		t.Fatalf("RecordSyncStart: %v", err)
 	}
 
-	// Cancel the context BEFORE recording the outcome — this is the
+	// Cancel the context BEFORE recording the outcome -- this is the
 	// demotion/SIGTERM race the fix addresses.
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
@@ -897,7 +897,7 @@ func TestSyncWithRetryExhaustsRetries(t *testing.T) {
 // watchdog contract: an upstream body that stalls forever must not wedge the
 // cycle. The peeringdb.Client deliberately has no whole-request timeout and
 // its ResponseHeaderTimeout only covers the pre-header window, so before the
-// watchdog a handler like this one — headers sent, body never completed —
+// watchdog a handler like this one -- headers sent, body never completed --
 // held Worker.running for the life of the process: every later trigger
 // returned ErrSyncAlreadyRunning and data went silently stale fleet-wide.
 func TestSync_AttemptTimeoutReleasesRunningLatch(t *testing.T) {
@@ -1012,10 +1012,10 @@ func TestSyncWithRetryShortCircuitsOnRateLimit(t *testing.T) {
 	// 2 seconds allows generous slack for slow CI while catching any accidental
 	// retry wait (which would be at least 10 seconds).
 	if elapsed > 2*time.Second {
-		t.Errorf("SyncWithRetry took %s — rate-limit short-circuit should return immediately (< 2s)", elapsed)
+		t.Errorf("SyncWithRetry took %s -- rate-limit short-circuit should return immediately (< 2s)", elapsed)
 	}
 
-	// Exactly one attempt against the server — no retries.
+	// Exactly one attempt against the server -- no retries.
 	if got := orgAttempts.Load(); got != 1 {
 		t.Errorf("org fetched %d times, want 1 (rate limit must short-circuit the retry ladder)", got)
 	}
@@ -1025,7 +1025,7 @@ func TestSyncWithRetryShortCircuitsOnRateLimit(t *testing.T) {
 // contract: when PeeringDB's WAF returns an IP-block 403, SyncWithRetry must
 // abort the 30s/2m/8m retry ladder immediately. Retrying within the same
 // source IP is pointless against an IP-level block, and hammering an
-// actively-blocking upstream risks prolonging the block — the cycle defers
+// actively-blocking upstream risks prolonging the block -- the cycle defers
 // to the next scheduled tick, exactly like the 429 path.
 //
 // Mirrors TestSyncWithRetryShortCircuitsOnRateLimit: long backoffs that the
@@ -1070,10 +1070,10 @@ func TestSyncWithRetryShortCircuitsOnWAFBlock(t *testing.T) {
 
 	// Strict upper bound: short-circuit must not block on any retry backoff.
 	if elapsed > 2*time.Second {
-		t.Errorf("SyncWithRetry took %s — WAF short-circuit should return immediately (< 2s)", elapsed)
+		t.Errorf("SyncWithRetry took %s -- WAF short-circuit should return immediately (< 2s)", elapsed)
 	}
 
-	// Exactly one attempt against the server — no retries.
+	// Exactly one attempt against the server -- no retries.
 	if got := orgAttempts.Load(); got != 1 {
 		t.Errorf("org fetched %d times, want 1 (WAF block must short-circuit the retry ladder)", got)
 	}
@@ -1631,7 +1631,7 @@ func newFixtureWithMeta(t *testing.T, generatedEpoch float64) *fixtureWithMeta {
 		// requests only (skip=0 or empty) so multi-cycle tests can assert
 		// the cursor advanced between cycles. Empty string is recorded for
 		// bare-list calls so callers can distinguish "no request" from
-		// "request with no since" — both have utility for the regression
+		// "request with no since" -- both have utility for the regression
 		// lock in TestSync_TwoCycle_NoFullRefetch. Lazily registered so
 		// existing tests (which never read sinceValues) pay no cost.
 		skip := r.URL.Query().Get("skip")
@@ -1727,7 +1727,7 @@ func TestIncrementalSync(t *testing.T) {
 	}
 
 	// Cursor is now derived from MAX(updated) on the entity
-	// table — assert there's at least one row so the next cycle's
+	// table -- assert there's at least one row so the next cycle's
 	// GetMaxUpdated returns non-zero (which drives the ?since= path).
 	cursor, err := GetMaxUpdated(ctx, db, "organizations")
 	if err != nil {
@@ -1928,7 +1928,7 @@ func TestSync_IncrementalDeletionTombstone(t *testing.T) {
 		t.Fatalf("second sync: %v", err)
 	}
 
-	// (a) ?since= was sent — confirms incremental path (not full fallback).
+	// (a) ?since= was sent -- confirms incremental path (not full fallback).
 	if seen, ok := f.sinceSeen["org"]; !ok || !seen.Load() {
 		t.Error("expected ?since= parameter for org on cycle 2 (incremental cursor present)")
 	}
@@ -1992,7 +1992,7 @@ func TestSync_IncrementalDeletionTombstone(t *testing.T) {
 // with "validator failed for field Poc.role".
 //
 // Mirrors TestSync_IncrementalDeletionTombstone structure
-// — substitutes Poc for Organization and threads a parent network plus
+// -- substitutes Poc for Organization and threads a parent network plus
 // org through cycle 1 to satisfy the FK chain.
 func TestSync_IncrementalRoleTombstone(t *testing.T) {
 	t.Parallel()
@@ -2057,7 +2057,7 @@ func TestSync_IncrementalRoleTombstone(t *testing.T) {
 		t.Fatalf("second sync: %v", err)
 	}
 
-	// (a) ?since= was sent — confirms incremental path (not full fallback).
+	// (a) ?since= was sent -- confirms incremental path (not full fallback).
 	if seen, ok := f.sinceSeen["poc"]; !ok || !seen.Load() {
 		t.Error("expected ?since= parameter for poc on cycle 2 (incremental cursor present)")
 	}
@@ -2158,7 +2158,7 @@ func TestCursorsUpdatedAfterCommit(t *testing.T) {
 // (updated) per entity table) stays at zero when the sync transaction is
 // rolled back due to an error. Under the MAX(updated) model the
 // data IS the cursor, so rolling back the upsert tx automatically reverts
-// the cursor — no separate sync_cursors row to check.
+// the cursor -- no separate sync_cursors row to check.
 func TestCursorsNotUpdatedOnRollback(t *testing.T) {
 	t.Parallel()
 	generated := float64(time.Date(2026, 3, 23, 12, 0, 0, 0, time.UTC).Unix())
@@ -2175,7 +2175,7 @@ func TestCursorsNotUpdatedOnRollback(t *testing.T) {
 		t.Fatal("expected error from failed sync")
 	}
 
-	// Rollback semantic — no rows committed → MAX(updated) is
+	// Rollback semantic -- no rows committed → MAX(updated) is
 	// zero on every entity table, including org (whose fixture WAS staged
 	// but the tx rolled back before the upserts landed).
 	cases := []struct {
@@ -2831,8 +2831,8 @@ func TestRunSyncCycle_DemotionAbort(t *testing.T) {
 // ----------------------------------------------------------------------------
 // Sync refactor tests
 //
-// TestSync_ForeignKeysCheckedPerStatement — locks per-statement FK checks.
-// TestSync_RefactorParity      — byte-identical DB state before/after refactor.
+// TestSync_ForeignKeysCheckedPerStatement -- locks per-statement FK checks.
+// TestSync_RefactorParity      -- byte-identical DB state before/after refactor.
 // ----------------------------------------------------------------------------
 
 // TestSync_ForeignKeysCheckedPerStatement locks the FK mode of the sync
@@ -3068,7 +3068,7 @@ func dumpAllTables(ctx context.Context, t *testing.T, client *ent.Client) *parit
 //     ONCE against the pre-refactor Worker.Sync. This writes the golden file.
 //  3. Commit the golden file alongside the refactor in one atomic change.
 //  4. Subsequent runs (without -update) MUST match byte-for-byte. Any drift
-//     is a regression — reviewer investigates before merge.
+//     is a regression -- reviewer investigates before merge.
 //
 // To intentionally update the golden (e.g. after a deliberate data-path
 // change later), rerun with -update and carefully review the diff.
@@ -3175,12 +3175,12 @@ func TestSync_PhaseAFetchHasNoTx(t *testing.T) {
 //
 // Injection strategy (must reach Phase B, NOT Phase A): the campus payload
 // carries a VALID integer `id` so it passes stageType's minimal PK pre-decode
-// during Phase A staging, but its `name` is a JSON number — peeringdb.Campus.Name
+// during Phase A staging, but its `name` is a JSON number -- peeringdb.Campus.Name
 // is a string, so the FULL json.Unmarshal in syncIncremental (worker.go) fails
 // at replay time, inside the tx. The error propagates dispatchScratchChunk →
 // drainAndUpsertType → syncUpsertPass → syncCycle, which calls rollbackAndRecord.
 // (An `id`-as-string payload would instead fail the Phase A PK pre-decode and
-// route through recordFailure with no tx ever opened — that does not exercise
+// route through recordFailure with no tx ever opened -- that does not exercise
 // rollback. Likewise an FK-orphan is dropped cleanly by the upsert-time
 // fkFilter and lets the sync succeed, so it is not a rollback injection path.)
 //
@@ -3285,7 +3285,7 @@ func TestSync_RollbackAtomicity(t *testing.T) {
 //   - No organizations were written to the real DB (no tx opened).
 //   - The running mutex is released on return (second Sync call
 //     proceeds past the running guard, though it also aborts for the
-//     same reason — reaching the abort path twice proves the mutex
+//     same reason -- reaching the abort path twice proves the mutex
 //     was released).
 func TestSync_MemoryLimitAbort(t *testing.T) {
 	t.Parallel()
@@ -3311,7 +3311,7 @@ func TestSync_MemoryLimitAbort(t *testing.T) {
 	worker := NewWorker(pdbClient, client, db, WorkerConfig{
 		IsPrimary:       func() bool { return true },
 		SyncMode:        config.SyncModeFull,
-		SyncMemoryLimit: 1, // 1 byte — guaranteed to trip after Phase A
+		SyncMemoryLimit: 1, // 1 byte -- guaranteed to trip after Phase A
 	}, logger)
 
 	err := worker.Sync(ctx, config.SyncModeFull)
@@ -3334,7 +3334,7 @@ func TestSync_MemoryLimitAbort(t *testing.T) {
 		t.Errorf("expected WARN level; captured logs:\n%s", logs)
 	}
 
-	// Verify NO tx was opened — real DB is empty.
+	// Verify NO tx was opened -- real DB is empty.
 	count, err := client.Organization.Query().Count(ctx)
 	if err != nil {
 		t.Fatalf("count orgs: %v", err)
@@ -3343,7 +3343,7 @@ func TestSync_MemoryLimitAbort(t *testing.T) {
 		t.Errorf("memory-aborted sync wrote %d orgs, want 0 (tx should not have opened)", count)
 	}
 
-	// Verify running mutex released — a second Sync call reaches the
+	// Verify running mutex released -- a second Sync call reaches the
 	// abort path again instead of being dropped by the running CAS
 	// guard (which returns ErrSyncAlreadyRunning).
 	err2 := worker.Sync(ctx, config.SyncModeFull)
@@ -3433,17 +3433,17 @@ func TestCheckMemoryLimit_HelperUnit(t *testing.T) {
 // ----------------------------------------------------------------------------
 // Sync-worker privacy bypass tests
 //
-// TestWorkerSync_HasBypassCall              — structural lock on worker.go
-// TestWorkerSync_BypassesPrivacy            — bypass ctx admits Users rows
-// TestWorkerSync_BypassDoesNotLeak          — fresh ctx does not inherit bypass
-// TestWorkerSync_ChildGoroutineInheritsBypass — goroutines derived from
+// TestWorkerSync_HasBypassCall              -- structural lock on worker.go
+// TestWorkerSync_BypassesPrivacy            -- bypass ctx admits Users rows
+// TestWorkerSync_BypassDoesNotLeak          -- fresh ctx does not inherit bypass
+// TestWorkerSync_ChildGoroutineInheritsBypass -- goroutines derived from
 //                                               bypass ctx keep the decision
 // ----------------------------------------------------------------------------
 
 // TestWorkerSync_HasBypassCall is the source-level gate that
 // reads worker.go and asserts that `Sync` rebinds `ctx` with the
 // privacy bypass BEFORE the `w.running.CompareAndSwap` guard. This is
-// the structural invariant — removing the bypass line (or placing it
+// the structural invariant -- removing the bypass line (or placing it
 // after any other work) fails CI.
 //
 // This test is in addition to TestSyncBypass_SingleCallSite, which
@@ -3470,7 +3470,7 @@ func TestWorkerSync_HasBypassCall(t *testing.T) {
 	bypassLine := "ctx = privacy.DecisionContext(ctx, privacy.Allow)"
 	bypassIdx := strings.Index(body, bypassLine)
 	if bypassIdx < 0 {
-		t.Fatalf("Worker.Sync missing privacy bypass line %q — required at function entry", bypassLine)
+		t.Fatalf("Worker.Sync missing privacy bypass line %q -- required at function entry", bypassLine)
 	}
 
 	casLine := "w.running.CompareAndSwap"
@@ -3491,7 +3491,7 @@ func TestWorkerSync_HasBypassCall(t *testing.T) {
 
 // TestWorkerSync_BypassesPrivacy asserts that a ctx carrying
 // privacy.DecisionContext(_, privacy.Allow) admits a Users-visibility
-// Poc row — i.e. the exact construction Sync installs at entry lets
+// Poc row -- i.e. the exact construction Sync installs at entry lets
 // the sync worker read every row regardless of visibility.
 func TestWorkerSync_BypassesPrivacy(t *testing.T) {
 	t.Parallel()
@@ -3553,7 +3553,7 @@ func TestWorkerSync_BypassDoesNotLeak(t *testing.T) {
 // guarantee: a goroutine derived from the bypass ctx (via
 // context.WithCancel, mirroring the runSyncCycle demotion-monitor
 // pattern around worker.go:1209) keeps the Allow decision. This is the
-// context.WithValue parent-chain walk — standard Go semantics — but the
+// context.WithValue parent-chain walk -- standard Go semantics -- but the
 // test pins it so a future ctx refactor cannot silently break it.
 func TestWorkerSync_ChildGoroutineInheritsBypass(t *testing.T) {
 	t.Parallel()
@@ -3666,8 +3666,8 @@ func TestEmitMemoryTelemetry_Attrs(t *testing.T) {
 // TestEmitMemoryTelemetry_ReportsCycleMax locks the peak semantics: the
 // reported value is the per-cycle MAX of foldPeakHeap observations, not
 // the end-of-cycle sample. Before this contract, emitMemoryTelemetry read
-// HeapInuse once from the terminal paths — i.e. after the 13 per-type
-// runtime.GC() calls had reclaimed the upsert spike — so the gauge
+// HeapInuse once from the terminal paths -- i.e. after the 13 per-type
+// runtime.GC() calls had reclaimed the upsert spike -- so the gauge
 // reported the post-cycle floor and the documented escalation trigger
 // (sustained peak heap above PDBPLUS_HEAP_WARN_MIB) could never fire.
 func TestEmitMemoryTelemetry_ReportsCycleMax(t *testing.T) {
@@ -3728,12 +3728,12 @@ func TestEmitOrphanSummary_Aggregates(t *testing.T) {
 		w.resetFKState()
 
 		ctx := context.Background()
-		// Two of the same key, one different — should collapse to two groups, total=3.
+		// Two of the same key, one different -- should collapse to two groups, total=3.
 		w.recordOrphan(ctx, fkOrphanKey{ChildType: "carrierfac", ParentType: "fac", Field: "fac_id", Action: "drop"}, 100, 200)
 		w.recordOrphan(ctx, fkOrphanKey{ChildType: "carrierfac", ParentType: "fac", Field: "fac_id", Action: "drop"}, 101, 201)
 		w.recordOrphan(ctx, fkOrphanKey{ChildType: "fac", ParentType: "campus", Field: "campus_id", Action: "null"}, 300, 400)
 
-		// Clear the buf — the per-row DEBUG entries are noise for this assertion.
+		// Clear the buf -- the per-row DEBUG entries are noise for this assertion.
 		buf.Reset()
 		w.emitOrphanSummary(ctx)
 
@@ -3921,7 +3921,7 @@ func TestSyncFetchPass_UsesMaxUpdatedAsCursor(t *testing.T) {
 	// The request starts sinceOverlap before the cursor.
 	cycle2T := time.Unix(cycle2Unix, 0).Add(sinceOverlap).UTC()
 	// Allow 1s tolerance for SQLite µs rounding when the boundary is right
-	// at t1 — accept any cursor within ±1s of t1.
+	// at t1 -- accept any cursor within ±1s of t1.
 	delta := cycle2T.Sub(t1)
 	if delta < -time.Second || delta > time.Second {
 		t.Errorf("cycle 2 since=%v not within ±1s of expected MAX(updated)=%v", cycle2T, t1)
@@ -3931,7 +3931,7 @@ func TestSyncFetchPass_UsesMaxUpdatedAsCursor(t *testing.T) {
 // TestSync_TwoCycle_NoFullRefetch is the REGRESSION LOCK for the v1.13
 // alternating-full-refetch bug. Previously meta.generated was absent
 // on ?since= responses, so the cursor stored zero, so the next cycle
-// fell through to a full bare-list re-fetch — alternating big/small
+// fell through to a full bare-list re-fetch -- alternating big/small
 // total_objects every 15 minutes. Now the cursor is derived from
 // MAX(updated), so the bug is structurally impossible.
 //
@@ -3939,7 +3939,7 @@ func TestSyncFetchPass_UsesMaxUpdatedAsCursor(t *testing.T) {
 // new rows on cycle 2, and asserts:
 //
 //  1. Cycle 2's `poc` first-page request uses ?since=<non-empty>. NOT a
-//     bare list — that would mean the cursor wasn't derived correctly and
+//     bare list -- that would mean the cursor wasn't derived correctly and
 //     we re-fetched the whole table.
 //  2. Cycle 2's per-type total_objects is small (the empty response yields
 //     zero net new rows, NOT 5+ which would prove a re-fetch happened).
@@ -3979,7 +3979,7 @@ func TestSync_TwoCycle_NoFullRefetch(t *testing.T) {
 		t.Fatalf("MAX(updated) pocs after cycle 1: %v err=%v", maxPoc, err)
 	}
 
-	// Cycle 2: upstream returns ZERO new poc rows (steady state — no
+	// Cycle 2: upstream returns ZERO new poc rows (steady state -- no
 	// upstream activity since t1). Previously the cursor would re-fetch
 	// the whole table because meta.generated was zero. Now the cursor uses
 	// MAX(updated) so since= advances correctly.
@@ -4000,11 +4000,11 @@ func TestSync_TwoCycle_NoFullRefetch(t *testing.T) {
 	}
 	cycle2Since := values[len(values)-1]
 	if cycle2Since == "" {
-		t.Errorf("REGRESSION: cycle 2 poc request issued bare list (no since=); values=%v — "+
+		t.Errorf("REGRESSION: cycle 2 poc request issued bare list (no since=); values=%v -- "+
 			"this is the v1.13 alternating-full-refetch bug", values)
 	}
 
-	// Assert (2): cycle 2 poc count unchanged at 5 — no new rows fetched.
+	// Assert (2): cycle 2 poc count unchanged at 5 -- no new rows fetched.
 	cnt, err = w.entClient.Poc.Query().Count(ctx)
 	if err != nil {
 		t.Fatalf("poc count after cycle 2: %v", err)
@@ -4020,7 +4020,7 @@ func TestSync_TwoCycle_NoFullRefetch(t *testing.T) {
 // every per-type fetch starts from the bare list (no `?since=`), followed
 // by a ?since=<cursor> tombstone-window fetch on populated tables (the
 // bare list is status='ok'-only; without the window fetch the forced-full
-// cycle would permanently discard the window's deletes — 2026-06-10 audit).
+// cycle would permanently discard the window's deletes -- 2026-06-10 audit).
 //
 // Seed: full success @ T-25h, then cycle a sync with FullSyncInterval=24h
 // → expect bare list + window fetch. The cycle records as 'full' so a
@@ -4030,7 +4030,7 @@ func TestSync_FullSyncIntervalForcesBareList(t *testing.T) {
 	t1 := time.Date(2026, 4, 28, 10, 0, 0, 0, time.UTC)
 	generated := float64(t1.Unix())
 	f := newFixtureWithMeta(t, generated)
-	// Seed minimal fixtures so each cycle commits something — driving
+	// Seed minimal fixtures so each cycle commits something -- driving
 	// MAX(updated) past zero on the org table so cursor would otherwise
 	// advance.
 	f.responses["org"] = []any{bumpUpdated(makeOrg(1, "Org1", "ok"), t1.Format(time.RFC3339))}
@@ -4049,7 +4049,7 @@ func TestSync_FullSyncIntervalForcesBareList(t *testing.T) {
 	ctx := t.Context()
 
 	// Seed pre-history: a successful full sync from 25 hours ago, plus a
-	// recent incremental success — proves we filter on mode='full'.
+	// recent incremental success -- proves we filter on mode='full'.
 	twentyFiveHoursAgo := time.Now().Add(-25 * time.Hour)
 	pastFullID, err := RecordSyncStart(ctx, db, twentyFiveHoursAgo, "full")
 	if err != nil {
@@ -4075,7 +4075,7 @@ func TestSync_FullSyncIntervalForcesBareList(t *testing.T) {
 	}
 
 	// Pre-populate org with a row so MAX(updated) is non-zero entering
-	// cycle 1 — without this the test couldn't distinguish "forced full"
+	// cycle 1 -- without this the test couldn't distinguish "forced full"
 	// from "first sync, cursor zero, bare list anyway".
 	if _, err := client.Organization.Create().
 		SetID(99).SetName("Pre").SetCreated(t1).SetUpdated(t1).SetStatus("ok").
@@ -4144,7 +4144,7 @@ func TestSync_FullSyncIntervalForcesBareList(t *testing.T) {
 }
 
 // TestSync_FullSyncIntervalDisabled asserts FullSyncInterval=0 disables
-// the escape hatch — even with the most recent full sync 1000 hours
+// the escape hatch -- even with the most recent full sync 1000 hours
 // in the past, cycle uses ?since= as long as cursor is non-zero.
 // Mirrors PDBPLUS_FK_BACKFILL_TIMEOUT=0 semantics.
 func TestSync_FullSyncIntervalDisabled(t *testing.T) {
@@ -4216,7 +4216,7 @@ func TestSync_FullSyncIntervalDisabled(t *testing.T) {
 }
 
 // TestSync_TombstoneCapture_AcrossCycles asserts MAX(updated) advances
-// past tombstone events too — `status='deleted'` rows are still rows in
+// past tombstone events too -- `status='deleted'` rows are still rows in
 // the table and their `updated` reflects the upstream deletion event.
 //
 // Without this property, a tombstone-only cycle would not advance the

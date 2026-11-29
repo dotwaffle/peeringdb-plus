@@ -48,9 +48,9 @@ var accessLogSkipPaths = map[string]struct{}{
 // Logging returns middleware that logs each HTTP request with method, path,
 // query, status, duration, and trace context (trace_id, span_id) when
 // available. It also attaches the query string to the active server span as
-// url.query. url.path alone left /api traffic uninspectable on both surfaces —
+// url.query. url.path alone left /api traffic uninspectable on both surfaces --
 // the caller's actual intent (filters, since, depth, pagination) lives in the
-// query string — so it is recorded on the access log and the trace alike,
+// query string -- so it is recorded on the access log and the trace alike,
 // covering every API surface from one place. Uses structured slog with
 // LogAttrs for an attribute-based API.
 func Logging(logger *slog.Logger) func(http.Handler) http.Handler {

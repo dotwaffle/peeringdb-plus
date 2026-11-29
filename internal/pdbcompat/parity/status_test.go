@@ -142,7 +142,7 @@ func TestParity_Status(t *testing.T) {
 
 	t.Run("list_no_since_status_ok_only", func(t *testing.T) {
 		t.Parallel()
-		// upstream: 2.83.0 rest.py:747-748 (default branch — a list
+		// upstream: 2.83.0 rest.py:747-748 (default branch -- a list
 		// without ?since filters to the live statuses, ok on net)
 		// synthesised: no single upstream test asserts the default mix;
 		// every guest list expectation relies on it.
@@ -268,7 +268,7 @@ func TestParity_Status(t *testing.T) {
 	t.Run("list_since_campus_admits_pending", func(t *testing.T) {
 		t.Parallel()
 		// upstream: 2.83.0 rest.py:725-735 (campus carve-out: pending
-		// admitted on since>0 list — the IXP onboarding workflow needs
+		// admitted on since>0 list -- the IXP onboarding workflow needs
 		// pending campuses to sync within the cycle window)
 		// upstream: 2.83.0 pdb_api_test.py:4032-4044
 		// (test_guest_005_list_campus_since returns pending campuses)
@@ -292,7 +292,7 @@ func TestParity_Status(t *testing.T) {
 
 	t.Run("since_zero_is_inert_like_bare_list", func(t *testing.T) {
 		t.Parallel()
-		// upstream: 2.83.0 rest.py:719 (`if since > 0` — since=0 never
+		// upstream: 2.83.0 rest.py:719 (`if since > 0` -- since=0 never
 		// activates the matrix; the plain live-status list serves).
 		c := testutil.SetupClient(t)
 		seedNet(t, c, 1, 64501, "ok", t0)

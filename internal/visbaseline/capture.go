@@ -39,7 +39,7 @@ type Capture struct {
 }
 
 // New validates cfg and constructs a Capture. Fails fast when required
-// fields are missing or when auth mode is requested without an API key —
+// fields are missing or when auth mode is requested without an API key --
 // no HTTP calls happen in New.
 func New(cfg Config) (*Capture, error) {
 	if cfg.Target == "" {
@@ -171,7 +171,7 @@ func (c *Capture) Run(ctx context.Context) (string, error) {
 	}
 
 	// 3. Clean the checkpoint on clean completion. Log but continue on
-	//    cleanup failure — the run itself succeeded.
+	//    cleanup failure -- the run itself succeeded.
 	if err := CleanupStatePath(c.cfg.StatePath); err != nil {
 		c.cfg.Logger.LogAttrs(ctx, slog.LevelWarn, "checkpoint cleanup failed",
 			slog.String("path", c.cfg.StatePath),
@@ -221,7 +221,7 @@ func (c *Capture) resolveState(ctx context.Context) (*State, error) {
 		}
 		// Fall through to fresh enumeration.
 	case errors.Is(err, os.ErrNotExist):
-		// No checkpoint — fresh run.
+		// No checkpoint -- fresh run.
 	default:
 		return nil, fmt.Errorf("load state: %w", err)
 	}

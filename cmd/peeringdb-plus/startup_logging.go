@@ -16,7 +16,7 @@ import (
 //   - slog.Warn "public tier override active" (only when tier == TierUsers):
 //     public_tier = "users", env = "PDBPLUS_PUBLIC_TIER". Exactly those two attrs.
 //
-// Attribute shapes are a wire contract — Grafana Loki filters and external
+// Attribute shapes are a wire contract -- Grafana Loki filters and external
 // parsers key off the literal strings. Do not rename without a coordinated
 // dashboard update.
 //

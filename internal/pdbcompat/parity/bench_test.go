@@ -9,11 +9,11 @@ package parity
 // when the correctness tests in this package still pass.
 //
 // All three benchmarks follow the modern b.Loop() idiom
-// and the projection_bench_test.go precedent — no hand-rolled
+// and the projection_bench_test.go precedent -- no hand-rolled
 // `for i := 0; i < b.N; i++` loops.
 //
 // CI workflow: these benchmarks run on pushes to main via a
-// benchstat-comparing job (not per-PR — benchmark numbers are noisy
+// benchstat-comparing job (not per-PR -- benchmark numbers are noisy
 // and would block merges). Benchmarks skip automatically under the
 // default `go test ./...` invocation since b.Loop is test-suite-inert
 // without -bench.
@@ -62,7 +62,7 @@ func BenchmarkParity_TwoHopTraversal(b *testing.B) {
 	ctx := b.Context()
 	t0 := time.Date(2026, 4, 1, 0, 0, 0, 0, time.UTC)
 
-	// Inline seeds — mirrors the Path A 2-hop case in
+	// Inline seeds -- mirrors the Path A 2-hop case in
 	// traversal_test.go. The mustOrg/mustIX/... helpers in that file
 	// take *testing.T and aren't callable here; widening them further
 	// would bloat the widening footprint without benefit.
@@ -199,8 +199,8 @@ func BenchmarkParity_LimitZeroStreaming(b *testing.B) {
 // cap) surfaces as a wall-clock spike and/or allocation explosion
 // before it reaches prod.
 //
-// Seeds network rows with IDs 100000..105000 inclusive (5001 rows) —
-// the same range in_test.go locks for correctness — and queries the
+// Seeds network rows with IDs 100000..105000 inclusive (5001 rows) --
+// the same range in_test.go locks for correctness -- and queries the
 // exact same range.
 func BenchmarkParity_InFiveThousandElements(b *testing.B) {
 	b.ReportAllocs()
