@@ -8,6 +8,18 @@ Release notes for v1.0 through v1.15 and for v1.17.0 through v1.18.14 are in the
 
 ## [Unreleased]
 
+## [1.45.5] - 2026-11-29
+
+### Fixed
+
+- The sync worker releases its foreign key lookup maps when a sync attempt ends, including after a rollback.
+  Previously, the worker retained these maps until the next attempt.
+
+### Changed
+
+- Clarify how detail requests handle filters and errors in the API reference.
+  The deployment guide now explains how to diagnose low scratch space and interpret sync memory warnings.
+
 ## [1.45.4] - 2026-11-29
 
 ### Security
@@ -1610,7 +1622,8 @@ Do not deploy the `?limit=0` change in isolation -- pdbcompat `?limit=0` now ret
 - **`fac?ixlan__ix__fac_count__gt=0` (`pdb_api_test.py:2340`) is silent-ignored** -- requires 3-hop traversal via `ixfac` which exceeds the documented 2-hop cap; the parity suite locks this as a documented divergence.
   The generic 2-hop mechanism works for entity pairs with direct edges (e.g. `ixpfx?ixlan__ix__id=20`).
 
-[Unreleased]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.4...HEAD
+[Unreleased]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.5...HEAD
+[1.45.5]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.4...v1.45.5
 [1.45.4]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.3...v1.45.4
 [1.45.3]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.2...v1.45.3
 [1.45.2]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.1...v1.45.2
