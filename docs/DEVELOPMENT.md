@@ -122,13 +122,14 @@ The main Web UI uses templ and htmx.
 The editor requires Chrome 127+, Firefox 138+, or Safari 18+ for import-map integrity support.
 Older browsers can ignore the module integrity map and are unsupported for this editor.
 
-`internal/graphql/playground.html` pins React 19.3.1 and GraphiQL 6.0.1.
+`internal/graphql/playground.html` pins React 19.3.1 and GraphiQL 6.1.0.
 It uses GraphQL.js 17.1.0 and the POST-only GraphiQL transport.
 Each CDN module has a SHA-384 digest, including modules imported by other modules.
 The stylesheet has its own integrity attribute.
 The explicit `es2022` URLs prevent the CDN from selecting different bytes for different browser user agents.
 
-Monaco 0.57.0 matches the `@graphiql/react` dependency and the `monaco-graphql` peer range.
+The `@graphiql/react` CDN URL pins Monaco 0.57.0 to match the local workers.
+The `monaco-graphql` peer range excludes Monaco 0.58.0.
 Browsers do not accept an integrity option for worker scripts.
 The Go binary therefore embeds the worker modules and their dependencies from `internal/graphql/assets/`.
 The handler serves these files at `/graphql/assets/`.

@@ -2375,7 +2375,7 @@ Contributors:
 
 ----------------------------------------
 
-## flow-estree@v0.339.0
+## flow-estree@v0.343.0
 
 > Flow types for the Flow-ESTree spec produced by the Flow Rust parser, forked from hermes-estree.
 
@@ -2386,7 +2386,7 @@ Author: Flow Team <flow@fb.com>
 
 ----------------------------------------
 
-## flow-parser@v0.339.0
+## flow-parser@v0.343.0
 
 > JavaScript parser written in OCaml. Produces ESTree AST
 
