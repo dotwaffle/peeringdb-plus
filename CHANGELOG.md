@@ -8,6 +8,25 @@ Release notes for v1.0 through v1.15 and for v1.17.0 through v1.18.14 are in the
 
 ## [Unreleased]
 
+## [1.45.6] - 2026-12-07
+
+### Security
+
+- Update the OpenTelemetry exporters to handle invalid UTF-8 without dropping an entire telemetry batch (GHSA-49pp-h3pg-v763).
+  Malformed exporter headers could also expose credentials in diagnostic logs (GHSA-g3pw-h497-xqr9).
+- Update minimatch to 11.0.10 in the GraphQL editor worker to address CVE-2026-141514.
+
+### Fixed
+
+- GraphiQL 6.1.0 displays the response and status for the selected tab and clears the loading indicator when a new introspection query replaces the previous one.
+- MCP returns JSON-RPC error `-32602` when a request omits a required argument for the `research_network` or `compare_networks` prompt.
+
+### Changed
+
+- Update SQLite to 1.64.0 to reduce allocations when reading rows.
+- OpenTelemetry HTTP client spans now use the method as the span name, for example `GET` instead of `HTTP GET`.
+- Update the CI installer to mise 2026.12.4 and refresh the locked Buf, jactionlint, and rumdl tools.
+
 ## [1.45.5] - 2026-11-29
 
 ### Fixed
@@ -1622,7 +1641,8 @@ Do not deploy the `?limit=0` change in isolation -- pdbcompat `?limit=0` now ret
 - **`fac?ixlan__ix__fac_count__gt=0` (`pdb_api_test.py:2340`) is silent-ignored** -- requires 3-hop traversal via `ixfac` which exceeds the documented 2-hop cap; the parity suite locks this as a documented divergence.
   The generic 2-hop mechanism works for entity pairs with direct edges (e.g. `ixpfx?ixlan__ix__id=20`).
 
-[Unreleased]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.5...HEAD
+[Unreleased]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.6...HEAD
+[1.45.6]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.5...v1.45.6
 [1.45.5]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.4...v1.45.5
 [1.45.4]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.3...v1.45.4
 [1.45.3]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.2...v1.45.3
