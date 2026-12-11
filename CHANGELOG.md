@@ -8,11 +8,29 @@ Release notes for v1.0 through v1.15 and for v1.17.0 through v1.18.14 are in the
 
 ## [Unreleased]
 
+## [1.45.7] - 2026-12-11
+
+### Security
+
+- Update Go to 1.27.5 and `golang.org/x/net` to 0.65.0.
+  A crafted media type, JSON body, or Content-Disposition header could use excessive CPU or memory (GO-2026-7037, GO-2026-7038, GO-2026-7039).
+  The update also fixes GO-2026-7049, GO-2026-7051, and GO-2026-7052.
+
+### Fixed
+
+- MCP tools accept integer arguments in fractional or scientific notation again, for example an ASN of `65002.0`.
+  v1.45.6 rejected them.
+
 ### Changed
 
 - `PdbPlusFleetMachineCountLow` gets the expected number of machines from the Fly.io metrics and fires when more than 25% of them are lost.
   A scale-down no longer fires the alert, and the rule has no fixed fleet size.
   The rule moves to the group `pdbplus-fly`.
+- ConnectRPC ignores content-type parameters, except the charset of a JSON request, which must be UTF-8.
+  A timeout header must contain digits only.
+- ConnectRPC traces and metrics record cancellations and deadlines with their own status code.
+- Update the country flags to flag-icons 7.8.0, which corrects the colors of many flags.
+- Update the CI installer to mise 2026.12.6, golangci-lint to 2.16.0, and rumdl to 0.4.1.
 
 ## [1.45.6] - 2026-12-07
 
@@ -1647,7 +1665,8 @@ Do not deploy the `?limit=0` change in isolation -- pdbcompat `?limit=0` now ret
 - **`fac?ixlan__ix__fac_count__gt=0` (`pdb_api_test.py:2340`) is silent-ignored** -- requires 3-hop traversal via `ixfac` which exceeds the documented 2-hop cap; the parity suite locks this as a documented divergence.
   The generic 2-hop mechanism works for entity pairs with direct edges (e.g. `ixpfx?ixlan__ix__id=20`).
 
-[Unreleased]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.6...HEAD
+[Unreleased]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.7...HEAD
+[1.45.7]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.6...v1.45.7
 [1.45.6]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.5...v1.45.6
 [1.45.5]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.4...v1.45.5
 [1.45.4]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.3...v1.45.4
