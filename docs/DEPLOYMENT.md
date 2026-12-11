@@ -306,10 +306,10 @@ The fleet uses two Fly process groups with the same VM size and different mount 
   On boot, LiteFS cold-syncs the database from the primary via HTTP.
   LiteFS starts the application only after this cold sync, so the `/readyz` check fails and Fly Proxy routes around the machine until it is ready.
 
-The production fleet has 9 machines: the `primary` group in `lhr` and `fra`, and 7 replicas, one in each of `iad`, `nrt`, `syd`, `lax`, `jnb`, `sin`, and `gru`.
+Since 2026-12-10, the production fleet has 4 machines: the `primary` group in `lhr` and `fra`, and 2 replicas, one in each of `iad` and `sin`.
 `fly scale count` sets these counts.
 `fly.toml` does not.
-The `PdbPlusFleetMachineCountLow` alert expects this fleet.
+The `PdbPlusFleetMachineCountLow` alert follows the fleet size (see [Regional rollout](#regional-rollout)).
 
 Before each sync, the worker checks for 512 MiB of free space in the scratch directory.
 Below that threshold, it stages the cycle in `/tmp` and logs the warning `scratch dir low on free space, staging in the temp dir`.
@@ -435,12 +435,12 @@ Without `--region`, `fly scale count` acts on every region that has a machine of
 Only machines of the `primary` group are eligible to hold the LiteFS write lease.
 LiteFS is single-writer: a second machine in the group adds no write capacity, only a standby that takes the lease when the primary is lost.
 
-The alert `PdbPlusFleetMachineCountLow` counts the pairs of process group and region that send metrics.
-It does not count machines.
-It fires below 7 and expects 9.
-When you add or remove a region, change the threshold and the description in `deploy/grafana/alerts/pdbplus-alerts.yaml`.
-Then apply the rules again (see `deploy/grafana/alerts/README.md`).
-A second machine in a region that already has one does not change the count.
+The alert `PdbPlusFleetMachineCountLow` fires when more than 25% of the expected machines are lost.
+It gets the expected machines from the Fly.io metrics of the last 24 hours, and it ignores a machine that stopped with exit code 0.
+When you add or remove a region, do not change the rule.
+If a removed machine exits with another code, the alert can fire for up to 24 hours.
+In that case, acknowledge it.
+See `deploy/grafana/alerts/README.md` for the limits of the rule.
 
 ## Monitoring
 

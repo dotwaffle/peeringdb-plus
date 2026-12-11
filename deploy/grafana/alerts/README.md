@@ -24,7 +24,7 @@ Grafana notification policies route the alerts.
 
 ## Apply
 
-In production, the rules are Grafana-managed alert rules in the folder "PeeringDB Plus", in the groups `pdbplus-critical` and `pdbplus-warning` (evaluated every minute).
+In production, the rules are Grafana-managed alert rules in the folder "PeeringDB Plus", in the groups `pdbplus-critical`, `pdbplus-warning`, and `pdbplus-fly` (evaluated every minute).
 The UID of each rule is `pdbplus-` followed by the alert name without the prefix, in kebab case: `PdbPlusSyncOperationFailed` is `pdbplus-sync-operation-failed`.
 Each rule has two queries:
 
@@ -53,7 +53,7 @@ Query `A` of these rules uses the Grafana Prometheus data source `fly.io`, not t
 Fly.io keeps these metrics for about 15 days, at no charge, and they use none of the active series of the stack.
 An evaluation error of these rules is `Error`.
 Grafana then sends a separate `DatasourceError` alert with the labels `datasource_uid` and `rulename`, so a failing `fly.io` data source does not show as a firing rule.
-When the token expires, the rules cannot evaluate, and each of the five rules sends a `DatasourceError` alert.
+When the token expires, the rules cannot evaluate, and each rule of the group sends a `DatasourceError` alert.
 A silence or a notification policy that matches the alert name of a rule does not match its `DatasourceError` alert.
 The Fly Platform and LiteFS Replication rows of the dashboard use the same data source.
 
@@ -98,7 +98,7 @@ When both tiers use the default policy, they go to the same contact point.
 
 | Tier       | Meaning                    | Used for                                                          |
 |------------|----------------------------|-------------------------------------------------------------------|
-| `critical` | Act now                    | Sync stalls (>2h freshness), sync keeps failing, fleet drop, telemetry absent, both primary group machines absent, no LiteFS lease holder, /api check failing from 2+ probe locations. |
+| `critical` | Act now                    | Sync stalls (>2h freshness), sync keeps failing, more than 25% of the machines lost, telemetry absent, both primary group machines absent, no LiteFS lease holder, /api check failing from 2+ probe locations. |
 | `warning`  | Look during working hours  | Heap/RSS sustained breach on the primary, replica memory high, one LiteFS lease candidate left, replica LiteFS lag >10 min, LiteFS metrics absent, machine OOM kill, CPU throttled, primary group volume <512 MiB free, 2 failed sync attempts in 3h. |
 
 The 5xx responses have no rule in this file.
@@ -107,8 +107,18 @@ The burn-rate alert rules of the availability SLO (`deploy/grafana/slos/`) alert
 `PdbPlusProbeFailing` reads the metrics of the Synthetic Monitoring check in `deploy/grafana/synthetics/README.md`.
 Until the check exists, the rule has no data and stays `OK`.
 
-Note on absence coverage: all metric-presence rules key on `go_memory_used_bytes`, which ticks on every machine via the OTel runtime meter.
-`PdbPlusTelemetryAbsent` is the meta-rule that fires when the export pipeline itself dies; every other rule evaluates to an empty vector (and stays silent) in that state.
+Note on absence coverage: the metric-presence rules of the groups `pdbplus-critical` and `pdbplus-warning` key on `go_memory_used_bytes`, which ticks on every machine via the OTel runtime meter.
+`PdbPlusTelemetryAbsent` is the meta-rule that fires when the export pipeline itself dies; every other rule that reads app metrics evaluates to an empty vector (and stays silent) in that state.
+
+`PdbPlusFleetMachineCountLow` gets the expected number of machines from the Fly.io metrics, so a change of the fleet size needs no change of the rule.
+It has these limits:
+
+- A machine that stops with exit code 0 and does not start again looks like a scale-down, and the rule stays silent.
+  For the two `primary` group machines, `PdbPlusLeaseCandidateDown` and `PdbPlusPrimaryAbsent` cover this case.
+  No rule covers it for a replica.
+- A lost machine is expected for 24 hours.
+  After that, the alert resolves even if the machine is still down.
+- A machine that runs but sends no app metrics is not lost.
 
 ## Forbidden content
 

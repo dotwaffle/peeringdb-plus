@@ -1,7 +1,7 @@
 # Fly.io deployment configuration for PeeringDB Plus
 # Deploy manually with `fly deploy`.
 # Two process groups: primary (lhr + fra standby, a volume each; the LiteFS
-# lease candidates) and replica (7 regions, no volume).
+# lease candidates) and replica (one machine per region, no volume).
 
 app = "peeringdb-plus"
 primary_region = "lhr"
@@ -12,10 +12,10 @@ kill_timeout = 30
 
 [deploy]
   strategy = "rolling"
-  # Parallelize rolling deploys to ~4-at-a-time (half the 9-machine fleet).
+  # Parallelize rolling deploys: replace half of the fleet at a time.
   # Both lease candidates can restart in the same batch; sync then pauses
   # until one of them is back (the replicas keep serving).
-  # Trades ~55% worst-moment capacity for ~3-4x faster rollouts.
+  # Trades ~50% worst-moment capacity for faster rollouts.
   # Bluegreen is NOT an option here: parallel fleets fight LiteFS +
   # Consul primary election.
   max_unavailable = 0.5
@@ -58,7 +58,7 @@ kill_timeout = 30
   policy = "always"
 
 # Two process groups: primary (2 machines: lhr and the fra lease standby)
-# and replica (7 machines). fly scale count sets the counts per region.
+# and replica (edge machines). fly scale count sets the counts per region.
 # Both run `litefs mount` (the container ENTRYPOINT), not a separate binary.
 # The command string here is informational; the image ENTRYPOINT wins at runtime.
 # Fly docs state the command is passed to the Dockerfile entrypoint. Our
