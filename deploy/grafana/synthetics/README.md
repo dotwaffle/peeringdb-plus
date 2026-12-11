@@ -22,7 +22,8 @@ It sees failures that the metrics of the fleet cannot see (DNS, TLS, the Fly edg
 | Labels | `service=peeringdb-plus` |
 | Metrics | Basic (not the full set) |
 
-The Fly proxy usually sends each request to the nearest region with a ready machine: London to the primary in `lhr`, North Virginia to the replica in `iad`, North California to the replica in `lax`, São Paulo to the replica in `gru`, and Sydney to the replica in `syd`.
+The Fly proxy usually sends each request to the nearest region with a ready machine: London to the `primary` group machine in `lhr`, and North Virginia to the replica in `iad`.
+Since 2026-12-10, North California, São Paulo, and Sydney have no machine in their region, so their requests go to a machine in another region.
 Load and health checks can move a request to another region.
 
 The probes run in AWS, and the route from AWS to the Fly anycast addresses selects the Fly edge.

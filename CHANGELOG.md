@@ -8,6 +8,12 @@ Release notes for v1.0 through v1.15 and for v1.17.0 through v1.18.14 are in the
 
 ## [Unreleased]
 
+### Changed
+
+- `PdbPlusFleetMachineCountLow` gets the expected number of machines from the Fly.io metrics and fires when more than 25% of them are lost.
+  A scale-down no longer fires the alert, and the rule has no fixed fleet size.
+  The rule moves to the group `pdbplus-fly`.
+
 ## [1.45.6] - 2026-12-07
 
 ### Security

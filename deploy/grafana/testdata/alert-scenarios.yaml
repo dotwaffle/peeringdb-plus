@@ -194,3 +194,231 @@ tests:
     exp_alerts:
     - exp_labels:
         severity: critical
+- name: fleet of 4 loses 2 machines without an exit sample
+  interval: 1m
+  input_series:
+  - series: fly_instance_up{app="peeringdb-plus",instance="m0"}
+    values: 1x30 _x100
+  - series: fly_instance_up{app="peeringdb-plus",instance="m1"}
+    values: 1x30 _x100
+  - series: fly_instance_up{app="peeringdb-plus",instance="m2"}
+    values: 1x130
+  - series: fly_instance_up{app="peeringdb-plus",instance="m3"}
+    values: 1x130
+  alert_rule_test:
+  - eval_time: 40m
+    alertname: PdbPlusFleetMachineCountLow
+    exp_alerts: []
+  - eval_time: 60m
+    alertname: PdbPlusFleetMachineCountLow
+    exp_alerts:
+    - exp_labels:
+        severity: critical
+- name: fleet of 4 loses 1 machine
+  interval: 1m
+  input_series:
+  - series: fly_instance_up{app="peeringdb-plus",instance="m0"}
+    values: 1x30 _x100
+  - series: fly_instance_up{app="peeringdb-plus",instance="m1"}
+    values: 1x130
+  - series: fly_instance_up{app="peeringdb-plus",instance="m2"}
+    values: 1x130
+  - series: fly_instance_up{app="peeringdb-plus",instance="m3"}
+    values: 1x130
+  alert_rule_test:
+  - eval_time: 60m
+    alertname: PdbPlusFleetMachineCountLow
+    exp_alerts: []
+- name: fleet of 9 loses 2 machines
+  interval: 1m
+  input_series:
+  - series: fly_instance_up{app="peeringdb-plus",instance="m0"}
+    values: 1x30 _x100
+  - series: fly_instance_up{app="peeringdb-plus",instance="m1"}
+    values: 1x30 _x100
+  - series: fly_instance_up{app="peeringdb-plus",instance="m2"}
+    values: 1x130
+  - series: fly_instance_up{app="peeringdb-plus",instance="m3"}
+    values: 1x130
+  - series: fly_instance_up{app="peeringdb-plus",instance="m4"}
+    values: 1x130
+  - series: fly_instance_up{app="peeringdb-plus",instance="m5"}
+    values: 1x130
+  - series: fly_instance_up{app="peeringdb-plus",instance="m6"}
+    values: 1x130
+  - series: fly_instance_up{app="peeringdb-plus",instance="m7"}
+    values: 1x130
+  - series: fly_instance_up{app="peeringdb-plus",instance="m8"}
+    values: 1x130
+  alert_rule_test:
+  - eval_time: 60m
+    alertname: PdbPlusFleetMachineCountLow
+    exp_alerts: []
+- name: fleet of 9 loses 3 machines
+  interval: 1m
+  input_series:
+  - series: fly_instance_up{app="peeringdb-plus",instance="m0"}
+    values: 1x30 _x100
+  - series: fly_instance_up{app="peeringdb-plus",instance="m1"}
+    values: 1x30 _x100
+  - series: fly_instance_up{app="peeringdb-plus",instance="m2"}
+    values: 1x30 _x100
+  - series: fly_instance_up{app="peeringdb-plus",instance="m3"}
+    values: 1x130
+  - series: fly_instance_up{app="peeringdb-plus",instance="m4"}
+    values: 1x130
+  - series: fly_instance_up{app="peeringdb-plus",instance="m5"}
+    values: 1x130
+  - series: fly_instance_up{app="peeringdb-plus",instance="m6"}
+    values: 1x130
+  - series: fly_instance_up{app="peeringdb-plus",instance="m7"}
+    values: 1x130
+  - series: fly_instance_up{app="peeringdb-plus",instance="m8"}
+    values: 1x130
+  alert_rule_test:
+  - eval_time: 60m
+    alertname: PdbPlusFleetMachineCountLow
+    exp_alerts:
+    - exp_labels:
+        severity: critical
+- name: fleet of 4 loses all machines
+  interval: 1m
+  input_series:
+  - series: fly_instance_up{app="peeringdb-plus",instance="m0"}
+    values: 1x30 _x100
+  - series: fly_instance_up{app="peeringdb-plus",instance="m1"}
+    values: 1x30 _x100
+  - series: fly_instance_up{app="peeringdb-plus",instance="m2"}
+    values: 1x30 _x100
+  - series: fly_instance_up{app="peeringdb-plus",instance="m3"}
+    values: 1x30 _x100
+  alert_rule_test:
+  - eval_time: 60m
+    alertname: PdbPlusFleetMachineCountLow
+    exp_alerts:
+    - exp_labels:
+        severity: critical
+- name: 2 of 4 machines crash and do not start again
+  interval: 1m
+  input_series:
+  - series: fly_instance_up{app="peeringdb-plus",instance="m0"}
+    values: 1x30 _x100
+  - series: fly_instance_exit_code{app="peeringdb-plus",instance="m0"}
+    values: _x30 137 _x100
+  - series: fly_instance_up{app="peeringdb-plus",instance="m1"}
+    values: 1x30 _x100
+  - series: fly_instance_exit_code{app="peeringdb-plus",instance="m1"}
+    values: _x30 137 _x100
+  - series: fly_instance_up{app="peeringdb-plus",instance="m2"}
+    values: 1x130
+  - series: fly_instance_up{app="peeringdb-plus",instance="m3"}
+    values: 1x130
+  alert_rule_test:
+  - eval_time: 60m
+    alertname: PdbPlusFleetMachineCountLow
+    exp_alerts:
+    - exp_labels:
+        severity: critical
+- name: scale-down from 9 to 4 machines
+  interval: 1m
+  input_series:
+  - series: fly_instance_up{app="peeringdb-plus",instance="m0"}
+    values: 1x30 _x100
+  - series: fly_instance_exit_code{app="peeringdb-plus",instance="m0"}
+    values: _x30 0 _x100
+  - series: fly_instance_up{app="peeringdb-plus",instance="m1"}
+    values: 1x30 _x100
+  - series: fly_instance_exit_code{app="peeringdb-plus",instance="m1"}
+    values: _x30 0 _x100
+  - series: fly_instance_up{app="peeringdb-plus",instance="m2"}
+    values: 1x30 _x100
+  - series: fly_instance_exit_code{app="peeringdb-plus",instance="m2"}
+    values: _x30 0 _x100
+  - series: fly_instance_up{app="peeringdb-plus",instance="m3"}
+    values: 1x30 _x100
+  - series: fly_instance_exit_code{app="peeringdb-plus",instance="m3"}
+    values: _x30 0 _x100
+  - series: fly_instance_up{app="peeringdb-plus",instance="m4"}
+    values: 1x30 _x100
+  - series: fly_instance_exit_code{app="peeringdb-plus",instance="m4"}
+    values: _x30 0 _x100
+  - series: fly_instance_up{app="peeringdb-plus",instance="m5"}
+    values: 1x130
+  - series: fly_instance_up{app="peeringdb-plus",instance="m6"}
+    values: 1x130
+  - series: fly_instance_up{app="peeringdb-plus",instance="m7"}
+    values: 1x130
+  - series: fly_instance_up{app="peeringdb-plus",instance="m8"}
+    values: 1x130
+  alert_rule_test:
+  - eval_time: 35m
+    alertname: PdbPlusFleetMachineCountLow
+    exp_alerts: []
+  - eval_time: 60m
+    alertname: PdbPlusFleetMachineCountLow
+    exp_alerts: []
+- name: deploy restarts 2 of 4 machines
+  interval: 1m
+  input_series:
+  - series: fly_instance_up{app="peeringdb-plus",instance="m0"}
+    values: 1x30 _x2 1x97
+  - series: fly_instance_exit_code{app="peeringdb-plus",instance="m0"}
+    values: _x30 0 _x100
+  - series: fly_instance_up{app="peeringdb-plus",instance="m1"}
+    values: 1x30 _x2 1x97
+  - series: fly_instance_exit_code{app="peeringdb-plus",instance="m1"}
+    values: _x30 0 _x100
+  - series: fly_instance_up{app="peeringdb-plus",instance="m2"}
+    values: 1x130
+  - series: fly_instance_up{app="peeringdb-plus",instance="m3"}
+    values: 1x130
+  alert_rule_test:
+  - eval_time: 35m
+    alertname: PdbPlusFleetMachineCountLow
+    exp_alerts: []
+  - eval_time: 60m
+    alertname: PdbPlusFleetMachineCountLow
+    exp_alerts: []
+- name: 2 of 4 machines are lost after a deploy
+  interval: 1m
+  input_series:
+  - series: fly_instance_up{app="peeringdb-plus",instance="m0"}
+    values: 1x30 _x2 1x66 _x30
+  - series: fly_instance_exit_code{app="peeringdb-plus",instance="m0"}
+    values: _x30 0 _x100
+  - series: fly_instance_up{app="peeringdb-plus",instance="m1"}
+    values: 1x30 _x2 1x66 _x30
+  - series: fly_instance_exit_code{app="peeringdb-plus",instance="m1"}
+    values: _x30 0 _x100
+  - series: fly_instance_up{app="peeringdb-plus",instance="m2"}
+    values: 1x130
+  - series: fly_instance_up{app="peeringdb-plus",instance="m3"}
+    values: 1x130
+  alert_rule_test:
+  - eval_time: 90m
+    alertname: PdbPlusFleetMachineCountLow
+    exp_alerts: []
+  - eval_time: 125m
+    alertname: PdbPlusFleetMachineCountLow
+    exp_alerts:
+    - exp_labels:
+        severity: critical
+- name: accepted limit, a clean exit without a restart is silent
+  interval: 1m
+  input_series:
+  - series: fly_instance_up{app="peeringdb-plus",instance="m0"}
+    values: 1x30 _x100
+  - series: fly_instance_exit_code{app="peeringdb-plus",instance="m0"}
+    values: _x30 0 _x100
+  - series: fly_instance_up{app="peeringdb-plus",instance="m1"}
+    values: 1x30 _x100
+  - series: fly_instance_exit_code{app="peeringdb-plus",instance="m1"}
+    values: _x30 0 _x100
+  - series: fly_instance_up{app="peeringdb-plus",instance="m2"}
+    values: 1x130
+  - series: fly_instance_up{app="peeringdb-plus",instance="m3"}
+    values: 1x130
+  alert_rule_test:
+  - eval_time: 60m
+    alertname: PdbPlusFleetMachineCountLow
+    exp_alerts: []

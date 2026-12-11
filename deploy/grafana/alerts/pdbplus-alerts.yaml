@@ -46,25 +46,6 @@ groups:
             availability. The clamp_min guards divide-by-zero on quiet
             windows.
 
-      - alert: PdbPlusFleetMachineCountLow
-        expr: |
-          count(
-            count by (service_namespace, cloud_region) (
-              go_memory_used_bytes{service_name="peeringdb-plus"}
-            )
-          ) < 7
-        for: 10m
-        labels:
-          severity: critical
-        annotations:
-          summary: "PeeringDB Plus fleet machine count <7 (expected 9)"
-          description: |
-            Counted distinct (service_namespace, cloud_region) pairs reporting
-            go_memory_used_bytes for service_name=peeringdb-plus is below 7
-            for 10m. Expected fleet is 9 machines (primary group: lhr and
-            the fra standby; 7 replicas). Check Fly machine status:
-            fly status -a peeringdb-plus.
-
       - alert: PdbPlusTelemetryAbsent
         expr: absent(go_memory_used_bytes{service_name="peeringdb-plus"})
         for: 10m
@@ -277,6 +258,57 @@ groups:
             shared-cpu-2x machines. Check the CPU panels of the Fly Platform row of the
             dashboard. A machine that stays throttled needs a larger CPU kind
             (fly.toml [[vm]]).
+
+      - alert: PdbPlusFleetMachineCountLow
+        # Expected machines: each machine that reported fly_instance_up in
+        # the last day, except a machine whose last sample is a clean exit.
+        # Fly.io writes the exit code with the same timestamp as the last
+        # fly_instance_up sample. A machine that starts again has a later
+        # fly_instance_up sample, so it is expected again.
+        expr: |
+          count(
+            (
+              max by (instance) (max_over_time(timestamp(fly_instance_up{app="peeringdb-plus"})[1d:1m]))
+                unless on (instance)
+              (
+                max by (instance) (max_over_time(timestamp(fly_instance_exit_code{app="peeringdb-plus"})[1d:1m]))
+                  >= on (instance)
+                max by (instance) (max_over_time(timestamp(fly_instance_up{app="peeringdb-plus"})[1d:1m]))
+                  and on (instance)
+                max by (instance) (last_over_time(fly_instance_exit_code{app="peeringdb-plus"}[1d])) == 0
+              )
+            )
+              unless on (instance)
+            max by (instance) (last_over_time(fly_instance_up{app="peeringdb-plus"}[5m]))
+          )
+            /
+          count(
+            max by (instance) (max_over_time(timestamp(fly_instance_up{app="peeringdb-plus"})[1d:1m]))
+              unless on (instance)
+            (
+              max by (instance) (max_over_time(timestamp(fly_instance_exit_code{app="peeringdb-plus"})[1d:1m]))
+                >= on (instance)
+              max by (instance) (max_over_time(timestamp(fly_instance_up{app="peeringdb-plus"})[1d:1m]))
+                and on (instance)
+              max by (instance) (last_over_time(fly_instance_exit_code{app="peeringdb-plus"}[1d])) == 0
+            )
+          ) > 0.25
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PeeringDB Plus has lost more than 25% of its machines"
+          description: |
+            More than 25% of the expected machines have sent no
+            fly_instance_up sample to Fly.io for 5m, and this has lasted
+            10m. The rule has no fixed fleet size. It expects each machine
+            that Fly.io reported in the last 24h, except a machine that
+            stopped with exit code 0 and did not start again. So a
+            scale-down does not fire. A machine that stops with exit code 0
+            by accident does not fire either. A lost machine is expected for
+            24h only, so the alert can resolve while the machine is still
+            down. The rule does not read the app metrics. Check:
+            fly status -a peeringdb-plus.
 
       - alert: PdbPlusLeaseHolderAbsent
         expr: (max(last_over_time(litefs_is_primary{app="peeringdb-plus"}[5m])) < 1) * 0 + 1
