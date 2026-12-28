@@ -170,7 +170,7 @@ The GraphQL CSP in `cmd/peeringdb-plus/main.go` allows the pinned CDN and same-o
 | `mise run build` | Build all packages with `-trimpath` |
 | `mise run test` | Run all tests through gotestsum with compact failure-focused output and the race detector |
 | `mise run generate` | Run the full codegen pipeline in order |
-| `mise run lint` | Run jactionlint with the correctness profile, golangci-lint, and rumdl |
+| `mise run lint` | Run arbitre with the correctness profile, golangci-lint, and rumdl |
 | `mise run format` | Format Go sources with `golangci-lint fmt` (`gofmt -s`) |
 | `mise run vulncheck` | Check the Go vulnerability database |
 | `mise run check` | Run the canonical local validation sweep |
@@ -182,7 +182,7 @@ This removes local source paths from build output and allows compilation cache r
 
 `mise.toml` uses `latest` for independent tools and exact versions for generators coupled to Go modules.
 The version 4 lockfile records request bindings and repository identity pins for Packslip tools.
-For the binary tools (jactionlint, buf, go, golangci-lint, gotestsum, rumdl, tailwindcss), `mise.lock` records release URLs and checksums for Linux and macOS on amd64 and arm64.
+For the binary tools (arbitre, buf, go, golangci-lint, gotestsum, rumdl, tailwindcss), `mise.lock` records release URLs and checksums for Linux and macOS on amd64 and arm64.
 The `go:` tools (gqlgen, govulncheck, protoc-gen-go, protoc-gen-connect-go, templ) have a version only in the lock. mise builds them from source.
 After changing a tool pin, refresh and verify the lock:
 
