@@ -16,7 +16,7 @@ tailwindcss = "github:tailwindlabs/tailwindcss"
 templ = "go:github.com/a-h/templ/cmd/templ"
 
 [tools]
-jactionlint = "latest"
+arbitre = "latest"
 buf = "latest"
 go = "latest"
 golangci-lint = "latest"
@@ -52,7 +52,7 @@ run = "gotestsum --format pkgname-and-test-fails --format-hide-empty-pkg --hide-
 [tasks.lint]
 description = "Run workflow, Go, and Markdown static analysis"
 run = """
-jactionlint --profile correctness
+arbitre --profile correctness
 golangci-lint run
 rumdl check .
 """

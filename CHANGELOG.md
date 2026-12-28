@@ -8,6 +8,27 @@ Release notes for v1.0 through v1.15 and for v1.17.0 through v1.18.14 are in the
 
 ## [Unreleased]
 
+## [1.45.8] - 2026-12-28
+
+### Security
+
+- Update rumdl to 0.4.4 to restrict where the Markdown linter writes and removes cache files (GHSA-295v-wm9h-qg3w).
+- Update minimatch to 11.0.28 and its dependencies in the GraphQL playground to limit CPU and memory use during pattern matching.
+
+### Fixed
+
+- Update gqlparser to 2.5.67 to bound the work of checking overlapping fields and correct input validation.
+  The existing query budget still applies.
+- Update GraphiQL to 6.1.2 and its dependencies to fix duplicate tabs after reload and startup when the browser blocks local storage.
+- Update flag-icons to 7.10.0 to correct country flag proportions and emblems.
+- Update compress to 1.21.0 so pooled gzip writers release their output destinations.
+
+### Changed
+
+- Replace jactionlint with Arbitre 3.2.0 for workflow checks.
+  Keep the correctness profile.
+- Update govulncheck to 1.11.0 and the CI version of mise to 2026.12.20.
+
 ## [1.45.7] - 2026-12-11
 
 ### Security
@@ -1665,7 +1686,8 @@ Do not deploy the `?limit=0` change in isolation -- pdbcompat `?limit=0` now ret
 - **`fac?ixlan__ix__fac_count__gt=0` (`pdb_api_test.py:2340`) is silent-ignored** -- requires 3-hop traversal via `ixfac` which exceeds the documented 2-hop cap; the parity suite locks this as a documented divergence.
   The generic 2-hop mechanism works for entity pairs with direct edges (e.g. `ixpfx?ixlan__ix__id=20`).
 
-[Unreleased]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.7...HEAD
+[Unreleased]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.8...HEAD
+[1.45.8]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.7...v1.45.8
 [1.45.7]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.6...v1.45.7
 [1.45.6]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.5...v1.45.6
 [1.45.5]: https://github.com/dotwaffle/peeringdb-plus/compare/v1.45.4...v1.45.5

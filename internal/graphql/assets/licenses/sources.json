@@ -29,9 +29,9 @@
   },
   {
     "package": "prettier",
-    "version": "3.10.2",
-    "tarball": "https://registry.npmjs.org/prettier/-/prettier-3.10.2.tgz",
-    "integrity": "sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ==",
+    "version": "3.10.3",
+    "tarball": "https://registry.npmjs.org/prettier/-/prettier-3.10.3.tgz",
+    "integrity": "sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA==",
     "files": [
       "prettier-LICENSE",
       "prettier-THIRD-PARTY-NOTICES.txt"
@@ -39,27 +39,27 @@
   },
   {
     "package": "graphql-language-service",
-    "version": "6.0.1",
-    "tarball": "https://registry.npmjs.org/graphql-language-service/-/graphql-language-service-6.0.1.tgz",
-    "integrity": "sha512-f+/kcxErsGlv/wbmm1PbaNWEL6nTNyUMpkZffQpiSWisuD07AUGQKE/6t3GtYuPhB/mbbWTuaJXkyE0zv+qHnQ==",
+    "version": "6.0.3",
+    "tarball": "https://registry.npmjs.org/graphql-language-service/-/graphql-language-service-6.0.3.tgz",
+    "integrity": "sha512-4tgTU53QzuyaP17U19pbYej0Q+moqpmzD6WFyLOZJKV5IsxiSs6YRszHB2+tEKV76G4UTwzZoxEnQo3yB2j9ww==",
     "files": [
       "graphql-language-service-LICENSE"
     ]
   },
   {
     "package": "minimatch",
-    "version": "11.0.10",
-    "tarball": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.10.tgz",
-    "integrity": "sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==",
+    "version": "11.0.28",
+    "tarball": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.28.tgz",
+    "integrity": "sha512-jtXG/cRrI1RoEbBqbbMYLA/+rXk52vFbsbo5wW4+YnBnUwhQHbVT0/mPgdfwTlKq2m2MGRrWKELY/UomAaL0VQ==",
     "files": [
       "minimatch-LICENSE.txt"
     ]
   },
   {
     "package": "brace-expansion",
-    "version": "5.1.2",
-    "tarball": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.2.tgz",
-    "integrity": "sha512-ELhY3JEerIBbhgW+rh0/8glkZAaMqn1x3BAvp3yTULSEGozMK/5PT6WTdBgsdvJqwwmv7MAQNOydfYbvK1Vgfw==",
+    "version": "5.1.6",
+    "tarball": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.6.tgz",
+    "integrity": "sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw==",
     "files": [
       "brace-expansion-LICENSE"
     ]
@@ -75,9 +75,9 @@
   },
   {
     "package": "@isaacs/nonrecursive-glob-match",
-    "version": "1.1.0",
-    "tarball": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.0.tgz",
-    "integrity": "sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==",
+    "version": "1.1.13",
+    "tarball": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.13.tgz",
+    "integrity": "sha512-ap2HdFYRGVOtvlEWco4U6rroKG8eFIjVCZPggbCBzctGQ/b/U6AFpfYiQazEkpo7aHxf6e7rJjjuRttbcgCylQ==",
     "files": [
       "isaacs-nonrecursive-glob-match-LICENSE.txt"
     ]

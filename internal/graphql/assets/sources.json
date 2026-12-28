@@ -42,10 +42,10 @@
     "integrity": "sha384-EPrJMS0iYPhW7e9EQYXtQIFb5BbTYQpcmhxREQOPwX2cbJ1HKWk+1ib6vtdR+tFz"
   },
   {
-    "file": "b94cac8f589fd22d.mjs",
-    "url": "https://esm.sh/monaco-graphql@2.0.1/X-ZGJyYWNlLWV4cGFuc2lvbkA1LjEuMixncmFwaHFsQDE3LjEuMCxtaW5pbWF0Y2hAMTEuMC4xMCxtb25hY28tZWRpdG9yQDAuNTcuMCxwcmV0dGllckAzLjEwLjIsdnNjb2RlLWxhbmd1YWdlc2VydmVyLXR5cGVzQDMuMTguNg/es2022/esm/graphql.worker.bundle.mjs",
-    "upstreamIntegrity": "sha384-afzYHOjxGcScOa8l75BAEN2WGQc4jXk316wOKhowm4fkWpuCAxqLZJ1WLlYdcxI9",
-    "integrity": "sha384-H41p8P0Oe+ZK84AEWQzcydm6ySEEmR31qB0DiK6bRq5lj6aym8ZxRIQ4QE0kZbLc"
+    "file": "b66975313e5a8ec7.mjs",
+    "url": "https://esm.sh/monaco-graphql@2.0.1/X-ZEBpc2FhY3Mvbm9ucmVjdXJzaXZlLWdsb2ItbWF0Y2hAMS4xLjEzLGJyYWNlLWV4cGFuc2lvbkA1LjEuNixncmFwaHFsLWxhbmd1YWdlLXNlcnZpY2VANi4wLjMsZ3JhcGhxbEAxNy4xLjAsbWluaW1hdGNoQDExLjAuMjgsbW9uYWNvLWVkaXRvckAwLjU3LjAscHJldHRpZXJAMy4xMC4zLHZzY29kZS1sYW5ndWFnZXNlcnZlci10eXBlc0AzLjE4LjY/es2022/esm/graphql.worker.bundle.mjs",
+    "upstreamIntegrity": "sha384-psmjU4qReBa6CgvMyMsepLVLlEdWgw0KPLtGH8kKGRdDLXQ5phfuzAJ9hmppqzgY",
+    "integrity": "sha384-sYGtQu2OzhFuorWECcYd9i5ZLvJJiBRjtNp6K2FHqHOSvzFuTe5fYao7R6LTPlk4"
   },
   {
     "file": "d5a809b4f195fb63.mjs",
@@ -1080,15 +1080,15 @@
     "integrity": "sha384-bT9f1eRIbIrmSslSybM5KBZN1hUw+D9gUAEq6KgIzf0APdeD3u5nyvxCPH5VKkbV"
   },
   {
-    "file": "66da9b7555e851d2.mjs",
-    "url": "https://esm.sh/prettier@3.10.2/es2022/standalone.mjs",
-    "upstreamIntegrity": "sha384-fZxS0PO3TofUqkRi81S6EZwppzYvg46kGBKO/LQD74qhX0C5gFUPP7PaEh26yNyh",
-    "integrity": "sha384-Gc3vOGw3amhlCOExfubP/xWMM80vCOcYf7TKmC5R6bzJIM3SVQJ7xWAedCziWWYE"
+    "file": "22672624920b788d.mjs",
+    "url": "https://esm.sh/prettier@3.10.3/es2022/standalone.mjs",
+    "upstreamIntegrity": "sha384-zerGyxQNTrx9JiXN+MKULXGE7T+piBaeo0BhAqm1RoLyz4vbmVrvJJGk7rlYvv+U",
+    "integrity": "sha384-toJSMoZRBeceX8NUOjXYdu5c2Vw1ybeD51Qs7ndPYvhesj3WoCVoIdNt16U96k7B"
   },
   {
-    "file": "acb6d11e61a5ac04.mjs",
-    "url": "https://esm.sh/prettier@3.10.2/es2022/parser-graphql.mjs",
-    "upstreamIntegrity": "sha384-Pfn3x2wJkRYltV8PBVcjnlGuDPBZV86ti2LZZGGDeJdDDGoxooXtPYj/aCgDfYzi",
-    "integrity": "sha384-ELxoqm5snc0RIUo8pHs/4/TC0jwjOEqhffOJ+V5xEgZ5FMy24xaqV4YMBqshsJqq"
+    "file": "73a90438e5794035.mjs",
+    "url": "https://esm.sh/prettier@3.10.3/es2022/parser-graphql.mjs",
+    "upstreamIntegrity": "sha384-cSUk0W1VVv7pD9PSZmOFLNhC3LiSW0PJ7/1FUIQrmwpedNCAt6jGqNeNwfaCLbyH",
+    "integrity": "sha384-r3KT6ohxOK9BhlRSXJAWvO4/SZoqMKowwROiZw2+IHNzlPIgQBZuyj5p+sWIbsu4"
   }
 ]

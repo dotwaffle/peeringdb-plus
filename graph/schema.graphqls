@@ -5315,27 +5315,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Campuses returned from the connection.
     """
     orderBy: CampusOrder
-
     """
     Filtering options for Campuses returned from the connection.
     """
@@ -5346,27 +5341,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Carriers returned from the connection.
     """
     orderBy: CarrierOrder
-
     """
     Filtering options for Carriers returned from the connection.
     """
@@ -5377,22 +5367,18 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Filtering options for CarrierFacilities returned from the connection.
     """
@@ -5403,27 +5389,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Facilities returned from the connection.
     """
     orderBy: FacilityOrder
-
     """
     Filtering options for Facilities returned from the connection.
     """
@@ -5434,27 +5415,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for InternetExchanges returned from the connection.
     """
     orderBy: InternetExchangeOrder
-
     """
     Filtering options for InternetExchanges returned from the connection.
     """
@@ -5465,22 +5441,18 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Filtering options for IxFacilities returned from the connection.
     """
@@ -5491,22 +5463,18 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Filtering options for IxLans returned from the connection.
     """
@@ -5517,22 +5485,18 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Filtering options for IxPrefixes returned from the connection.
     """
@@ -5543,27 +5507,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Networks returned from the connection.
     """
     orderBy: NetworkOrder
-
     """
     Filtering options for Networks returned from the connection.
     """
@@ -5574,22 +5533,18 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Filtering options for NetworkFacilities returned from the connection.
     """
@@ -5600,22 +5555,18 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Filtering options for NetworkIxLans returned from the connection.
     """
@@ -5626,27 +5577,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Organizations returned from the connection.
     """
     orderBy: OrganizationOrder
-
     """
     Filtering options for Organizations returned from the connection.
     """
@@ -5657,22 +5603,18 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Filtering options for Pocs returned from the connection.
     """
