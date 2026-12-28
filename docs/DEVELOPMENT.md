@@ -122,7 +122,7 @@ The main Web UI uses templ and htmx.
 The editor requires Chrome 127+, Firefox 138+, or Safari 18+ for import-map integrity support.
 Older browsers can ignore the module integrity map and are unsupported for this editor.
 
-`internal/graphql/playground.html` pins React 19.3.1 and GraphiQL 6.1.0.
+`internal/graphql/playground.html` pins React 19.3.1 and GraphiQL 6.1.2.
 It uses GraphQL.js 17.1.0 and the POST-only GraphiQL transport.
 Each CDN module has a SHA-384 digest, including modules imported by other modules.
 The stylesheet has its own integrity attribute.
@@ -133,7 +133,7 @@ The `monaco-graphql` peer range excludes Monaco 0.58.0.
 Browsers do not accept an integrity option for worker scripts.
 The Go binary therefore embeds the worker modules and their dependencies from `internal/graphql/assets/`.
 The handler serves these files at `/graphql/assets/`.
-The vendored modules total about 1.44 MB, or 473 KB with gzip.
+The vendored modules total about 1.45 MB, or 475 KB with gzip.
 The `licenses/` directory contains their license texts and third-party notices and is also embedded.
 
 To update these assets:
@@ -151,7 +151,8 @@ To update these assets:
    Keep the worker dependency graph local.
    Recompute the served-file digests after rewriting imports.
 5. Update the manifest and the upstream licenses in `assets/licenses/`.
-   The GraphQL worker URL pins minimatch, brace-expansion, and vscode-languageserver-types with the esm.sh `deps` option.
+   The GraphQL worker URL uses the esm.sh `deps` option to pin `graphql-language-service` and `vscode-languageserver-types`.
+   It also pins `minimatch`, `@isaacs/nonrecursive-glob-match`, and `brace-expansion`.
    Compare their source-map contents with the selected npm tarballs.
    Check the source maps for bundled dependencies that need additional notices.
 6. Test the editor with a local fixture endpoint and an enforcing GraphQL CSP.
